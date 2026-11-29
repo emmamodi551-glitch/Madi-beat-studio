@@ -130,6 +130,13 @@ canvas#viz{width:100%;height:54px;display:block;background:#1d150c;border-radius
 .saved-item-actions .btn{min-height:40px;padding:8px 14px;font-size:.92rem}
 .saved-empty{color:var(--muted);background:var(--surface2);border:1px dashed var(--line);border-radius:14px;padding:16px;text-align:center;margin-top:16px}
 @media(max-width:560px){.saved-controls{grid-template-columns:1fr}.saved-controls .btn{width:100%}.saved-item{flex-direction:column;align-items:stretch}.saved-item-actions{display:grid;grid-template-columns:1fr 1fr}}
+/* Share a beat */
+.share-link-row{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:6px;align-items:stretch}
+.share-link-row input{font-family:"DM Mono",monospace;font-size:.84rem}
+.share-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.btn-whatsapp{background:#0e7a3d;border-color:#0e7a3d;color:#fff;text-decoration:none}
+.btn-whatsapp:hover{filter:brightness(1.06)}
+@media(max-width:560px){.share-link-row{grid-template-columns:1fr}.share-link-row .btn{width:100%}}
 /* Producer tag */
 .tag-controls{display:grid;grid-template-columns:auto minmax(200px,340px);gap:18px;align-items:center}
 .tag-toggle-row{display:flex;align-items:center;gap:12px;font-weight:700;font-size:1rem}
@@ -361,6 +368,25 @@ html.unlocked #passGate{display:none}
     </div>
     <div id="savedBeatsList" class="saved-list" aria-live="polite"></div>
     <p id="savedBeatsEmpty" class="saved-empty">No saved beats yet — make a beat you like, give it a name above, and tap Save Beat.</p>
+  </section>
+
+  <!-- SHARE BEAT -->
+  <section class="card" aria-label="Share this beat">
+    <h2>Share this beat</h2>
+    <p class="sub">Turn the beat on the sequencer right now into a link. Anyone who opens it lands in this studio with your exact beat loaded — the groove, tempo, key, scale, chords, swing, volume and blend, every sequencer step, the melody and bass notes, the mutes, your producer tag settings and your song arrangement. They still need the passcode to get in.</p>
+    <button id="shareBeatBtn" class="btn btn-primary" type="button">Share this beat</button>
+    <div id="shareLinkBox" hidden style="margin-top:16px">
+      <label for="shareLinkField" style="font-weight:700;font-size:.9rem">Your beat link</label>
+      <div class="share-link-row">
+        <input id="shareLinkField" type="text" readonly aria-label="Link to this beat" />
+        <button id="copyLinkBtn" class="btn btn-dark" type="button">Copy link</button>
+      </div>
+      <div class="share-actions">
+        <a id="whatsAppShare" class="btn btn-whatsapp" href="#" target="_blank" rel="noopener">Share via WhatsApp</a>
+      </div>
+      <p style="color:var(--muted);font-size:.86rem;margin:10px 0 0">Changed the beat? Tap Share this beat again to make a fresh link. One thing travels differently: a tag you recorded in your own voice stays on this device, so the link carries your tag on/off and volume settings and the recipient hears the built-in signature sound.</p>
+    </div>
+    <p id="shareStatus" style="color:var(--muted);font-size:.9rem;margin:10px 0 0" role="status"></p>
   </section>
 
   <!-- SONG ARRANGEMENT -->
@@ -1433,6 +1459,10 @@ function loadSavedBeat(id){
  var beat=null;
  for(var i=0;i<beats.length;i++){ if(beats[i].id===id){beat=beats[i];break;} }
  if(!beat){toast('That saved beat could not be found');return;}
+ applyBeatData(beat);
+ toast('Loaded “'+(beat.name||'Untitled beat')+'” — press Play');
+}
+function applyBeatData(beat){
  var preset=null;
  for(var j=0;j<PRESETS.length;j++){ if(PRESETS[j].id===beat.presetId){preset=PRESETS[j];break;} }
  if(preset){ state.preset=preset; }
@@ -1465,7 +1495,6 @@ function loadSavedBeat(id){
  var saveNameEl=document.getElementById('saveBeatName'); if(saveNameEl)saveNameEl.value=beat.name||'';
  applyBlend();
  renderSeq();
- toast('Loaded “'+(beat.name||'Untitled beat')+'” — press Play');
 }
 function deleteSavedBeat(id){
  var beats=getSavedBeats();
@@ -1476,40 +1505,51 @@ function deleteSavedBeat(id){
  renderSavedBeats();
  toast(name?('Deleted “'+name+'”'):'Beat deleted');
 }
+function currentBeatName(){
+ var nameInput=document.getElementById('saveBeatName');
+ var exportNameInput=document.getElementById('beatName');
+ return ((nameInput&&nameInput.value)||'').trim() || ((exportNameInput&&exportNameInput.value)||'').trim() || (state.preset?state.preset.name:'My Madi Beat');
+}
+function syncBeatNameFields(name){
+ var nameInput=document.getElementById('saveBeatName');
+ var exportNameInput=document.getElementById('beatName');
+ if(nameInput)nameInput.value=name;
+ if(exportNameInput)exportNameInput.value=name;
+}
+function snapshotBeat(name){
+ var swingEl=document.getElementById('swing');
+ var volEl=document.getElementById('vol');
+ var keyEl=document.getElementById('keySel');
+ var mutedCopy={}; TRACKS.forEach(function(t){mutedCopy[t.id]=!!state.muted[t.id];});
+ return {
+  name:name,
+  presetId:state.preset?state.preset.id:'',
+  presetName:state.preset?state.preset.name:'',
+  bpm:state.bpm,
+  key:keyEl?keyEl.value:'',
+  scale:state.scale,
+  prog:state.prog,
+  swing:swingEl?parseInt(swingEl.value,10):8,
+  vol:volEl?parseInt(volEl.value,10):80,
+  blend:state.blend,
+  pattern:clonePattern(state.pattern),
+  mel:state.mel.slice(),
+  bassN:state.bassN.slice(),
+  muted:mutedCopy,
+  tagEnabled:tagEnabled,
+  tagVolume:tagVolume,
+  tagSource:tagSource,
+  arrangement:serializeArrangement()
+ };
+}
 var saveBeatBtn=document.getElementById('saveBeatBtn');
 if(saveBeatBtn){
  saveBeatBtn.addEventListener('click',function(){
-  var nameInput=document.getElementById('saveBeatName');
-  var exportNameInput=document.getElementById('beatName');
-  var name=((nameInput&&nameInput.value)||'').trim() || ((exportNameInput&&exportNameInput.value)||'').trim() || (state.preset?state.preset.name:'My Madi Beat');
-  if(nameInput)nameInput.value=name;
-  if(exportNameInput)exportNameInput.value=name;
-  var swingEl=document.getElementById('swing');
-  var volEl=document.getElementById('vol');
-  var keyEl=document.getElementById('keySel');
-  var mutedCopy={}; TRACKS.forEach(function(t){mutedCopy[t.id]=!!state.muted[t.id];});
-  var beat={
-   id:'beat-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),
-   name:name,
-   savedAt:new Date().toISOString(),
-   presetId:state.preset?state.preset.id:'',
-   presetName:state.preset?state.preset.name:'',
-   bpm:state.bpm,
-   key:keyEl?keyEl.value:'',
-   scale:state.scale,
-   prog:state.prog,
-   swing:swingEl?parseInt(swingEl.value,10):8,
-   vol:volEl?parseInt(volEl.value,10):80,
-   blend:state.blend,
-   pattern:clonePattern(state.pattern),
-   mel:state.mel.slice(),
-   bassN:state.bassN.slice(),
-   muted:mutedCopy,
-   tagEnabled:tagEnabled,
-   tagVolume:tagVolume,
-   tagSource:tagSource,
-   arrangement:serializeArrangement()
-  };
+  var name=currentBeatName();
+  syncBeatNameFields(name);
+  var beat=snapshotBeat(name);
+  beat.id='beat-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
+  beat.savedAt=new Date().toISOString();
   var beats=getSavedBeats();
   var existingIdx=-1;
   for(var i=0;i<beats.length;i++){ if((beats[i].name||'').trim().toLowerCase()===name.toLowerCase()){existingIdx=i;break;} }
@@ -1527,6 +1567,118 @@ var exportNameField=document.getElementById('beatName');
 if(saveNameField&&exportNameField){
  saveNameField.addEventListener('input',function(){exportNameField.value=saveNameField.value;});
  exportNameField.addEventListener('input',function(){saveNameField.value=exportNameField.value;});
+}
+/* ---------- Share a beat as a link ---------- */
+function b64urlEncode(str){
+ var b64=btoa(unescape(encodeURIComponent(str)));
+ return b64.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function b64urlDecode(str){
+ var b64=String(str).replace(/-/g,'+').replace(/_/g,'/');
+ while(b64.length%4)b64+='=';
+ return decodeURIComponent(escape(atob(b64)));
+}
+function encodeBeatForShare(beat){
+ var pat={};
+ TRACKS.forEach(function(t){ pat[t.id]=(beat.pattern[t.id]||[]).map(function(v){return v?1:0;}).join(''); });
+ var payload={
+  v:1, n:beat.name, p:beat.presetId, b:beat.bpm, k:beat.key, s:beat.scale, g:beat.prog,
+  sw:beat.swing, vo:beat.vol, bl:beat.blend, pat:pat, mel:beat.mel, bn:beat.bassN,
+  mu:TRACKS.map(function(t){return beat.muted[t.id]?1:0;}).join(''),
+  te:beat.tagEnabled?1:0, tv:beat.tagVolume, ts:beat.tagSource,
+  arr:(beat.arrangement||[]).map(function(s){return [s.type,s.bars,s.groove,s.bpm,s.energy];})
+ };
+ return b64urlEncode(JSON.stringify(payload));
+}
+function shareNumList(v){
+ var out=[];
+ for(var i=0;i<16;i++){ var n=Array.isArray(v)?Number(v[i]):NaN; out.push(isFinite(n)?n:0); }
+ return out;
+}
+function shareClamp(v,min,max,fallback){ var n=Number(v); if(!isFinite(n))return fallback; return Math.max(min,Math.min(max,n)); }
+function decodeSharedBeat(str){
+ var p=JSON.parse(b64urlDecode(str));
+ if(!p||p.v!==1||!p.pat||typeof p.pat!=='object')throw new Error('Not a beat link');
+ var pattern={};
+ TRACKS.forEach(function(t){
+  var s=String(p.pat[t.id]||''); var row=[];
+  for(var i=0;i<16;i++)row.push(s.charAt(i)==='1'?1:0);
+  pattern[t.id]=row;
+ });
+ var muted={};
+ TRACKS.forEach(function(t,i){ muted[t.id]=String(p.mu||'').charAt(i)==='1'; });
+ var arrangement=[];
+ if(Array.isArray(p.arr)){ p.arr.forEach(function(a){ if(Array.isArray(a))arrangement.push({type:a[0],bars:a[1],groove:a[2],bpm:a[3],energy:a[4]}); }); }
+ var keyOk=false; var keySelEl=document.getElementById('keySel');
+ if(keySelEl){ for(var ki=0;ki<keySelEl.options.length;ki++){ if(keySelEl.options[ki].value===String(p.k))keyOk=true; } }
+ return {
+  name:(typeof p.n==='string'&&p.n)?p.n.slice(0,60):'Shared beat',
+  presetId:(typeof p.p==='string')?p.p:'',
+  bpm:shareClamp(p.b,60,160,104),
+  key:keyOk?String(p.k):'43',
+  scale:(typeof p.s==='string')?p.s:'pentatonic',
+  prog:(typeof p.g==='string')?p.g:'classic',
+  swing:shareClamp(p.sw,0,30,8),
+  vol:shareClamp(p.vo,0,100,80),
+  blend:shareClamp(p.bl,0,100,50),
+  pattern:pattern,
+  mel:shareNumList(p.mel),
+  bassN:shareNumList(p.bn),
+  muted:muted,
+  tagEnabled:!!p.te,
+  tagVolume:shareClamp(p.tv,0,100,75),
+  tagSource:(p.ts==='custom')?'custom':'builtin',
+  arrangement:arrangement
+ };
+}
+function buildShareLink(){
+ var name=currentBeatName();
+ syncBeatNameFields(name);
+ var beat=snapshotBeat(name);
+ var base=location.href.split('#')[0].split('?')[0];
+ return {name:name,url:base+'#beat='+encodeBeatForShare(beat)};
+}
+var shareBeatBtn=document.getElementById('shareBeatBtn');
+var shareLinkBox=document.getElementById('shareLinkBox');
+var shareLinkField=document.getElementById('shareLinkField');
+var copyLinkBtn=document.getElementById('copyLinkBtn');
+var whatsAppShare=document.getElementById('whatsAppShare');
+var shareStatus=document.getElementById('shareStatus');
+if(shareBeatBtn){
+ shareBeatBtn.addEventListener('click',function(){
+  var link=buildShareLink();
+  if(shareLinkField)shareLinkField.value=link.url;
+  if(whatsAppShare)whatsAppShare.href='https://wa.me/?text='+encodeURIComponent('Open my Madi beat "'+link.name+'" in Madi Beat Studio: '+link.url);
+  if(shareLinkBox)shareLinkBox.hidden=false;
+  if(shareStatus)shareStatus.textContent='Link ready for "'+link.name+'" — copy it, or send it straight to WhatsApp.';
+  toast('Beat link created — copy it or share it');
+ });
+}
+if(copyLinkBtn){
+ copyLinkBtn.addEventListener('click',function(){
+  var url=shareLinkField?shareLinkField.value:'';
+  if(!url){toast('Tap Share this beat first');return;}
+  function done(){ toast('Link copied — send it to anyone'); if(shareStatus)shareStatus.textContent='Link copied. Whoever opens it gets this exact beat, right after the passcode.'; }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+   navigator.clipboard.writeText(url).then(done).catch(function(){ if(shareLinkField)shareLinkField.select(); toast('Copy was blocked — the link is selected, copy it by hand'); });
+  }else if(shareLinkField){ shareLinkField.select(); toast('The link is selected — copy it by hand'); }
+ });
+}
+function loadSharedBeatFromHash(){
+ var hash=location.hash||'';
+ if(hash.indexOf('#beat=')!==0)return;
+ var beat=null;
+ try{ beat=decodeSharedBeat(hash.slice(6)); }catch(e){ return; }
+ if(!beat)return;
+ applyBeatData(beat);
+ var sharedName=beat.name||'Shared beat';
+ function notify(){
+  toast('Shared beat "'+sharedName+'" loaded — press Play');
+  var st=document.getElementById('shareStatus');
+  if(st)st.textContent='You opened a shared beat link — "'+sharedName+'" is loaded and ready to play.';
+ }
+ if(document.documentElement.classList.contains('unlocked')){ notify(); }
+ else{ window.addEventListener('madi-studio-unlocked',function(){ notify(); },{once:true}); }
 }
 /* ---------- Vocal recording (stored on this device in IndexedDB) ---------- */
 var VOCAL_DB_NAME='madi-beat-studio-vocals-v1';
@@ -2251,6 +2403,7 @@ loadPreset(PRESETS[0]);
 updateTagUI();
 loadCustomTag();
 renderSavedBeats();
+loadSharedBeatFromHash();
 loadVocals();
 })();
 </script>
@@ -2263,6 +2416,7 @@ function isUnlocked(){try{return localStorage.getItem(KEY)==='1';}catch(e){retur
 function showStudio(){
  document.documentElement.classList.add('unlocked');
  window.scrollTo(0,0);
+ try{window.dispatchEvent(new Event('madi-studio-unlocked'));}catch(e){}
 }
 if(isUnlocked()){showStudio();return;}
 var form=document.getElementById('gateForm');
