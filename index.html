@@ -53,7 +53,7 @@ a{color:var(--terra)}
 .btn-primary.playing{background:var(--terra2)}
 .btn-dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .btn-ghost{background:transparent}
-.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .control label{display:flex;justify-content:space-between;font-size:.85rem;font-weight:700;margin-bottom:6px}
 .control label output{font-family:"DM Mono",monospace;color:var(--terra)}
 input[type="range"]{width:100%;accent-color:var(--terra);min-height:36px}
@@ -71,6 +71,12 @@ canvas#viz{width:100%;height:54px;display:block;background:#1d150c;border-radius
 .segmented{display:flex;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px;flex-wrap:wrap}
 .segmented button{border:0;background:transparent;border-radius:999px;padding:9px 16px;font-weight:700;cursor:pointer;color:var(--muted);min-height:44px}
 .segmented button.active{background:var(--ink);color:var(--bg)}
+.harmony-controls{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.chord-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.chord-chip{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.chord-chip b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:1.18rem;line-height:1.1}
+.chord-chip span{font-size:.8rem;color:var(--muted)}
+@media(max-width:560px){.harmony-controls{grid-template-columns:1fr}.chord-strip{grid-template-columns:repeat(2,1fr)}}
 /* Sequencer */
 .seq-head,.seq-row{display:grid;grid-template-columns:168px repeat(16,1fr);gap:5px;align-items:center}
 .track-label .short{display:none}
@@ -220,12 +226,23 @@ html.unlocked #passGate{display:none}
       </div>
       <div class="controls">
         <div class="control"><label for="bpm">Tempo <output id="bpmOut">104 BPM</output></label><input id="bpm" type="range" min="70" max="140" value="104" /></div>
-        <div class="control"><label for="keySel">Key</label><select id="keySel"><option value="43">G</option><option value="41">F</option><option value="45">A</option><option value="48">C</option><option value="50">D</option><option value="40">E</option></select></div>
         <div class="control"><label for="swing">Swing <output id="swingOut">8%</output></label><input id="swing" type="range" min="0" max="30" value="8" /></div>
         <div class="control"><label for="vol">Volume <output id="volOut">80%</output></label><input id="vol" type="range" min="0" max="100" value="80" /></div>
       </div>
     </div>
     <canvas id="viz" width="900" height="54" aria-hidden="true"></canvas>
+  </section>
+
+  <!-- HARMONY -->
+  <section class="card" aria-label="Key, scale and chord progression">
+    <h2>Harmony — key, scale &amp; chords</h2>
+    <p class="sub">Pick the key, the scale and a chord progression. The adungu and kalimba melodies and the bassline follow your choices — live when you play, and in every WAV and MP3 export, including the beat + vocal mixes. Each chord holds for four steps of the loop.</p>
+    <div class="harmony-controls">
+      <div class="control"><label for="keySel">Key</label><select id="keySel"><option value="45">A</option><option value="44">A♭</option><option value="47">B</option><option value="46">B♭</option><option value="48">C</option><option value="49">C♯</option><option value="50">D</option><option value="51">E♭</option><option value="40">E</option><option value="41">F</option><option value="42">F♯</option><option value="43">G</option></select></div>
+      <div class="control"><label for="scaleSel">Scale</label><select id="scaleSel"><option value="pentatonic">Pentatonic</option><option value="major">Major</option><option value="minor">Minor</option></select></div>
+      <div class="control"><label for="progSel">Chord progression</label><select id="progSel"><option value="classic">Classic loop · 1–6–4–5</option><option value="pop">Pop loop · 1–5–6–4</option><option value="rising">Rising loop · 6–4–1–5</option><option value="call">Call &amp; response · 1–4–1–5</option><option value="drive">Driving loop · 1–4–5–5</option><option value="journey">Journey loop · 1–3–4–5</option></select></div>
+    </div>
+    <div class="chord-strip" id="chordStrip" aria-live="polite"></div>
   </section>
 
   <!-- PRESETS -->
@@ -266,7 +283,7 @@ html.unlocked #passGate{display:none}
   <!-- SAVED BEATS -->
   <section class="card" aria-label="Saved beats">
     <h2>My saved beats</h2>
-    <p class="sub">Save a beat on this device and come back to it later instead of starting over. Each save keeps the groove, tempo, key, swing, volume, blend and all sequencer steps.</p>
+    <p class="sub">Save a beat on this device and come back to it later instead of starting over. Each save keeps the groove, tempo, key, scale, chord progression, swing, volume, blend and all sequencer steps.</p>
     <div class="saved-controls">
       <div>
         <label for="saveBeatName">Beat name</label>
@@ -331,7 +348,7 @@ html.unlocked #passGate{display:none}
       <div class="kv">
         <div><b>Now playing</b><span id="nowPreset">Moyo Roots</span></div>
         <div><b>Chords</b><span id="nowChords">G — Em — C — D</span></div>
-        <div><b>Scale</b><span>Pentatonic — 0 2 4 7 9</span></div>
+        <div><b>Scale</b><span id="nowScale">Pentatonic — 0 2 4 7 9</span></div>
         <div><b>Loop</b><span>16 steps · 4/4</span></div>
       </div>
       <p id="exportStatus" style="color:var(--muted);font-size:.9rem;margin:12px 0 0" role="status"></p>
@@ -345,7 +362,7 @@ html.unlocked #passGate{display:none}
     <div class="glossary">
       <article><h3>Big &amp; hand drums</h3><p>The heartbeat. Deep skin drums carry celebrations, dance and call-and-response — here split into a low kick and a talking hand drum.</p></article>
       <article><h3>Log drum</h3><p>A hollowed log struck for a woody, pitched knock. It sits between drum and bass and gives Roots grooves their earthy bounce.</p></article>
-      <article><h3>Adungu</h3><p>The arched harp of the region. Its plucked, harp-like melody is the signature top line in this studio — every Adungu step plays the next note of the pentatonic scale.</p></article>
+      <article><h3>Adungu</h3><p>The arched harp of the region. Its plucked, harp-like melody is the signature top line in this studio — every Adungu step plays the next note of the scale you pick in Harmony.</p></article>
       <article><h3>Shaker &amp; bell / hat</h3><p>Shakers keep the dance moving on every off-beat. The bright hat/bell layer is the modern fusion side — turn it up in Modern blend.</p></article>
       <article><h3>Kalimba</h3><p>The thumb piano — metal tines on wood with a bright, bell-like sparkle. In this kit it plays high answering notes above the adungu, a full octave up.</p></article>
       <article><h3>Clap / snap</h3><p>The backbeat on steps 5 and 13. In a live setting this is hands clapping together — in the studio it cuts through like a snare.</p></article>
@@ -361,7 +378,8 @@ html.unlocked #passGate{display:none}
       1 &nbsp;Load <strong>Moyo Roots</strong> and press Play. &nbsp;·&nbsp;
       2 &nbsp;Mute the Hat and Bass to hear only the traditional core, then bring them back in. &nbsp;·&nbsp;
       3 &nbsp;Change 4–5 steps — especially Adungu — until the melody feels like yours. &nbsp;·&nbsp;
-      4 &nbsp;Try <strong>Generate</strong> for a surprise, keep what you love, and download the WAV — choose 16 bars (or 32) for a full verse-length loop in one file.
+      4 &nbsp;Try <strong>Generate</strong> for a surprise, keep what you love, and download the WAV — choose 16 bars (or 32) for a full verse-length loop in one file. &nbsp;·&nbsp;
+      5 &nbsp;Change the <strong>key, scale or chord progression</strong> in Harmony — the adungu, kalimba and bass follow you.
     </p>
   </section>
 
@@ -424,7 +442,7 @@ var PRESETS=[
   pat:{kick:A('1000100010001001'),hand:A('0010001000100010'),log:A('1000100100100000'),snare:A('0000100000001000'),shaker:A('1110101111101011'),hat:A('1010101010101010'),adungu:A('1011010110101100'),kalimba:A('0101010101010100'),bass:A('1010100010101000'),clave:A('0010001000100010'),agogo:A('1000100010001000')},
   mel:[4,5,4,2,4,0,2,4,5,4,2,4,0,2,4,2],bassN:[0,0,3,0,0,0,-4,0,0,0,3,0,5,0,0,0]}
 ];
-var state={preset:PRESETS[0],pattern:{},mel:[],bassN:[],muted:{},bpm:92,playing:false,blend:50};
+var state={preset:PRESETS[0],pattern:{},mel:[],bassN:[],muted:{},bpm:92,playing:false,blend:50,scale:'pentatonic',prog:'classic'};
 TRACKS.forEach(function(t){state.muted[t.id]=false;});
 function loadPreset(p){
  state.preset=p; state.pattern={};
@@ -432,8 +450,11 @@ function loadPreset(p){
  state.mel=p.mel.slice(); state.bassN=p.bassN.slice(); state.bpm=p.bpm;
  document.getElementById('bpm').value=p.bpm; document.getElementById('bpmOut').textContent=p.bpm+' BPM';
  document.getElementById('keySel').value=String(p.key);
+ state.scale='pentatonic'; state.prog='classic';
+ var ssEl=document.getElementById('scaleSel'); if(ssEl)ssEl.value='pentatonic';
+ var psEl=document.getElementById('progSel'); if(psEl)psEl.value='classic';
  if(typeof p.blend==='number'){state.blend=p.blend;applyBlend();}
- document.getElementById('nowPreset').textContent=p.name; document.getElementById('nowChords').textContent=p.chords;
+ document.getElementById('nowPreset').textContent=p.name; updateTheoryUI();
  document.querySelectorAll('.preset').forEach(function(el){el.classList.toggle('active',el.dataset.id===p.id);});
  renderSeq();
 }
@@ -496,7 +517,106 @@ function ensureCtx(){
 }
 function midiFreq(m){return 440*Math.pow(2,(m-69)/12);}
 function rootMidi(){return parseInt(document.getElementById('keySel').value,10);}
-var SCALE=[0,2,4,7,9,12,14,16,19,21];
+/* ---------- Harmony: scales, keys & chord progressions ----------
+   Melody steps store scale degrees; the chosen scale turns a degree
+   into semitones, so adungu/kalimba follow key + scale automatically.
+   A progression is four chord roots (scale degrees, one per 4 steps).
+   Chord qualities/intervals come from the mode: major for the major
+   and pentatonic scales, natural minor for the minor scale — which is
+   exactly how the presets' chord names (G–Em–C–D etc.) were built. */
+var SCALES={
+ pentatonic:{name:'Pentatonic',intervals:[0,2,4,7,9]},
+ major:{name:'Major',intervals:[0,2,4,5,7,9,11]},
+ minor:{name:'Minor',intervals:[0,2,3,5,7,8,10]}
+};
+var NOTE_NAMES=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+var PROGS=[
+ {id:'classic',name:'Classic loop',degs:[0,5,3,4]},
+ {id:'pop',name:'Pop loop',degs:[0,4,5,3]},
+ {id:'rising',name:'Rising loop',degs:[5,3,0,4]},
+ {id:'call',name:'Call & response',degs:[0,3,0,4]},
+ {id:'drive',name:'Driving loop',degs:[0,3,4,4]},
+ {id:'journey',name:'Journey loop',degs:[0,2,3,4]}
+];
+var MODE_INTERVALS={major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10]};
+var MODE_QUALITIES={major:['maj','min','min','maj','maj','min','dim'],minor:['min','dim','maj','min','min','maj','maj']};
+function scaleSemi(deg){
+ var iv=(SCALES[state.scale]||SCALES.pentatonic).intervals, len=iv.length;
+ var oct=Math.floor(deg/len), idx=deg-oct*len;
+ return iv[idx]+12*oct;
+}
+function progById(id){ for(var i=0;i<PROGS.length;i++){ if(PROGS[i].id===id) return PROGS[i]; } return null; }
+function chordModeFor(scaleId){ return scaleId==='minor'?'minor':'major'; }
+function semisFor(scaleId,progId){
+ var p=progById(progId)||PROGS[0], mode=chordModeFor(scaleId);
+ return p.degs.map(function(d){ return MODE_INTERVALS[mode][d]; });
+}
+function qualsFor(scaleId,progId){
+ var p=progById(progId)||PROGS[0], mode=chordModeFor(scaleId);
+ return p.degs.map(function(d){ return MODE_QUALITIES[mode][d]; });
+}
+function progSemis(){ return semisFor(state.scale,state.prog); }
+function chordStringFor(keyVal,scaleId,progId){
+ var rpc=((parseInt(keyVal,10)%12)+12)%12; if(isNaN(rpc))rpc=7;
+ var semis=semisFor(scaleId,progId), quals=qualsFor(scaleId,progId);
+ return semis.map(function(semi,i){
+  var pc=((rpc+semi)%12+12)%12, q=quals[i];
+  return NOTE_NAMES[pc]+(q==='min'?'m':(q==='dim'?'dim':''));
+ }).join(' — ');
+}
+function currentChordString(){
+ var sel=document.getElementById('keySel');
+ return chordStringFor(sel?sel.value:43,state.scale,state.prog);
+}
+function scaleLabel(id){ return (SCALES[id]&&SCALES[id].name)||'Pentatonic'; }
+function progLabel(id){ var p=progById(id); return p?p.name:'Classic loop'; }
+function updateTheoryUI(){
+ var names=currentChordString().split(' — ');
+ var nc=document.getElementById('nowChords'); if(nc)nc.textContent=names.join(' — ');
+ var sc=SCALES[state.scale]||SCALES.pentatonic;
+ var ns=document.getElementById('nowScale'); if(ns)ns.textContent=sc.name+' — '+sc.intervals.join(' ');
+ var strip=document.getElementById('chordStrip');
+ if(strip){
+  strip.innerHTML='';
+  names.forEach(function(nm,i){
+   var d=document.createElement('div'); d.className='chord-chip';
+   var b=document.createElement('b'); b.textContent=nm;
+   var sp=document.createElement('span'); sp.textContent='Steps '+(i*4+1)+'–'+(i*4+4);
+   d.appendChild(b); d.appendChild(sp); strip.appendChild(d);
+  });
+ }
+}
+/* When the progression (or the mode behind it) changes, shift the
+   stored bassline by the chord-root movement and transpose the melody
+   degrees by the chord-degree movement, group by group — so both
+   follow the new chords while keeping their shape. Deltas telescope,
+   so switching back restores the original notes exactly. */
+function applyChordDelta(oldScale,oldProg,newScale,newProg){
+ var oldSemi=semisFor(oldScale,oldProg), newSemi=semisFor(newScale,newProg);
+ var oldDegs=(progById(oldProg)||PROGS[0]).degs, newDegs=(progById(newProg)||PROGS[0]).degs;
+ for(var g=0;g<4;g++){
+  var ds=newSemi[g]-oldSemi[g], dd=newDegs[g]-oldDegs[g];
+  if(!ds&&!dd)continue;
+  for(var s=g*4;s<g*4+4;s++){
+   if(ds)state.bassN[s]=(state.bassN[s]||0)+ds;
+   if(dd)state.mel[s]=(state.mel[s]||0)+dd;
+  }
+ }
+}
+function setScale(v){
+ if(!SCALES[v])v='pentatonic';
+ if(v===state.scale){updateTheoryUI();return;}
+ var old=state.scale; state.scale=v;
+ applyChordDelta(old,state.prog,v,state.prog);
+ updateTheoryUI();
+}
+function setProg(v){
+ if(!progById(v))v='classic';
+ if(v===state.prog){updateTheoryUI();return;}
+ var old=state.prog; state.prog=v;
+ applyChordDelta(state.scale,old,state.scale,v);
+ updateTheoryUI();
+}
 function env(g,t,a,peak,dec){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+dec);}
 function noise(ctx,dest,t,dur,fType,fFreq,peak,dec){
  var src=ctx.createBufferSource();src.buffer=noiseBuf||createNoise(ctx);
@@ -519,11 +639,11 @@ function playTrack(ctx,dest,t,track,step){
  else if(track==='shaker'){noise(ctx,out,t,0.08,'highpass',6200,0.24,0.06);}
  else if(track==='hat'){noise(ctx,out,t,0.06,'highpass',8200,0.28,0.045);tone(ctx,out,t,'square',840,840,0.03,0.05);}
  else if(track==='adungu'){
-   var deg=state.mel[step%16]||0; var f=midiFreq(rootMidi()+12+SCALE[deg%SCALE.length]);
+   var deg=state.mel[step%16]||0; var f=midiFreq(rootMidi()+12+scaleSemi(deg));
    tone(ctx,out,t,'triangle',f,null,0.55,0.42); tone(ctx,out,t,'sine',f*2,null,0.3,0.12);
  }
  else if(track==='kalimba'){
-   var kdeg=state.mel[(step+3)%16]||0; var kf=midiFreq(rootMidi()+24+SCALE[kdeg%SCALE.length]);
+   var kdeg=state.mel[(step+3)%16]||0; var kf=midiFreq(rootMidi()+24+scaleSemi(kdeg));
    tone(ctx,out,t,'sine',kf,null,0.28,0.4); tone(ctx,out,t,'triangle',kf*3,null,0.08,0.08);
  }
  else if(track==='bass'){
@@ -582,6 +702,11 @@ playBtn.addEventListener('click',function(){ state.playing?pause():start(); });
 document.getElementById('stopBtn').addEventListener('click',function(){pause();curStep=0;toast('Stopped');});
 /* Controls */
 document.getElementById('bpm').addEventListener('input',function(e){state.bpm=+e.target.value;document.getElementById('bpmOut').textContent=state.bpm+' BPM';});
+document.getElementById('keySel').addEventListener('change',function(){updateTheoryUI();toast('Key: '+document.getElementById('keySel').selectedOptions[0].textContent+' · Chords: '+currentChordString());});
+var scaleSelEl=document.getElementById('scaleSel');
+if(scaleSelEl)scaleSelEl.addEventListener('change',function(){setScale(scaleSelEl.value);toast('Scale: '+scaleLabel(state.scale)+' — melody & bass follow');});
+var progSelEl=document.getElementById('progSel');
+if(progSelEl)progSelEl.addEventListener('change',function(){setProg(progSelEl.value);toast(progLabel(state.prog)+': '+currentChordString());});
 document.getElementById('swing').addEventListener('input',function(e){document.getElementById('swingOut').textContent=e.target.value+'%';});
 document.getElementById('vol').addEventListener('input',function(e){document.getElementById('volOut').textContent=e.target.value+'%';if(master)master.gain.value=(e.target.value/100)*0.9;});
 document.getElementById('bars').addEventListener('change',function(e){document.getElementById('barsOut').textContent=e.target.value+' bars';});
@@ -608,7 +733,7 @@ document.getElementById('generateBtn').addEventListener('click',function(){
  state.pattern.clave=Array.from({length:16},function(_,i){return rnd(i%4===2?0.55:0.1);});
  state.pattern.agogo=Array.from({length:16},function(_,i){return rnd(i%4===0?0.45:0.12);});
  state.mel=Array.from({length:16},function(){return Math.floor(Math.random()*6);});
- state.bassN=Array.from({length:16},function(){return [0,0,0,-4,-2,3,5][Math.floor(Math.random()*7)];});
+ state.bassN=Array.from({length:16},function(_,i){return progSemis()[Math.floor(i/4)]+[0,0,0,7,12][Math.floor(Math.random()*5)];});
  renderSeq(); toast('New beat generated — press Play and tweak it');
 });
 /* Export WAV */
@@ -700,8 +825,8 @@ function jsRenderBuffer(bars){
   else if(track==='snare'){addNoise(t,'highpass',1400,0.16,0.55,0.14);addTone(t,'triangle',190,150,0.08,0.2);}
   else if(track==='shaker'){addNoise(t,'highpass',6200,0.08,0.24,0.06);}
   else if(track==='hat'){addNoise(t,'highpass',8200,0.06,0.28,0.045);addTone(t,'square',840,null,0.03,0.05);}
-  else if(track==='adungu'){var deg=state.mel[step%16]||0;var f=midiFreq(rootMidi()+12+SCALE[deg%SCALE.length]);addTone(t,'triangle',f,null,0.55,0.42);addTone(t,'sine',f*2,null,0.3,0.12);}
-  else if(track==='kalimba'){var kdeg=state.mel[(step+3)%16]||0;var kf=midiFreq(rootMidi()+24+SCALE[kdeg%SCALE.length]);addTone(t,'sine',kf,null,0.28,0.4);addTone(t,'triangle',kf*3,null,0.08,0.08);}
+  else if(track==='adungu'){var deg=state.mel[step%16]||0;var f=midiFreq(rootMidi()+12+scaleSemi(deg));addTone(t,'triangle',f,null,0.55,0.42);addTone(t,'sine',f*2,null,0.3,0.12);}
+  else if(track==='kalimba'){var kdeg=state.mel[(step+3)%16]||0;var kf=midiFreq(rootMidi()+24+scaleSemi(kdeg));addTone(t,'sine',kf,null,0.28,0.4);addTone(t,'triangle',kf*3,null,0.08,0.08);}
   else if(track==='bass'){var off=state.bassN[step%16]||0;var bf=midiFreq(rootMidi()-12+off);addTone(t,'sine',bf,null,0.32,0.65);addTone(t,'sawtooth',bf,null,0.22,0.14);}
   else if(track==='clave'){addTone(t,'square',1750,null,0.05,0.16);addNoise(t,'highpass',3200,0.04,0.3,0.03);}
   else if(track==='agogo'){var abf=(step%2===0)?1245:932;addTone(t,'sine',abf,null,0.4,0.34);addTone(t,'sine',abf*2.7,null,0.14,0.09);}
@@ -794,7 +919,7 @@ function startBeatExport(format){
 if(exportBtn)exportBtn.addEventListener('click',function(){startBeatExport('wav');});
 if(exportMp3Btn)exportMp3Btn.addEventListener('click',function(){startBeatExport('mp3');});
 document.getElementById('copyBtn').addEventListener('click',function(){
- var lines=[(document.getElementById('beatName').value||'My Madi Beat')+' — Madi Beat Studio', 'Preset base: '+state.preset.name+' ('+state.preset.origin+')', 'Tempo: '+state.bpm+' BPM · Key: '+document.getElementById('keySel').selectedOptions[0].textContent+' · Chords: '+state.preset.chords, 'Blend: '+state.blend+'% modern'];
+ var lines=[(document.getElementById('beatName').value||'My Madi Beat')+' — Madi Beat Studio', 'Preset base: '+state.preset.name+' ('+state.preset.origin+')', 'Tempo: '+state.bpm+' BPM · Key: '+document.getElementById('keySel').selectedOptions[0].textContent+' · Scale: '+scaleLabel(state.scale)+' · Chords: '+currentChordString(), 'Progression: '+progLabel(state.prog)+' · Blend: '+state.blend+'% modern'];
  TRACKS.forEach(function(t){lines.push(t.name+': '+state.pattern[t.id].map(function(v){return v?'●':'·';}).join(' '));});
  var txt=lines.join('\n');
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast('Beat recipe copied');});}
@@ -835,6 +960,8 @@ function renderSavedBeats(){
   if(beat.presetName)parts.push(beat.presetName);
   if(beat.bpm)parts.push(beat.bpm+' BPM');
   if(beat.key!=null&&beat.key!=='')parts.push('Key '+keyLabel(beat.key));
+  if(beat.scale)parts.push(scaleLabel(beat.scale));
+  if(beat.prog)parts.push(progLabel(beat.prog));
   var when=formatSavedDate(beat.savedAt); if(when)parts.push(when);
   meta.textContent=parts.join(' · ');
   main.appendChild(title); main.appendChild(meta);
@@ -865,9 +992,14 @@ function loadSavedBeat(id){
  /* Controls */
  var bpmEl=document.getElementById('bpm'); if(bpmEl){bpmEl.value=state.bpm; document.getElementById('bpmOut').textContent=state.bpm+' BPM';}
  var keyEl=document.getElementById('keySel'); if(keyEl&&beat.key!=null){keyEl.value=String(beat.key);}
+ state.scale=(beat.scale&&SCALES[beat.scale])?beat.scale:'pentatonic';
+ state.prog=progById(beat.prog)?beat.prog:'classic';
+ var scaleEl2=document.getElementById('scaleSel'); if(scaleEl2)scaleEl2.value=state.scale;
+ var progEl2=document.getElementById('progSel'); if(progEl2)progEl2.value=state.prog;
  var swingEl=document.getElementById('swing'); if(swingEl&&typeof beat.swing==='number'){swingEl.value=beat.swing; document.getElementById('swingOut').textContent=beat.swing+'%';}
  var volEl=document.getElementById('vol'); if(volEl&&typeof beat.vol==='number'){volEl.value=beat.vol; document.getElementById('volOut').textContent=beat.vol+'%'; if(master)master.gain.value=(beat.vol/100)*0.9;}
- if(preset){ document.getElementById('nowPreset').textContent=preset.name; document.getElementById('nowChords').textContent=preset.chords; document.querySelectorAll('.preset').forEach(function(el){el.classList.toggle('active',el.dataset.id===preset.id);}); }
+ if(preset){ document.getElementById('nowPreset').textContent=preset.name; document.querySelectorAll('.preset').forEach(function(el){el.classList.toggle('active',el.dataset.id===preset.id);}); }
+ updateTheoryUI();
  var beatNameEl=document.getElementById('beatName'); if(beatNameEl)beatNameEl.value=beat.name||'';
  var saveNameEl=document.getElementById('saveBeatName'); if(saveNameEl)saveNameEl.value=beat.name||'';
  applyBlend();
@@ -903,6 +1035,8 @@ if(saveBeatBtn){
    presetName:state.preset?state.preset.name:'',
    bpm:state.bpm,
    key:keyEl?keyEl.value:'',
+   scale:state.scale,
+   prog:state.prog,
    swing:swingEl?parseInt(swingEl.value,10):8,
    vol:volEl?parseInt(volEl.value,10):80,
    blend:state.blend,
