@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
 <style>
 :root{
   --bg:#fdf6ea; --bg2:#f7ead2; --surface:#fffdf8; --surface2:#fff6e6; --ink:#1d150c; --muted:#6f5d49; --line:#e7d5b8;
@@ -300,9 +301,12 @@ html.unlocked #passGate{display:none}
         <label for="mixVocalSelect">Vocal take for the mixed export</label>
         <select id="mixVocalSelect"><option value="">No takes recorded yet</option></select>
       </div>
-      <button id="exportMixBtn" class="btn btn-primary" type="button">⬇ Export beat + vocal WAV</button>
+      <div style="display:flex;flex-wrap:wrap;gap:10px">
+        <button id="exportMixBtn" class="btn btn-primary" type="button">⬇ Export beat + vocal WAV</button>
+        <button id="exportMixMp3Btn" class="btn btn-dark" type="button">⬇ Export beat + vocal MP3</button>
+      </div>
     </div>
-    <p id="exportMixStatus" style="color:var(--muted);font-size:.9rem;margin:10px 0 0" role="status">The mixed export uses the export length picked in Finish &amp; export, loops the beat under your vocal, and blends both with the mix slider above.</p>
+    <p id="exportMixStatus" style="color:var(--muted);font-size:.9rem;margin:10px 0 0" role="status">The mixed export uses the export length picked in Finish &amp; export, loops the beat under your vocal, and blends both with the mix slider above. WAV is best for BandLab and mixing — MP3 is a smaller file for sharing and posting.</p>
   </section>
 
   <!-- PADS + EXPORT -->
@@ -314,14 +318,16 @@ html.unlocked #passGate{display:none}
     </section>
     <section class="card" style="margin-top:18px">
       <h2>Finish &amp; export</h2>
-      <p class="sub">Name your beat and download a loop you can use in a DAW, send to an artist, or post. Pick 16 or 32 bars to get a full-length loop in one file — no need to stitch shorter downloads together.</p>
+      <p class="sub">Name your beat and download a loop you can use in a DAW, send to an artist, or post. Pick 16 or 32 bars to get a full-length loop in one file — no need to stitch shorter downloads together. WAV is the full-quality file for BandLab and proper mixing; MP3 is much smaller, for sharing and posting.</p>
       <label for="beatName" style="font-weight:700;font-size:.9rem">Beat name</label>
       <input id="beatName" type="text" value="My Madi Beat" maxlength="60" style="margin:6px 0 12px" />
       <div class="control" style="margin-bottom:12px"><label for="bars">Export length <output id="barsOut">4 bars</output></label><select id="bars"><option value="2">2 bars</option><option value="4" selected>4 bars</option><option value="8">8 bars</option><option value="16">16 bars</option><option value="32">32 bars</option></select></div>
       <div style="display:flex;flex-wrap:wrap;gap:10px">
         <button id="exportBtn" class="btn btn-primary" type="button">⬇ Download WAV</button>
+        <button id="exportMp3Btn" class="btn btn-dark" type="button">⬇ Download MP3</button>
         <button id="copyBtn" class="btn" type="button">Copy beat recipe</button>
       </div>
+      <p style="color:var(--muted);font-size:.86rem;margin:10px 0 0">Same lengths for both — 2, 4, 8, 16 or 32 bars. MP3 at 128 kbps will be a fraction of the WAV size.</p>
       <div class="kv">
         <div><b>Now playing</b><span id="nowPreset">Moyo Roots</span></div>
         <div><b>Chords</b><span id="nowChords">G — Em — C — D</span></div>
@@ -614,6 +620,40 @@ function bufferToWav(buf){
  for(var i=0;i<buf.length;i++){var s0=Math.max(-1,Math.min(1,ch0[i])),s1=Math.max(-1,Math.min(1,ch1[i]));v.setInt16(off,s0*0x7fff,true);v.setInt16(off+2,s1*0x7fff,true);off+=4;}
  return new Blob([ab],{type:'audio/wav'});
 }
+function getMp3EncoderCtor(){
+ if(window.lamejs && window.lamejs.Mp3Encoder) return window.lamejs.Mp3Encoder;
+ if(typeof window.Mp3Encoder!=='undefined') return window.Mp3Encoder;
+ if(typeof lamejs!=='undefined' && lamejs.Mp3Encoder) return lamejs.Mp3Encoder;
+ return null;
+}
+function bufferToMp3(buf){
+ var Ctor=getMp3EncoderCtor();
+ if(!Ctor) throw new Error('MP3 encoder not loaded');
+ var sampleRate=buf.sampleRate||44100;
+ var ch0=buf.getChannelData(0);
+ var ch1=(buf.numberOfChannels>1)?buf.getChannelData(1):ch0;
+ /* jsRenderBuffer returns the same array for both channels — treat as stereo with identical channels, which encodes fine */
+ var encoder=new Ctor(2,sampleRate,128);
+ var parts=[];
+ var chunkSize=1152;
+ function toInt16(floatArr){
+  var out=new Int16Array(floatArr.length);
+  for(var j=0;j<floatArr.length;j++){var s=Math.max(-1,Math.min(1,floatArr[j]));out[j]=s<0?s*0x8000:s*0x7fff;}
+  return out;
+ }
+ for(var i=0;i<ch0.length;i+=chunkSize){
+  var left=toInt16(ch0.subarray(i,Math.min(i+chunkSize,ch0.length)));
+  var right=toInt16(ch1.subarray(i,Math.min(i+chunkSize,ch1.length)));
+  /* lamejs expects equal-length left/right; pad last chunk if needed */
+  if(right.length<left.length){var r2=new Int16Array(left.length);r2.set(right);right=r2;}
+  var enc=encoder.encodeBuffer(left,right);
+  if(enc && enc.length>0) parts.push(new Int8Array(enc));
+ }
+ var end=encoder.flush();
+ if(end && end.length>0) parts.push(new Int8Array(end));
+ if(!parts.length) throw new Error('MP3 encoding produced no data');
+ return new Blob(parts,{type:'audio/mpeg'});
+}
 /* ---- Backup renderer: synthesizes the same kit straight to samples.
    Used only when this browser's OfflineAudioContext is missing, throws,
    or stalls — so an export always finishes instead of sitting forever
@@ -679,34 +719,51 @@ function jsRenderBuffer(bars){
  return {length:len,sampleRate:sr,numberOfChannels:2,getChannelData:function(){return mix;}};
 }
 var exportBtn=document.getElementById('exportBtn');
-exportBtn.addEventListener('click',function(){
- if(exportBtn.disabled)return;
+var exportMp3Btn=document.getElementById('exportMp3Btn');
+function startBeatExport(format){
+ var isMp3=(format==='mp3');
+ var activeBtn=isMp3?exportMp3Btn:exportBtn;
+ if(!activeBtn || activeBtn.disabled) return;
+ if(isMp3 && !getMp3EncoderCtor()){
+  var st0=document.getElementById('exportStatus');
+  if(st0) st0.textContent='MP3 encoder is still loading — wait a moment and try again. WAV export still works.';
+  toast('MP3 encoder loading — try again in a moment');
+  return;
+ }
  var status=document.getElementById('exportStatus');
  var bars=parseInt(document.getElementById('bars').value,10);
  var name=((document.getElementById('beatName').value||'madi-beat').trim().replace(/[^\w\- ]+/g,'').replace(/\s+/g,'-').toLowerCase())||'madi-beat';
+ var ext=isMp3?'mp3':'wav';
+ var label=isMp3?'MP3':'WAV';
  var settled=false, fellBack=false, watchdog=null, ticker=null, startedAt=Date.now();
- exportBtn.disabled=true; exportBtn.textContent='Rendering…';
- status.textContent='Rendering your WAV…';
- function cleanup(){ if(watchdog)clearTimeout(watchdog); if(ticker)clearInterval(ticker); exportBtn.disabled=false; exportBtn.textContent='⬇ Download WAV'; }
+ if(exportBtn)exportBtn.disabled=true;
+ if(exportMp3Btn)exportMp3Btn.disabled=true;
+ if(activeBtn)activeBtn.textContent='Rendering…';
+ status.textContent='Rendering your '+label+'…';
+ function cleanup(){ if(watchdog)clearTimeout(watchdog); if(ticker)clearInterval(ticker); if(exportBtn){exportBtn.disabled=false;exportBtn.textContent='⬇ Download WAV';} if(exportMp3Btn){exportMp3Btn.disabled=false;exportMp3Btn.textContent='⬇ Download MP3';} }
  function finish(buf){
-  if(settled)return; settled=true; cleanup();
+  if(settled)return; settled=true;
+  /* MP3 encoding can take a moment on long exports — do it after showing encoding status, without blocking cleanup on failure */
   try{
-   var blob=bufferToWav(buf); var url=URL.createObjectURL(blob);
-   var a=document.createElement('a'); a.href=url; a.download=name+'.wav'; document.body.appendChild(a); a.click(); a.remove();
+   if(isMp3) status.textContent='Encoding your MP3…';
+   var blob=isMp3?bufferToMp3(buf):bufferToWav(buf);
+   cleanup();
+   var url=URL.createObjectURL(blob);
+   var a=document.createElement('a'); a.href=url; a.download=name+'.'+ext; document.body.appendChild(a); a.click(); a.remove();
    setTimeout(function(){URL.revokeObjectURL(url);},60000);
-   status.textContent='Downloaded '+name+'.wav — '+bars+' bars at '+state.bpm+' BPM.'; toast('WAV downloaded');
-  }catch(e){ status.textContent='Export failed in this browser — please try again.'; }
+   status.textContent='Downloaded '+name+'.'+ext+' — '+bars+' bars at '+state.bpm+' BPM.'+(isMp3?' Smaller file, ready to share or post.':''); toast(label+' downloaded');
+  }catch(e){ cleanup(); status.textContent=isMp3?'MP3 export failed in this browser — try WAV instead, or try again.':'Export failed in this browser — please try again.'; }
  }
  function fallback(){
   if(settled||fellBack)return; fellBack=true;
   if(ticker)clearInterval(ticker); if(watchdog)clearTimeout(watchdog);
-  status.textContent='This browser stalled the render — finishing your WAV another way…';
+  status.textContent='This browser stalled the render — finishing your '+label+' another way…';
   setTimeout(function(){
    try{ finish(jsRenderBuffer(bars)); }
    catch(e){ if(!settled){ settled=true; cleanup(); status.textContent='Export failed in this browser — please try again.'; } }
   },60);
  }
- ticker=setInterval(function(){ if(!settled&&!fellBack) status.textContent='Rendering your WAV… '+Math.round((Date.now()-startedAt)/1000)+'s'; },1000);
+ ticker=setInterval(function(){ if(!settled&&!fellBack) status.textContent='Rendering your '+label+'… '+Math.round((Date.now()-startedAt)/1000)+'s'; },1000);
  var OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
  if(!OAC){ fallback(); return; }
  var sr=44100; if(audioCtx&&audioCtx.sampleRate)sr=audioCtx.sampleRate;
@@ -733,7 +790,9 @@ exportBtn.addEventListener('click',function(){
  try{
   offCtx.startRendering().then(function(buf){ finish(buf); }).catch(function(){ fallback(); });
  }catch(e){ fallback(); }
-});
+}
+if(exportBtn)exportBtn.addEventListener('click',function(){startBeatExport('wav');});
+if(exportMp3Btn)exportMp3Btn.addEventListener('click',function(){startBeatExport('mp3');});
 document.getElementById('copyBtn').addEventListener('click',function(){
  var lines=[(document.getElementById('beatName').value||'My Madi Beat')+' — Madi Beat Studio', 'Preset base: '+state.preset.name+' ('+state.preset.origin+')', 'Tempo: '+state.bpm+' BPM · Key: '+document.getElementById('keySel').selectedOptions[0].textContent+' · Chords: '+state.preset.chords, 'Blend: '+state.blend+'% modern'];
  TRACKS.forEach(function(t){lines.push(t.name+': '+state.pattern[t.id].map(function(v){return v?'●':'·';}).join(' '));});
@@ -884,6 +943,7 @@ var mixRange=document.getElementById('mixRange');
 var mixOut=document.getElementById('mixOut');
 var mixVocalSelect=document.getElementById('mixVocalSelect');
 var exportMixBtn=document.getElementById('exportMixBtn');
+var exportMixMp3Btn=document.getElementById('exportMixMp3Btn');
 var exportMixStatus=document.getElementById('exportMixStatus');
 function mixGains(){
  var mix=mixRange?parseInt(mixRange.value,10):65; if(isNaN(mix))mix=65;
@@ -972,6 +1032,7 @@ function renderVocals(){
    if(prev&&findVocal(prev))mixVocalSelect.value=prev;
   }
   if(exportMixBtn)exportMixBtn.disabled=!vocalCache.length;
+  if(exportMixMp3Btn)exportMixMp3Btn.disabled=!vocalCache.length;
  }
  vocalCache.forEach(function(rec){
   var item=document.createElement('div');item.className='saved-item vocal-item';
@@ -1170,33 +1231,45 @@ function renderMixedFallback(vocalBuf,barsNeeded,vocalGain,beatGain){
  }
  return {length:len,sampleRate:sr,numberOfChannels:2,getChannelData:function(){return mixed;}};
 }
-if(exportMixBtn){
- exportMixBtn.addEventListener('click',function(){
-  if(exportMixBtn.disabled)return;
+function startMixedExport(format){
+  var isMp3=(format==='mp3');
+  var activeBtn=isMp3?exportMixMp3Btn:exportMixBtn;
+  if(!activeBtn || activeBtn.disabled)return;
+  if(isMp3 && !getMp3EncoderCtor()){
+   if(exportMixStatus)exportMixStatus.textContent='MP3 encoder is still loading — wait a moment and try again. WAV mixed export still works.';
+   toast('MP3 encoder loading — try again in a moment');
+   return;
+  }
   var rec=mixVocalSelect?findVocal(mixVocalSelect.value):null;
   if(!rec){toast('Record a vocal take first');return;}
   ensureCtx();
   var bars=parseInt(document.getElementById('bars').value,10)||4;
   var g=mixGains();
   var beatNameRaw=((document.getElementById('beatName').value||'madi-beat').trim().replace(/[^\w\- ]+/g,'').replace(/\s+/g,'-').toLowerCase())||'madi-beat';
-  var fileName=beatNameRaw+'-with-vocal.wav';
-  exportMixBtn.disabled=true; exportMixBtn.textContent='Rendering…';
+  var ext=isMp3?'mp3':'wav';
+  var label=isMp3?'MP3':'WAV';
+  var fileName=beatNameRaw+'-with-vocal.'+ext;
+  if(exportMixBtn)exportMixBtn.disabled=true;
+  if(exportMixMp3Btn)exportMixMp3Btn.disabled=true;
+  if(activeBtn)activeBtn.textContent='Rendering…';
   exportMixStatus.textContent='Decoding your vocal take…';
   var settled=false;
-  function cleanup(){exportMixBtn.disabled=false;exportMixBtn.textContent='⬇ Export beat + vocal WAV';}
+  function cleanup(){ if(exportMixBtn){exportMixBtn.disabled=!vocalCache.length;exportMixBtn.textContent='⬇ Export beat + vocal WAV';} if(exportMixMp3Btn){exportMixMp3Btn.disabled=!vocalCache.length;exportMixMp3Btn.textContent='⬇ Export beat + vocal MP3';} }
   function finish(buf){
-   if(settled)return; settled=true; cleanup();
+   if(settled)return; settled=true;
    try{
-    var blob=bufferToWav(buf); var url=URL.createObjectURL(blob);
+    if(isMp3)exportMixStatus.textContent='Encoding your MP3…';
+    var blob=isMp3?bufferToMp3(buf):bufferToWav(buf); var url=URL.createObjectURL(blob);
     var a=document.createElement('a');a.href=url;a.download=fileName;document.body.appendChild(a);a.click();a.remove();
     setTimeout(function(){URL.revokeObjectURL(url);},60000);
-    exportMixStatus.textContent='Downloaded '+fileName+' — beat + “'+rec.name+'” at '+state.bpm+' BPM, vocal '+g.mix+'% / beat '+(100-g.mix)+'%.';
-    toast('Beat + vocal WAV downloaded');
-   }catch(e){exportMixStatus.textContent='Mixed export failed in this browser — please try again.';}
+    cleanup();
+    exportMixStatus.textContent='Downloaded '+fileName+' — beat + “'+rec.name+'” at '+state.bpm+' BPM, vocal '+g.mix+'% / beat '+(100-g.mix)+'%'+(isMp3?'. Smaller file, ready to share or post.':'.');
+    toast('Beat + vocal '+label+' downloaded');
+   }catch(e){ cleanup(); exportMixStatus.textContent=isMp3?'MP3 mixed export failed in this browser — try WAV instead, or try again.':'Mixed export failed in this browser — please try again.';}
   }
   function fallback(vocalBuf){
    if(settled)return;
-   exportMixStatus.textContent='Finishing the mixed WAV another way…';
+   exportMixStatus.textContent='Finishing the mixed '+label+' another way…';
    setTimeout(function(){
     try{
      var beatSec=bars*16*stepDur();
@@ -1209,7 +1282,7 @@ if(exportMixBtn){
    return audioCtx.decodeAudioData(ab);
   }).then(function(vocalBuf){
    if(settled)return;
-   exportMixStatus.textContent='Rendering your beat + vocal WAV…';
+   exportMixStatus.textContent='Rendering your beat + vocal '+label+'…';
    var OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
    if(!OAC){fallback(vocalBuf);return;}
    var sr=44100; if(audioCtx&&audioCtx.sampleRate)sr=audioCtx.sampleRate;
@@ -1245,8 +1318,9 @@ if(exportMixBtn){
    settled=true; cleanup();
    exportMixStatus.textContent='That vocal take could not be decoded in this browser, so the mixed export cannot be built from it here. You can still download the take on its own from the list above.';
   });
- });
 }
+if(exportMixBtn)exportMixBtn.addEventListener('click',function(){startMixedExport('wav');});
+if(exportMixMp3Btn)exportMixMp3Btn.addEventListener('click',function(){startMixedExport('mp3');});
 loadPreset(PRESETS[0]);
 renderSavedBeats();
 loadVocals();
