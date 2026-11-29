@@ -507,30 +507,123 @@ function bufferToWav(buf){
  for(var i=0;i<buf.length;i++){var s0=Math.max(-1,Math.min(1,ch0[i])),s1=Math.max(-1,Math.min(1,ch1[i]));v.setInt16(off,s0*0x7fff,true);v.setInt16(off+2,s1*0x7fff,true);off+=4;}
  return new Blob([ab],{type:'audio/wav'});
 }
-document.getElementById('exportBtn').addEventListener('click',function(){
- var status=document.getElementById('exportStatus'); status.textContent='Rendering your WAV…';
- var bars=parseInt(document.getElementById('bars').value,10);
- var dur=bars*16*stepDur()+0.4; var sr=44100;
- var offCtx=new OfflineAudioContext(2,Math.ceil(sr*dur),sr);
- var f=offCtx.createBiquadFilter();f.type='lowpass';f.frequency.value=900+(state.blend/100)*6800;
- var g=offCtx.createGain();g.gain.value=0.85; f.connect(g);g.connect(offCtx.destination);
- /* need noise buffer inside offline ctx for playTrack noise() fallback — set global temporarily */
- var savedBuf=noiseBuf; noiseBuf=createNoise(offCtx);
- for(var bar=0;bar<bars;bar++){
-  for(var s=0;s<16;s++){
-   var swing=parseInt(document.getElementById('swing').value,10)/100;
-   var t=0.05+ (bar*16+s)*stepDur() + (s%2===1? swing*stepDur():0);
-   TRACKS.forEach(function(tr){ if(!state.muted[tr.id] && state.pattern[tr.id][s]) playTrack(offCtx,f,t,tr.id,s); });
+/* ---- Backup renderer: synthesizes the same kit straight to samples.
+   Used only when this browser's OfflineAudioContext is missing, throws,
+   or stalls — so an export always finishes instead of sitting forever
+   on "Rendering your WAV…". ---- */
+function jsWave(type,phase){
+ if(type==='sine')return Math.sin(phase);
+ if(type==='square')return Math.sin(phase)>=0?1:-1;
+ if(type==='sawtooth'){var p=phase/(2*Math.PI);return 2*(p-Math.floor(p+0.5));}
+ return (2/Math.PI)*Math.asin(Math.sin(phase)); /* triangle */
+}
+function jsEnv(tt,peak,dec){
+ var a=0.004;
+ if(tt<a)return 0.0001*Math.pow(peak/0.0001,tt/a);
+ if(tt<a+dec)return peak*Math.pow(0.0001/peak,(tt-a)/dec);
+ return 0;
+}
+function jsRenderBuffer(bars){
+ var sr=44100, dur=bars*16*stepDur()+0.4, len=Math.ceil(sr*dur);
+ var mix=new Float32Array(len);
+ var noiseArr=new Float32Array(len); for(var ni=0;ni<len;ni++)noiseArr[ni]=Math.random()*2-1;
+ function addTone(t0,type,f0,f1,durS,peak){
+  var start=Math.floor(t0*sr), n=Math.min(len-start,Math.ceil((durS+0.05)*sr)), phase=0;
+  for(var i=0;i<n;i++){
+   var tt=i/sr, f=f1? f0*Math.pow(f1/f0,Math.min(tt/0.1,1)) : f0;
+   phase+=2*Math.PI*f/sr;
+   mix[start+i]+=jsWave(type,phase)*jsEnv(tt,peak,durS);
   }
  }
- noiseBuf=savedBuf;
- offCtx.startRendering().then(function(buf){
-  var blob=bufferToWav(buf); var url=URL.createObjectURL(blob);
-  var a=document.createElement('a'); var name=(document.getElementById('beatName').value||'madi-beat').trim().replace(/[^\w\- ]+/g,'').replace(/\s+/g,'-').toLowerCase()||'madi-beat';
-  a.href=url;a.download=name+'.wav';document.body.appendChild(a);a.click();a.remove();
-  setTimeout(function(){URL.revokeObjectURL(url);},4000);
-  status.textContent='Downloaded '+name+'.wav — '+bars+' bars at '+state.bpm+' BPM.'; toast('WAV downloaded');
- }).catch(function(){status.textContent='Export failed in this browser — try pressing Play first, then export again.';});
+ function addNoise(t0,fType,fFreq,durS,peak,dec){
+  var start=Math.floor(t0*sr), n=Math.min(len-start,Math.ceil((durS+0.05)*sr));
+  var a=1-Math.exp(-2*Math.PI*fFreq/sr), lp=0;
+  var aHi=1-Math.exp(-2*Math.PI*fFreq*1.6/sr), aLo=1-Math.exp(-2*Math.PI*fFreq*0.6/sr), sHi=0, sLo=0;
+  for(var i=0;i<n;i++){
+   var x=noiseArr[start+i], y;
+   if(fType==='bandpass'){ sHi+=aHi*(x-sHi); sLo+=aLo*(x-sLo); y=sHi-sLo; }
+   else { lp+=a*(x-lp); y=(fType==='lowpass')? lp : (x-lp); }
+   mix[start+i]+=y*jsEnv(i/sr,peak,dec);
+  }
+ }
+ function playJS(track,step,t){
+  if(track==='kick'){addTone(t,'sine',155,46,0.28,0.95);addNoise(t,'lowpass',900,0.03,0.18,0.03);}
+  else if(track==='hand'){addTone(t,'triangle',195,135,0.16,0.5);addNoise(t,'bandpass',950,0.09,0.28,0.09);}
+  else if(track==='log'){addTone(t,'sine',118,88,0.32,0.7);addTone(t,'sine',236,176,0.18,0.22);}
+  else if(track==='snare'){addNoise(t,'highpass',1400,0.16,0.55,0.14);addTone(t,'triangle',190,150,0.08,0.2);}
+  else if(track==='shaker'){addNoise(t,'highpass',6200,0.08,0.24,0.06);}
+  else if(track==='hat'){addNoise(t,'highpass',8200,0.06,0.28,0.045);addTone(t,'square',840,null,0.03,0.05);}
+  else if(track==='adungu'){var deg=state.mel[step%16]||0;var f=midiFreq(rootMidi()+12+SCALE[deg%SCALE.length]);addTone(t,'triangle',f,null,0.55,0.42);addTone(t,'sine',f*2,null,0.3,0.12);}
+  else if(track==='kalimba'){var kdeg=state.mel[(step+3)%16]||0;var kf=midiFreq(rootMidi()+24+SCALE[kdeg%SCALE.length]);addTone(t,'sine',kf,null,0.28,0.4);addTone(t,'triangle',kf*3,null,0.08,0.08);}
+  else if(track==='bass'){var off=state.bassN[step%16]||0;var bf=midiFreq(rootMidi()-12+off);addTone(t,'sine',bf,null,0.32,0.65);addTone(t,'sawtooth',bf,null,0.22,0.14);}
+ }
+ var swing=parseInt(document.getElementById('swing').value,10)/100;
+ for(var bar=0;bar<bars;bar++){
+  for(var s=0;s<16;s++){
+   var t=0.05+(bar*16+s)*stepDur()+(s%2===1? swing*stepDur():0);
+   TRACKS.forEach(function(tr){ if(!state.muted[tr.id] && state.pattern[tr.id][s]) playJS(tr.id,s,t); });
+  }
+ }
+ /* master chain: same lowpass cutoff and level as the WebAudio export */
+ var cutoff=900+(state.blend/100)*6800, fa=1-Math.exp(-2*Math.PI*cutoff/sr), flp=0;
+ for(var i2=0;i2<len;i2++){ flp+=fa*(mix[i2]-flp); mix[i2]=flp*0.85; }
+ return {length:len,sampleRate:sr,numberOfChannels:2,getChannelData:function(){return mix;}};
+}
+var exportBtn=document.getElementById('exportBtn');
+exportBtn.addEventListener('click',function(){
+ if(exportBtn.disabled)return;
+ var status=document.getElementById('exportStatus');
+ var bars=parseInt(document.getElementById('bars').value,10);
+ var name=((document.getElementById('beatName').value||'madi-beat').trim().replace(/[^\w\- ]+/g,'').replace(/\s+/g,'-').toLowerCase())||'madi-beat';
+ var settled=false, fellBack=false, watchdog=null, ticker=null, startedAt=Date.now();
+ exportBtn.disabled=true; exportBtn.textContent='Rendering…';
+ status.textContent='Rendering your WAV…';
+ function cleanup(){ if(watchdog)clearTimeout(watchdog); if(ticker)clearInterval(ticker); exportBtn.disabled=false; exportBtn.textContent='⬇ Download WAV'; }
+ function finish(buf){
+  if(settled)return; settled=true; cleanup();
+  try{
+   var blob=bufferToWav(buf); var url=URL.createObjectURL(blob);
+   var a=document.createElement('a'); a.href=url; a.download=name+'.wav'; document.body.appendChild(a); a.click(); a.remove();
+   setTimeout(function(){URL.revokeObjectURL(url);},60000);
+   status.textContent='Downloaded '+name+'.wav — '+bars+' bars at '+state.bpm+' BPM.'; toast('WAV downloaded');
+  }catch(e){ status.textContent='Export failed in this browser — please try again.'; }
+ }
+ function fallback(){
+  if(settled||fellBack)return; fellBack=true;
+  if(ticker)clearInterval(ticker); if(watchdog)clearTimeout(watchdog);
+  status.textContent='This browser stalled the render — finishing your WAV another way…';
+  setTimeout(function(){
+   try{ finish(jsRenderBuffer(bars)); }
+   catch(e){ if(!settled){ settled=true; cleanup(); status.textContent='Export failed in this browser — please try again.'; } }
+  },60);
+ }
+ ticker=setInterval(function(){ if(!settled&&!fellBack) status.textContent='Rendering your WAV… '+Math.round((Date.now()-startedAt)/1000)+'s'; },1000);
+ var OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+ if(!OAC){ fallback(); return; }
+ var sr=44100; if(audioCtx&&audioCtx.sampleRate)sr=audioCtx.sampleRate;
+ var dur=bars*16*stepDur()+0.4;
+ var offCtx;
+ try{
+  offCtx=new OAC(2,Math.ceil(sr*dur),sr);
+  var f=offCtx.createBiquadFilter();f.type='lowpass';f.frequency.value=900+(state.blend/100)*6800;
+  var g=offCtx.createGain();g.gain.value=0.85; f.connect(g);g.connect(offCtx.destination);
+  /* need noise buffer inside offline ctx for playTrack noise() fallback — set global temporarily */
+  var savedBuf=noiseBuf; noiseBuf=createNoise(offCtx);
+  var swing=parseInt(document.getElementById('swing').value,10)/100;
+  for(var bar=0;bar<bars;bar++){
+   for(var s=0;s<16;s++){
+    var t=0.05+(bar*16+s)*stepDur()+(s%2===1? swing*stepDur():0);
+    TRACKS.forEach(function(tr){ if(!state.muted[tr.id] && state.pattern[tr.id][s]) playTrack(offCtx,f,t,tr.id,s); });
+   }
+  }
+  noiseBuf=savedBuf;
+ }catch(e){ fallback(); return; }
+ /* If the offline render stalls (it never settles on some phone browsers),
+    stop waiting and finish with the backup renderer instead. */
+ watchdog=setTimeout(fallback, Math.min(90000, Math.max(25000, dur*800)));
+ try{
+  offCtx.startRendering().then(function(buf){ finish(buf); }).catch(function(){ fallback(); });
+ }catch(e){ fallback(); }
 });
 document.getElementById('copyBtn').addEventListener('click',function(){
  var lines=[(document.getElementById('beatName').value||'My Madi Beat')+' — Madi Beat Studio', 'Preset base: '+state.preset.name+' ('+state.preset.origin+')', 'Tempo: '+state.bpm+' BPM · Key: '+document.getElementById('keySel').selectedOptions[0].textContent+' · Chords: '+state.preset.chords, 'Blend: '+state.blend+'% modern'];
