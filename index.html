@@ -130,6 +130,20 @@ canvas#viz{width:100%;height:54px;display:block;background:#1d150c;border-radius
 .saved-item-actions .btn{min-height:40px;padding:8px 14px;font-size:.92rem}
 .saved-empty{color:var(--muted);background:var(--surface2);border:1px dashed var(--line);border-radius:14px;padding:16px;text-align:center;margin-top:16px}
 @media(max-width:560px){.saved-controls{grid-template-columns:1fr}.saved-controls .btn{width:100%}.saved-item{flex-direction:column;align-items:stretch}.saved-item-actions{display:grid;grid-template-columns:1fr 1fr}}
+/* Producer tag */
+.tag-controls{display:grid;grid-template-columns:auto minmax(200px,340px);gap:18px;align-items:center}
+.tag-toggle-row{display:flex;align-items:center;gap:12px;font-weight:700;font-size:1rem}
+.switch{position:relative;width:58px;height:32px;flex:none;display:inline-block}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;inset:0;margin:0;cursor:pointer;min-height:0;z-index:2}
+.switch .track{position:absolute;inset:0;background:var(--line);border-radius:999px;transition:background .2s;pointer-events:none}
+.switch .track::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:var(--surface);transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.28)}
+.switch input:checked + .track{background:var(--terra)}
+.switch input:checked + .track::after{transform:translateX(26px)}
+.switch input:focus-visible + .track{outline:3px solid color-mix(in srgb,var(--terra) 35%, transparent);outline-offset:2px}
+.tag-source-line{margin:14px 0 0;font-size:.95rem}
+.tag-source-line b{color:var(--terra)}
+.tag-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+@media(max-width:560px){.tag-controls{grid-template-columns:1fr}}
 /* Vocal recording */
 .btn-record{background:var(--terra);border-color:var(--terra);color:#fff}
 .btn-record:disabled{opacity:.55;cursor:default}
@@ -245,6 +259,33 @@ html.unlocked #passGate{display:none}
     <div class="chord-strip" id="chordStrip" aria-live="polite"></div>
   </section>
 
+  <!-- PRODUCER TAG -->
+  <section class="card" aria-label="Producer tag">
+    <h2>Producer tag</h2>
+    <p class="sub">Your signature sound at the very start of every beat — so anyone who hears it knows it's yours. It plays first when you press Play, before the loop drops in, and it's baked into the start of every WAV and MP3 export, including the beat + vocal mixes.</p>
+    <p class="tag-source-line" style="margin:0 0 14px;font-size:1.02rem">Your tag: <b>“Emmanuel Modi, CEO, Madi Beat Studio”</b></p>
+    <div class="tag-controls">
+      <div class="tag-toggle-row">
+        <span class="switch"><input type="checkbox" id="tagToggle" checked aria-label="Producer tag on or off" /><span class="track" aria-hidden="true"></span></span>
+        <span id="tagToggleLabel">Tag is on</span>
+      </div>
+      <div class="control"><label for="tagVol">Tag volume <output id="tagVolOut">75%</output></label><input id="tagVol" type="range" min="0" max="100" value="75" /></div>
+    </div>
+    <p class="tag-source-line" id="tagSourceStatus">Now using: <b>Built-in signature</b> — a short adungu &amp; drum motif in your key.</p>
+    <div class="tag-actions">
+      <button id="tagPlayBtn" class="btn btn-dark" type="button">▶ Play tag</button>
+      <button id="tagRecBtn" class="btn btn-record" type="button">● Record my own tag</button>
+      <button id="tagRecStopBtn" class="btn" type="button" disabled>■ Stop recording</button>
+      <span id="tagRecIndicator" class="rec-indicator" hidden><span class="rec-dot" aria-hidden="true"></span>Recording&nbsp;<span id="tagRecTime">0:00</span></span>
+    </div>
+    <p id="tagRecStatus" style="color:var(--muted);font-size:.9rem;margin:10px 0 0" role="status">Record your own spoken tag — say “Emmanuel Modi, CEO, Madi Beat Studio” the way you want it heard. It replaces the built-in sound until you switch back. Keep it short: recording stops on its own at 10 seconds.</p>
+    <div class="tag-actions" id="tagCustomActions" hidden>
+      <button id="tagUseCustomBtn" class="btn" type="button">Use my recorded tag</button>
+      <button id="tagUseBuiltinBtn" class="btn" type="button">Use built-in sound</button>
+      <span id="tagCustomMeta" style="color:var(--muted);font-size:.88rem"></span>
+    </div>
+  </section>
+
   <!-- PRESETS -->
   <section class="card">
     <h2>Start from a groove</h2>
@@ -283,7 +324,7 @@ html.unlocked #passGate{display:none}
   <!-- SAVED BEATS -->
   <section class="card" aria-label="Saved beats">
     <h2>My saved beats</h2>
-    <p class="sub">Save a beat on this device and come back to it later instead of starting over. Each save keeps the groove, tempo, key, scale, chord progression, swing, volume, blend and all sequencer steps.</p>
+    <p class="sub">Save a beat on this device and come back to it later instead of starting over. Each save keeps the groove, tempo, key, scale, chord progression, swing, volume, blend, all sequencer steps and your producer tag settings.</p>
     <div class="saved-controls">
       <div>
         <label for="saveBeatName">Beat name</label>
@@ -656,6 +697,227 @@ function playTrack(ctx,dest,t,track,step){
    tone(ctx,out,t,'sine',abf,null,0.4,0.34); tone(ctx,out,t,'sine',abf*2.7,null,0.14,0.09);
  }
 }
+/* ---------- Producer tag ---------- */
+var TAG_TEXT='Emmanuel Modi, CEO, Madi Beat Studio';
+var TAG_SETTINGS_KEY='madi-beat-studio-tag-settings-v1';
+var TAG_DB_NAME='madi-beat-studio-tag-v1';
+var BUILTIN_TAG_DUR=1.7;
+var tagEnabled=true, tagVolume=75, tagSource='builtin';
+var customTagBlob=null, customTagMime='', customTagBuffer=null, customTagDuration=0, customTagCreatedAt='';
+try{var _tsRaw=localStorage.getItem(TAG_SETTINGS_KEY); if(_tsRaw){var _ts=JSON.parse(_tsRaw); if(typeof _ts.enabled==='boolean')tagEnabled=_ts.enabled; if(typeof _ts.volume==='number')tagVolume=Math.max(0,Math.min(100,_ts.volume)); if(_ts.source==='custom'||_ts.source==='builtin')tagSource=_ts.source;}}catch(e){}
+function saveTagSettings(){try{localStorage.setItem(TAG_SETTINGS_KEY,JSON.stringify({enabled:tagEnabled,volume:tagVolume,source:tagSource}));}catch(e){}}
+function tagGainValue(){return (tagVolume/100)*0.95;}
+function tagDurForSource(){
+ if(tagSource==='custom'&&customTagBlob){
+  if(customTagBuffer)return customTagBuffer.duration;
+  if(customTagDuration)return customTagDuration;
+  return 2;
+ }
+ return BUILTIN_TAG_DUR;
+}
+function getTagDuration(){return tagEnabled?(tagDurForSource()+0.12):0;}
+function playBuiltInTag(ctx,dest,t,vol){
+ var g=ctx.createGain(); g.gain.value=vol; g.connect(dest);
+ function adunguAt(tt,deg,peak){var f=midiFreq(rootMidi()+12+scaleSemi(deg)); tone(ctx,g,tt,'triangle',f,null,0.55,peak||0.42); tone(ctx,g,tt,'sine',f*2,null,0.3,0.12);}
+ tone(ctx,g,t,'sine',155,46,0.28,0.95); adunguAt(t,0);
+ tone(ctx,g,t+0.22,'triangle',195,135,0.16,0.5); adunguAt(t+0.22,2);
+ tone(ctx,g,t+0.44,'sine',118,88,0.32,0.7); adunguAt(t+0.44,4);
+ tone(ctx,g,t+0.66,'sine',155,46,0.28,0.8); adunguAt(t+0.66,5);
+ adunguAt(t+0.88,4); noise(ctx,g,t+0.88,0.08,'highpass',6200,0.18,0.06);
+ tone(ctx,g,t+1.10,'triangle',195,135,0.16,0.45); adunguAt(t+1.10,2);
+ tone(ctx,g,t+1.32,'sine',155,46,0.3,0.95); adunguAt(t+1.32,0,0.5);
+}
+var tagBufferSource=null, tagAudioEl=null, tagAudioUrl=null;
+function stopTagPlayback(){
+ if(tagBufferSource){try{tagBufferSource.stop();}catch(e){} tagBufferSource=null;}
+ if(tagAudioEl){try{tagAudioEl.pause();}catch(e){} tagAudioEl=null;}
+ if(tagAudioUrl){URL.revokeObjectURL(tagAudioUrl); tagAudioUrl=null;}
+}
+function scheduleTag(ctx,dest,t,vol){
+ if(tagSource==='custom'&&customTagBuffer){
+  var src=ctx.createBufferSource(); src.buffer=customTagBuffer;
+  var g=ctx.createGain(); g.gain.value=vol; src.connect(g); g.connect(dest); src.start(t);
+  if(ctx===audioCtx)tagBufferSource=src;
+  return customTagBuffer.duration;
+ }
+ playBuiltInTag(ctx,dest,t,vol);
+ return BUILTIN_TAG_DUR;
+}
+function playTagPreview(){
+ ensureCtx(); stopTagPlayback();
+ var t=audioCtx.currentTime+0.05;
+ if(tagSource==='custom'&&customTagBlob&&!customTagBuffer){
+  tagAudioUrl=URL.createObjectURL(customTagBlob); tagAudioEl=new Audio(tagAudioUrl); tagAudioEl.volume=Math.max(0,Math.min(1,tagVolume/100));
+  var p=tagAudioEl.play(); if(p&&p.catch)p.catch(function(){toast('Could not play your tag in this browser');});
+  return;
+ }
+ scheduleTag(audioCtx,master,t,tagGainValue());
+}
+/* Custom tag storage (IndexedDB, on this device only) */
+function tagDbOpen(){
+ return new Promise(function(resolve,reject){
+  if(!window.indexedDB){reject(new Error('IndexedDB unavailable'));return;}
+  var req=indexedDB.open(TAG_DB_NAME,1);
+  req.onupgradeneeded=function(){var db=req.result; if(!db.objectStoreNames.contains('tagStore'))db.createObjectStore('tagStore',{keyPath:'id'});};
+  req.onsuccess=function(){resolve(req.result);};
+  req.onerror=function(){reject(req.error||new Error('Could not open tag storage'));};
+ });
+}
+function tagDbGet(){
+ return tagDbOpen().then(function(db){
+  return new Promise(function(resolve,reject){
+   var req=db.transaction('tagStore','readonly').objectStore('tagStore').get('custom');
+   req.onsuccess=function(){resolve(req.result||null);};
+   req.onerror=function(){reject(req.error);};
+  });
+ });
+}
+function tagDbPut(rec){
+ return tagDbOpen().then(function(db){
+  return new Promise(function(resolve,reject){
+   var tx=db.transaction('tagStore','readwrite'); tx.objectStore('tagStore').put(rec);
+   tx.oncomplete=function(){resolve();}; tx.onerror=function(){reject(tx.error);};
+  });
+ });
+}
+function decodeCustomTag(done){
+ if(!customTagBlob){if(done)done(false);return;}
+ ensureCtx();
+ customTagBlob.arrayBuffer().then(function(ab){return audioCtx.decodeAudioData(ab);}).then(function(buf){
+  customTagBuffer=buf; customTagDuration=buf.duration; updateTagUI(); if(done)done(true);
+ }).catch(function(){if(done)done(false);});
+}
+function ensureCustomTagBuffer(cb){
+ if(!customTagBlob||customTagBuffer){cb();return;}
+ decodeCustomTag(function(){cb();});
+}
+/* Tag UI */
+var tagToggleEl=document.getElementById('tagToggle');
+var tagVolEl=document.getElementById('tagVol');
+var tagVolOutEl=document.getElementById('tagVolOut');
+var tagToggleLabelEl=document.getElementById('tagToggleLabel');
+var tagSourceStatusEl=document.getElementById('tagSourceStatus');
+var tagPlayBtnEl=document.getElementById('tagPlayBtn');
+var tagCustomActionsEl=document.getElementById('tagCustomActions');
+var tagCustomMetaEl=document.getElementById('tagCustomMeta');
+var tagUseCustomBtnEl=document.getElementById('tagUseCustomBtn');
+var tagUseBuiltinBtnEl=document.getElementById('tagUseBuiltinBtn');
+var tagRecBtnEl=document.getElementById('tagRecBtn');
+var tagRecStatusEl=document.getElementById('tagRecStatus');
+function updateTagUI(){
+ if(tagToggleEl)tagToggleEl.checked=tagEnabled;
+ if(tagToggleLabelEl)tagToggleLabelEl.textContent=tagEnabled?'Tag is on':'Tag is off';
+ if(tagVolEl)tagVolEl.value=tagVolume;
+ if(tagVolOutEl)tagVolOutEl.textContent=tagVolume+'%';
+ if(tagSourceStatusEl){
+  if(tagSource==='custom'&&customTagBlob){
+   tagSourceStatusEl.innerHTML='Now using: <b>Your recorded tag</b> — “'+TAG_TEXT+'” in your own voice.';
+  }else{
+   tagSourceStatusEl.innerHTML='Now using: <b>Built-in signature</b> — a short adungu &amp; drum motif in your key, for “'+TAG_TEXT+'”.';
+  }
+ }
+ if(tagCustomActionsEl)tagCustomActionsEl.hidden=!customTagBlob;
+ if(tagCustomMetaEl&&customTagBlob){
+  var when=customTagCreatedAt?formatSavedDate(customTagCreatedAt):'';
+  tagCustomMetaEl.textContent='Your tag · '+fmtDur(customTagDuration||(customTagBuffer?customTagBuffer.duration:0))+(when?(' · recorded '+when):'');
+ }
+ if(tagUseCustomBtnEl)tagUseCustomBtnEl.disabled=(tagSource==='custom');
+ if(tagUseBuiltinBtnEl)tagUseBuiltinBtnEl.disabled=(tagSource==='builtin');
+ if(tagRecBtnEl)tagRecBtnEl.textContent=customTagBlob?'● Re-record my tag':'● Record my own tag';
+}
+if(tagToggleEl)tagToggleEl.addEventListener('change',function(){tagEnabled=tagToggleEl.checked; saveTagSettings(); updateTagUI(); toast(tagEnabled?'Producer tag on — “'+TAG_TEXT+'”':'Producer tag off');});
+if(tagVolEl)tagVolEl.addEventListener('input',function(){tagVolume=parseInt(tagVolEl.value,10)||0; saveTagSettings(); updateTagUI();});
+if(tagPlayBtnEl)tagPlayBtnEl.addEventListener('click',function(){
+ if(tagSource==='custom'&&customTagBlob&&!customTagBuffer){ensureCustomTagBuffer(function(){playTagPreview();});}
+ else playTagPreview();
+});
+if(tagUseCustomBtnEl)tagUseCustomBtnEl.addEventListener('click',function(){
+ if(!customTagBlob)return;
+ tagSource='custom'; saveTagSettings(); updateTagUI(); toast('Your recorded tag is now the producer tag');
+ ensureCustomTagBuffer(function(){});
+});
+if(tagUseBuiltinBtnEl)tagUseBuiltinBtnEl.addEventListener('click',function(){
+ tagSource='builtin'; saveTagSettings(); updateTagUI(); toast('Built-in signature sound is now the producer tag');
+});
+function loadCustomTag(){
+ tagDbGet().then(function(rec){
+  if(rec&&rec.blob){
+   customTagBlob=rec.blob; customTagMime=rec.mimeType||''; customTagDuration=rec.duration||0; customTagCreatedAt=rec.createdAt||'';
+   updateTagUI();
+   try{decodeCustomTag(function(){});}catch(e){}
+  }
+ }).catch(function(){});
+}
+/* Recording your own tag */
+var tagMediaRecorder=null, tagRecChunks=[], tagRecStream=null, tagRecStartedAt=0, tagRecTimerInt=null, tagRecMimeUsed='', tagRecAutoStop=null;
+var tagRecStopBtnEl=document.getElementById('tagRecStopBtn');
+var tagRecIndicatorEl=document.getElementById('tagRecIndicator');
+var tagRecTimeEl=document.getElementById('tagRecTime');
+function setTagRecUi(recording){
+ if(tagRecBtnEl){tagRecBtnEl.disabled=recording; tagRecBtnEl.classList.toggle('recording',recording); if(recording)tagRecBtnEl.textContent='● Recording…';}
+ if(tagRecStopBtnEl)tagRecStopBtnEl.disabled=!recording;
+ if(tagRecIndicatorEl)tagRecIndicatorEl.hidden=!recording;
+ if(!recording)updateTagUI();
+}
+function stopTagRecTracks(){if(tagRecStream){tagRecStream.getTracks().forEach(function(t){try{t.stop();}catch(e){}}); tagRecStream=null;}}
+function finishTagRecording(){
+ var dur=(Date.now()-tagRecStartedAt)/1000;
+ var blob=new Blob(tagRecChunks,{type:tagRecMimeUsed||'audio/webm'});
+ stopTagRecTracks();
+ if(tagRecTimerInt){clearInterval(tagRecTimerInt); tagRecTimerInt=null;}
+ if(tagRecAutoStop){clearTimeout(tagRecAutoStop); tagRecAutoStop=null;}
+ setTagRecUi(false);
+ if(!blob.size){if(tagRecStatusEl)tagRecStatusEl.textContent='That tag came out empty — try recording again.'; return;}
+ var rec={id:'custom',blob:blob,mimeType:blob.type||tagRecMimeUsed||'audio/webm',duration:dur,createdAt:new Date().toISOString()};
+ tagDbPut(rec).then(function(){
+  customTagBlob=blob; customTagMime=rec.mimeType; customTagDuration=dur; customTagCreatedAt=rec.createdAt; customTagBuffer=null;
+  tagSource='custom'; saveTagSettings();
+  decodeCustomTag(function(){});
+  updateTagUI();
+  if(tagRecStatusEl)tagRecStatusEl.textContent='Your tag is saved on this device and is now your producer tag. Play it back to check it, re-record if you want another take, or switch back to the built-in sound any time.';
+  toast('Your producer tag is saved');
+ }).catch(function(){
+  customTagBlob=blob; customTagMime=rec.mimeType; customTagDuration=dur; customTagBuffer=null;
+  tagSource='custom'; saveTagSettings(); updateTagUI();
+  if(tagRecStatusEl)tagRecStatusEl.textContent='Your tag recorded and will play for this session, but this browser would not store it, so it cannot be kept between visits here.';
+  toast('Tag recorded, but storage failed in this browser');
+ });
+}
+if(tagRecBtnEl){
+ tagRecBtnEl.addEventListener('click',function(){
+  if(tagMediaRecorder&&tagMediaRecorder.state==='recording')return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){
+   if(tagRecStatusEl)tagRecStatusEl.textContent='This browser cannot record audio. Try Chrome, Edge or Safari on a recent phone or computer.';
+   toast('Recording is not supported in this browser');
+   return;
+  }
+  ensureCtx(); stopTagPlayback();
+  if(tagRecStatusEl)tagRecStatusEl.textContent='Asking for the microphone…';
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+   tagRecStream=stream; tagRecChunks=[]; tagRecMimeUsed=pickRecMime();
+   try{ tagMediaRecorder=tagRecMimeUsed?new MediaRecorder(stream,{mimeType:tagRecMimeUsed}):new MediaRecorder(stream); }
+   catch(e){ try{tagMediaRecorder=new MediaRecorder(stream);}catch(e2){stopTagRecTracks(); if(tagRecStatusEl)tagRecStatusEl.textContent='This browser could not start the recorder.'; return;} }
+   if(tagMediaRecorder.mimeType)tagRecMimeUsed=tagMediaRecorder.mimeType;
+   tagMediaRecorder.ondataavailable=function(ev){if(ev.data&&ev.data.size)tagRecChunks.push(ev.data);};
+   tagMediaRecorder.onstop=function(){tagMediaRecorder=null; finishTagRecording();};
+   tagMediaRecorder.start(250);
+   tagRecStartedAt=Date.now();
+   if(tagRecTimeEl)tagRecTimeEl.textContent='0:00';
+   setTagRecUi(true);
+   if(tagRecStatusEl)tagRecStatusEl.textContent='Recording your tag — say “'+TAG_TEXT+'” now, then tap Stop recording.';
+   if(tagRecTimerInt)clearInterval(tagRecTimerInt);
+   tagRecTimerInt=setInterval(function(){if(tagRecTimeEl)tagRecTimeEl.textContent=fmtDur((Date.now()-tagRecStartedAt)/1000);},250);
+   if(tagRecAutoStop)clearTimeout(tagRecAutoStop);
+   tagRecAutoStop=setTimeout(function(){if(tagMediaRecorder&&tagMediaRecorder.state==='recording')tagMediaRecorder.stop();},10000);
+  }).catch(function(){
+   if(tagRecStatusEl)tagRecStatusEl.textContent='Microphone permission was blocked. Allow mic access for this site in your browser settings, then tap Record again.';
+   toast('Microphone not allowed');
+  });
+ });
+}
+if(tagRecStopBtnEl){
+ tagRecStopBtnEl.addEventListener('click',function(){if(tagMediaRecorder&&tagMediaRecorder.state==='recording')tagMediaRecorder.stop();});
+}
 /* Sequencer engine */
 var curStep=0,nextTime=0,timer=null,drawQueue=[];
 function stepDur(){return 60/state.bpm/4;}
@@ -691,11 +953,26 @@ function highlight(step){
 }
 var playBtn=document.getElementById('playBtn');
 function start(){
- ensureCtx(); if(state.playing)return; state.playing=true; curStep=0; drawQueue=[]; nextTime=audioCtx.currentTime+0.06;
+ ensureCtx(); if(state.playing)return; state.playing=true; curStep=0; drawQueue=[];
+ var startT=audioCtx.currentTime+0.06;
+ var tagDur=0;
+ if(tagEnabled){
+  tagDur=getTagDuration();
+  if(tagSource==='custom'&&customTagBlob&&!customTagBuffer){
+   /* Buffer not decoded yet — play the recorded tag through an audio element, beat still waits for it */
+   stopTagPlayback();
+   tagAudioUrl=URL.createObjectURL(customTagBlob); tagAudioEl=new Audio(tagAudioUrl); tagAudioEl.volume=Math.max(0,Math.min(1,tagVolume/100));
+   var tp=tagAudioEl.play(); if(tp&&tp.catch)tp.catch(function(){});
+   ensureCustomTagBuffer(function(){});
+  }else{
+   scheduleTag(audioCtx,master,startT,tagGainValue());
+  }
+ }
+ nextTime=startT+tagDur;
  timer=setInterval(scheduler,25); playBtn.textContent='❚❚ Pause'; playBtn.classList.add('playing');
 }
 function pause(){
- state.playing=false; if(timer)clearInterval(timer); playBtn.textContent='▶ Play'; playBtn.classList.remove('playing');
+ state.playing=false; if(timer)clearInterval(timer); stopTagPlayback(); playBtn.textContent='▶ Play'; playBtn.classList.remove('playing');
  document.querySelectorAll('.step.now').forEach(function(e){e.classList.remove('now');});
 }
 playBtn.addEventListener('click',function(){ state.playing?pause():start(); });
@@ -796,7 +1073,8 @@ function jsEnv(tt,peak,dec){
  return 0;
 }
 function jsRenderBuffer(bars){
- var sr=44100, dur=bars*16*stepDur()+0.4, len=Math.ceil(sr*dur);
+ var tagDur=getTagDuration();
+ var sr=44100, dur=tagDur+bars*16*stepDur()+0.4, len=Math.ceil(sr*dur);
  var mix=new Float32Array(len);
  var noiseArr=new Float32Array(len); for(var ni=0;ni<len;ni++)noiseArr[ni]=Math.random()*2-1;
  function addTone(t0,type,f0,f1,durS,peak){
@@ -831,10 +1109,27 @@ function jsRenderBuffer(bars){
   else if(track==='clave'){addTone(t,'square',1750,null,0.05,0.16);addNoise(t,'highpass',3200,0.04,0.3,0.03);}
   else if(track==='agogo'){var abf=(step%2===0)?1245:932;addTone(t,'sine',abf,null,0.4,0.34);addTone(t,'sine',abf*2.7,null,0.14,0.09);}
  }
+ /* Producer tag at the very start, before the beat drops */
+ if(tagEnabled){
+  if(tagSource==='custom'&&customTagBuffer){
+   var cd=customTagBuffer.getChannelData(0), csr=customTagBuffer.sampleRate, tStart=Math.floor(0.05*sr), tN=Math.floor(customTagBuffer.duration*sr), tVol=tagGainValue();
+   for(var ci=0;ci<tN&&tStart+ci<len;ci++){var si=Math.floor(ci*(csr/sr)); if(si<cd.length)mix[tStart+ci]+=cd[si]*tVol;}
+  }else{
+   var tv=tagGainValue(), tt0=0.05;
+   function adunguJS(tt,deg,peak){var f=midiFreq(rootMidi()+12+scaleSemi(deg)); addTone(tt,'triangle',f,null,0.55,(peak||0.42)*tv); addTone(tt,'sine',f*2,null,0.3,0.12*tv);}
+   addTone(tt0,'sine',155,46,0.28,0.95*tv); adunguJS(tt0,0);
+   addTone(tt0+0.22,'triangle',195,135,0.16,0.5*tv); adunguJS(tt0+0.22,2);
+   addTone(tt0+0.44,'sine',118,88,0.32,0.7*tv); adunguJS(tt0+0.44,4);
+   addTone(tt0+0.66,'sine',155,46,0.28,0.8*tv); adunguJS(tt0+0.66,5);
+   adunguJS(tt0+0.88,4); addNoise(tt0+0.88,'highpass',6200,0.08,0.18*tv,0.06);
+   addTone(tt0+1.10,'triangle',195,135,0.16,0.45*tv); adunguJS(tt0+1.10,2);
+   addTone(tt0+1.32,'sine',155,46,0.3,0.95*tv); adunguJS(tt0+1.32,0,0.5);
+  }
+ }
  var swing=parseInt(document.getElementById('swing').value,10)/100;
  for(var bar=0;bar<bars;bar++){
   for(var s=0;s<16;s++){
-   var t=0.05+(bar*16+s)*stepDur()+(s%2===1? swing*stepDur():0);
+   var t=0.05+tagDur+(bar*16+s)*stepDur()+(s%2===1? swing*stepDur():0);
    TRACKS.forEach(function(tr){ if(!state.muted[tr.id] && state.pattern[tr.id][s]) playJS(tr.id,s,t); });
   }
  }
@@ -856,6 +1151,12 @@ function startBeatExport(format){
   return;
  }
  var status=document.getElementById('exportStatus');
+ if(tagEnabled&&tagSource==='custom'&&customTagBlob&&!customTagBuffer){
+  status.textContent='Preparing your producer tag…';
+  ensureCustomTagBuffer(function(){startBeatExport(format);});
+  return;
+ }
+ var tagDur=getTagDuration();
  var bars=parseInt(document.getElementById('bars').value,10);
  var name=((document.getElementById('beatName').value||'madi-beat').trim().replace(/[^\w\- ]+/g,'').replace(/\s+/g,'-').toLowerCase())||'madi-beat';
  var ext=isMp3?'mp3':'wav';
@@ -876,7 +1177,7 @@ function startBeatExport(format){
    var url=URL.createObjectURL(blob);
    var a=document.createElement('a'); a.href=url; a.download=name+'.'+ext; document.body.appendChild(a); a.click(); a.remove();
    setTimeout(function(){URL.revokeObjectURL(url);},60000);
-   status.textContent='Downloaded '+name+'.'+ext+' — '+bars+' bars at '+state.bpm+' BPM.'+(isMp3?' Smaller file, ready to share or post.':''); toast(label+' downloaded');
+   status.textContent='Downloaded '+name+'.'+ext+' — '+bars+' bars at '+state.bpm+' BPM.'+(tagEnabled?' Producer tag included at the start.':'')+(isMp3?' Smaller file, ready to share or post.':''); toast(label+' downloaded');
   }catch(e){ cleanup(); status.textContent=isMp3?'MP3 export failed in this browser — try WAV instead, or try again.':'Export failed in this browser — please try again.'; }
  }
  function fallback(){
@@ -892,7 +1193,7 @@ function startBeatExport(format){
  var OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
  if(!OAC){ fallback(); return; }
  var sr=44100; if(audioCtx&&audioCtx.sampleRate)sr=audioCtx.sampleRate;
- var dur=bars*16*stepDur()+0.4;
+ var dur=tagDur+bars*16*stepDur()+0.4;
  var offCtx;
  try{
   offCtx=new OAC(2,Math.ceil(sr*dur),sr);
@@ -900,10 +1201,11 @@ function startBeatExport(format){
   var g=offCtx.createGain();g.gain.value=0.85; f.connect(g);g.connect(offCtx.destination);
   /* need noise buffer inside offline ctx for playTrack noise() fallback — set global temporarily */
   var savedBuf=noiseBuf; noiseBuf=createNoise(offCtx);
+  if(tagEnabled)scheduleTag(offCtx,g,0.05,tagGainValue());
   var swing=parseInt(document.getElementById('swing').value,10)/100;
   for(var bar=0;bar<bars;bar++){
    for(var s=0;s<16;s++){
-    var t=0.05+(bar*16+s)*stepDur()+(s%2===1? swing*stepDur():0);
+    var t=0.05+tagDur+(bar*16+s)*stepDur()+(s%2===1? swing*stepDur():0);
     TRACKS.forEach(function(tr){ if(!state.muted[tr.id] && state.pattern[tr.id][s]) playTrack(offCtx,f,t,tr.id,s); });
    }
   }
@@ -999,6 +1301,13 @@ function loadSavedBeat(id){
  var swingEl=document.getElementById('swing'); if(swingEl&&typeof beat.swing==='number'){swingEl.value=beat.swing; document.getElementById('swingOut').textContent=beat.swing+'%';}
  var volEl=document.getElementById('vol'); if(volEl&&typeof beat.vol==='number'){volEl.value=beat.vol; document.getElementById('volOut').textContent=beat.vol+'%'; if(master)master.gain.value=(beat.vol/100)*0.9;}
  if(preset){ document.getElementById('nowPreset').textContent=preset.name; document.querySelectorAll('.preset').forEach(function(el){el.classList.toggle('active',el.dataset.id===preset.id);}); }
+ if(typeof beat.tagEnabled==='boolean'||typeof beat.tagVolume==='number'||beat.tagSource){
+  if(typeof beat.tagEnabled==='boolean')tagEnabled=beat.tagEnabled;
+  if(typeof beat.tagVolume==='number')tagVolume=Math.max(0,Math.min(100,beat.tagVolume));
+  if(beat.tagSource==='custom'&&customTagBlob)tagSource='custom';
+  else if(beat.tagSource==='builtin')tagSource='builtin';
+  saveTagSettings(); updateTagUI();
+ }
  updateTheoryUI();
  var beatNameEl=document.getElementById('beatName'); if(beatNameEl)beatNameEl.value=beat.name||'';
  var saveNameEl=document.getElementById('saveBeatName'); if(saveNameEl)saveNameEl.value=beat.name||'';
@@ -1043,7 +1352,10 @@ if(saveBeatBtn){
    pattern:clonePattern(state.pattern),
    mel:state.mel.slice(),
    bassN:state.bassN.slice(),
-   muted:mutedCopy
+   muted:mutedCopy,
+   tagEnabled:tagEnabled,
+   tagVolume:tagVolume,
+   tagSource:tagSource
   };
   var beats=getSavedBeats();
   var existingIdx=-1;
@@ -1227,7 +1539,7 @@ function loadVocals(){
  });
 }
 /* ----- vocal playback (on its own, or synced over the beat) ----- */
-var vocalAudio=null,vocalAudioId=null,vocalAudioUrl=null,vocalWithBeat=false,vocalPlayBtn=null;
+var vocalAudio=null,vocalAudioId=null,vocalAudioUrl=null,vocalWithBeat=false,vocalPlayBtn=null,vocalPlayTimer=null;
 function applyBeatMix(){
  if(!master)return;
  var volEl=document.getElementById('vol');
@@ -1240,6 +1552,7 @@ function restoreBeatMix(){
  master.gain.value=((volEl?parseInt(volEl.value,10):80)/100)*0.9;
 }
 function stopVocalPlayback(){
+ if(vocalPlayTimer){clearTimeout(vocalPlayTimer);vocalPlayTimer=null;}
  if(vocalAudio){try{vocalAudio.pause();}catch(e){}}
  if(vocalAudioUrl){URL.revokeObjectURL(vocalAudioUrl);vocalAudioUrl=null;}
  vocalAudio=null;vocalAudioId=null;
@@ -1255,16 +1568,23 @@ function playVocal(id,withBeat,btn){
  vocalAudio=new Audio(vocalAudioUrl);
  vocalAudioId=id; vocalWithBeat=withBeat; vocalPlayBtn=btn||null;
  if(btn){btn.dataset.label=btn.textContent;btn.textContent='❚❚ Pause';}
+ var vocalDelay=0;
  if(withBeat){
   vocalAudio.volume=Math.max(0,Math.min(1,mixGains().vocal));
   applyBeatMix();
-  if(!state.playing)start();
+  if(!state.playing){start(); vocalDelay=getTagDuration();}
  }else{
   vocalAudio.volume=1;
  }
  vocalAudio.addEventListener('ended',function(){stopVocalPlayback();});
- var p=vocalAudio.play();
- if(p&&p.catch)p.catch(function(){stopVocalPlayback();toast('Could not play that take in this browser');});
+ function beginVocalPlay(){
+  vocalPlayTimer=null;
+  if(!vocalAudio)return;
+  var p=vocalAudio.play();
+  if(p&&p.catch)p.catch(function(){stopVocalPlayback();toast('Could not play that take in this browser');});
+ }
+ if(vocalDelay>0){vocalPlayTimer=setTimeout(beginVocalPlay,vocalDelay*1000);}
+ else beginVocalPlay();
 }
 /* ----- recording ----- */
 var mediaRecorder=null,recChunks=[],recStream=null,recStartedAt=0,recTimerInt=null,recMimeUsed='';
@@ -1327,14 +1647,25 @@ if(recBtn){
    if(mediaRecorder.mimeType)recMimeUsed=mediaRecorder.mimeType;
    mediaRecorder.ondataavailable=function(ev){if(ev.data&&ev.data.size)recChunks.push(ev.data);};
    mediaRecorder.onstop=function(){mediaRecorder=null;finishRecording();};
+   var wasPlaying=state.playing;
    if(!state.playing)start();
-   mediaRecorder.start(250);
-   recStartedAt=Date.now();
-   if(recTimeEl)recTimeEl.textContent='0:00';
+   var recDelay=(!wasPlaying&&tagEnabled)?getTagDuration():0;
    setRecUi(true);
-   if(recStatus)recStatus.textContent='Recording — the beat is playing. Sing or rap now, then tap Stop recording.';
-   if(recTimerInt)clearInterval(recTimerInt);
-   recTimerInt=setInterval(function(){if(recTimeEl)recTimeEl.textContent=fmtDur((Date.now()-recStartedAt)/1000);},250);
+   if(recTimeEl)recTimeEl.textContent='0:00';
+   function beginRec(){
+    if(!mediaRecorder)return;
+    try{mediaRecorder.start(250);}catch(e){return;}
+    recStartedAt=Date.now();
+    if(recStatus)recStatus.textContent='Recording — the beat is playing. Sing or rap now, then tap Stop recording.';
+    if(recTimerInt)clearInterval(recTimerInt);
+    recTimerInt=setInterval(function(){if(recTimeEl)recTimeEl.textContent=fmtDur((Date.now()-recStartedAt)/1000);},250);
+   }
+   if(recDelay>0){
+    if(recStatus)recStatus.textContent='Playing your producer tag first — recording starts when the beat drops…';
+    setTimeout(beginRec,recDelay*1000);
+   }else{
+    beginRec();
+   }
   }).catch(function(){
    if(recStatus)recStatus.textContent='Microphone permission was blocked. Allow mic access for this site in your browser settings, then tap Record again.';
    toast('Microphone not allowed');
@@ -1354,12 +1685,13 @@ function renderMixedFallback(vocalBuf,barsNeeded,vocalGain,beatGain){
  var vData=vocalBuf.getChannelData(0);
  var vSr=vocalBuf.sampleRate;
  var vLen=Math.floor(vocalBuf.duration*sr);
- var len=Math.max(beatData.length,Math.floor(0.05*sr)+vLen)+Math.floor(0.2*sr);
+ var vOffset=Math.floor((0.05+getTagDuration())*sr);
+ var len=Math.max(beatData.length,vOffset+vLen)+Math.floor(0.2*sr);
  var mixed=new Float32Array(len);
  for(var i=0;i<len;i++){
   var s=0;
   if(i<beatData.length)s+=beatData[i]*beatGain;
-  var vi=i-Math.floor(0.05*sr);
+  var vi=i-vOffset;
   if(vi>=0&&vi<vLen){var srcIdx=Math.floor(vi*(vSr/sr));if(srcIdx<vData.length)s+=vData[srcIdx]*vocalGain;}
   mixed[i]=Math.max(-1,Math.min(1,s));
  }
@@ -1372,6 +1704,11 @@ function startMixedExport(format){
   if(isMp3 && !getMp3EncoderCtor()){
    if(exportMixStatus)exportMixStatus.textContent='MP3 encoder is still loading — wait a moment and try again. WAV mixed export still works.';
    toast('MP3 encoder loading — try again in a moment');
+   return;
+  }
+  if(tagEnabled&&tagSource==='custom'&&customTagBlob&&!customTagBuffer){
+   if(exportMixStatus)exportMixStatus.textContent='Preparing your producer tag…';
+   ensureCustomTagBuffer(function(){startMixedExport(format);});
    return;
   }
   var rec=mixVocalSelect?findVocal(mixVocalSelect.value):null;
@@ -1397,7 +1734,7 @@ function startMixedExport(format){
     var a=document.createElement('a');a.href=url;a.download=fileName;document.body.appendChild(a);a.click();a.remove();
     setTimeout(function(){URL.revokeObjectURL(url);},60000);
     cleanup();
-    exportMixStatus.textContent='Downloaded '+fileName+' — beat + “'+rec.name+'” at '+state.bpm+' BPM, vocal '+g.mix+'% / beat '+(100-g.mix)+'%'+(isMp3?'. Smaller file, ready to share or post.':'.');
+    exportMixStatus.textContent='Downloaded '+fileName+' — beat + “'+rec.name+'” at '+state.bpm+' BPM, vocal '+g.mix+'% / beat '+(100-g.mix)+'%'+(tagEnabled?', producer tag included at the start':'')+(isMp3?'. Smaller file, ready to share or post.':'.');
     toast('Beat + vocal '+label+' downloaded');
    }catch(e){ cleanup(); exportMixStatus.textContent=isMp3?'MP3 mixed export failed in this browser — try WAV instead, or try again.':'Mixed export failed in this browser — please try again.';}
   }
@@ -1420,9 +1757,10 @@ function startMixedExport(format){
    var OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
    if(!OAC){fallback(vocalBuf);return;}
    var sr=44100; if(audioCtx&&audioCtx.sampleRate)sr=audioCtx.sampleRate;
+   var tagDur=getTagDuration();
    var beatSec=bars*16*stepDur();
-   var totalSec=Math.max(beatSec,vocalBuf.duration)+0.4;
-   var barsNeeded=Math.ceil(totalSec/(16*stepDur()));
+   var totalSec=tagDur+Math.max(beatSec,vocalBuf.duration)+0.4;
+   var barsNeeded=Math.ceil(Math.max(beatSec,vocalBuf.duration)/(16*stepDur()));
    var offCtx;
    try{
     offCtx=new OAC(2,Math.ceil(sr*totalSec),sr);
@@ -1432,12 +1770,13 @@ function startMixedExport(format){
     var vSrc=offCtx.createBufferSource();vSrc.buffer=vocalBuf;
     var vGain=offCtx.createGain();vGain.gain.value=g.vocal;
     vSrc.connect(vGain);vGain.connect(offCtx.destination);
-    vSrc.start(0.05);
+    vSrc.start(0.05+tagDur);
     var savedBuf=noiseBuf; noiseBuf=createNoise(offCtx);
+    if(tagEnabled)scheduleTag(offCtx,offCtx.destination,0.05,tagGainValue());
     var swing=parseInt(document.getElementById('swing').value,10)/100;
     for(var bar=0;bar<barsNeeded;bar++){
      for(var s=0;s<16;s++){
-      var t=0.05+(bar*16+s)*stepDur()+(s%2===1? swing*stepDur():0);
+      var t=0.05+tagDur+(bar*16+s)*stepDur()+(s%2===1? swing*stepDur():0);
       if(t>totalSec)break;
       TRACKS.forEach(function(tr){ if(!state.muted[tr.id] && state.pattern[tr.id][s]) playTrack(offCtx,f,t,tr.id,s); });
      }
@@ -1456,6 +1795,8 @@ function startMixedExport(format){
 if(exportMixBtn)exportMixBtn.addEventListener('click',function(){startMixedExport('wav');});
 if(exportMixMp3Btn)exportMixMp3Btn.addEventListener('click',function(){startMixedExport('mp3');});
 loadPreset(PRESETS[0]);
+updateTagUI();
+loadCustomTag();
 renderSavedBeats();
 loadVocals();
 })();
