@@ -13,7 +13,7 @@
 :root{
   --bg:#fdf6ea; --bg2:#f7ead2; --surface:#fffdf8; --surface2:#fff6e6; --ink:#1d150c; --muted:#6f5d49; --line:#e7d5b8;
   --terra:#c2491d; --terra2:#9e3512; --ochre:#d9920d; --olive:#5f6f2a; --teal:#147a6e; --brown:#7a4a21;
-  --kick:#c2491d; --hand:#d97706; --log:#7a4a21; --snare:#b83a5e; --shaker:#5f6f2a; --hat:#147a6e; --adungu:#8a5aa8; --kalimba:#1f7a8c; --bass:#2456a6;
+  --kick:#c2491d; --hand:#d97706; --clave:#ca8a04; --agogo:#64748b; --log:#7a4a21; --snare:#b83a5e; --shaker:#5f6f2a; --hat:#147a6e; --adungu:#8a5aa8; --kalimba:#1f7a8c; --bass:#2456a6;
   --radius:18px; --shadow:0 10px 30px rgba(80,45,10,.10);
 }
 @media (prefers-color-scheme: dark){
@@ -93,6 +93,8 @@ canvas#viz{width:100%;height:54px;display:block;background:#1d150c;border-radius
 .step.on[data-track="adungu"]{background:var(--adungu);border-color:var(--adungu)}
 .step.on[data-track="kalimba"]{background:var(--kalimba);border-color:var(--kalimba)}
 .step.on[data-track="bass"]{background:var(--bass);border-color:var(--bass)}
+.step.on[data-track="clave"]{background:var(--clave);border-color:var(--clave)}
+.step.on[data-track="agogo"]{background:var(--agogo);border-color:var(--agogo)}
 .step.now{box-shadow:inset 0 0 0 2px var(--ink), 0 0 0 2px var(--surface);transform:scale(1.06)}
 .seq-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .pads{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
@@ -177,10 +179,10 @@ html.unlocked #passGate{display:none}
       <p class="eyebrow">Sudan · Uganda · South Sudan</p>
       <h1>Madi Beat <span>Studio</span></h1>
       <p class="lede">Make your own Madi fusion instrumental — the way the Flyer Studio makes a flyer. Pick a hometown groove, tap the drums, harp and bass into a 16-step loop, play it, then download it as a WAV to sing or rap over.</p>
-      <div class="flags"><span class="flag">🥁 Hand &amp; log drums</span><span class="flag">Adungu harp</span><span class="flag">Kalimba &amp; shaker</span><span class="flag">Modern bass &amp; hats</span></div>
+      <div class="flags"><span class="flag">🥁 Hand &amp; log drums</span><span class="flag">Adungu harp</span><span class="flag">Kalimba &amp; shaker</span><span class="flag">Modern bass &amp; hats</span><span class="flag">Clave &amp; agogo bell</span></div>
       <div class="stats">
-        <div class="stat"><b>6</b><span>Starter grooves</span></div>
-        <div class="stat"><b>9</b><span>Instruments</span></div>
+        <div class="stat"><b>12</b><span>Starter grooves</span></div>
+        <div class="stat"><b>11</b><span>Instruments</span></div>
         <div class="stat"><b>16</b><span>Steps per loop</span></div>
       </div>
     </div>
@@ -292,6 +294,8 @@ html.unlocked #passGate{display:none}
       <article><h3>Shaker &amp; bell / hat</h3><p>Shakers keep the dance moving on every off-beat. The bright hat/bell layer is the modern fusion side — turn it up in Modern blend.</p></article>
       <article><h3>Kalimba</h3><p>The thumb piano — metal tines on wood with a bright, bell-like sparkle. In this kit it plays high answering notes above the adungu, a full octave up.</p></article>
       <article><h3>Clap / snap</h3><p>The backbeat on steps 5 and 13. In a live setting this is hands clapping together — in the studio it cuts through like a snare.</p></article>
+      <article><h3>Clave sticks</h3><p>Two hardwood sticks struck together for a sharp, cutting click. It is the timekeeper — the pattern every other instrument locks onto.</p></article>
+      <article><h3>Agogo bell</h3><p>A pair of metal bells, one high and one low, played with a stick. In this kit the bell alternates high and low as the loop plays, answering the drums.</p></article>
       <article><h3>Bassline</h3><p>A low, round bass following the chord roots. It is what turns a traditional rhythm into an instrumental an artist can record over.</p></article>
     </div>
   </section>
@@ -322,28 +326,48 @@ var TRACKS=[
  {id:'hat',name:'Hat / Bell',short:'Hat',color:'var(--hat)',hex:'#147a6e',desc:'Bright hat & bell'},
  {id:'adungu',name:'Adungu Harp',short:'Harp',color:'var(--adungu)',hex:'#8a5aa8',desc:'Plucked harp melody',melodic:true},
  {id:'kalimba',name:'Kalimba',short:'Kalimba',color:'var(--kalimba)',hex:'#1f7a8c',desc:'Bright thumb-piano sparkle',melodic:true},
- {id:'bass',name:'Bassline',short:'Bass',color:'var(--bass)',hex:'#2456a6',desc:'Low round bass',melodic:true}
+ {id:'bass',name:'Bassline',short:'Bass',color:'var(--bass)',hex:'#2456a6',desc:'Low round bass',melodic:true},
+ {id:'clave',name:'Clave Sticks',short:'Clave',color:'var(--clave)',hex:'#ca8a04',desc:'Sharp wooden stick clicks'},
+ {id:'agogo',name:'Agogo Bell',short:'Bell',color:'var(--agogo)',hex:'#64748b',desc:'Twin metal bells — high & low'}
 ];
 function A(s){return s.split('').map(function(c){return c==='1'?1:0;});}
 var PRESETS=[
- {id:'moyo',name:'Moyo Roots',origin:'Moyo · Uganda',desc:'Earthy village groove. Log drum and hand drum lead, adungu answers.',bpm:92,key:43,chords:'G — Em — C — D',
-  pat:{kick:A('1000001010000100'),hand:A('0010010000100100'),log:A('1001001010010000'),snare:A('0000100000001000'),shaker:A('1010101010101010'),hat:A('0010001000100010'),adungu:A('1010010110100100'),kalimba:A('0001000000010000'),bass:A('1000000010000000')},
+ {id:'moyo',name:'Moyo Roots',origin:'Moyo · Uganda',desc:'Earthy village groove. Log drum and hand drum lead, adungu answers.',bpm:92,blend:25,key:43,chords:'G — Em — C — D',
+  pat:{kick:A('1000001010000100'),hand:A('0010010000100100'),log:A('1001001010010000'),snare:A('0000100000001000'),shaker:A('1010101010101010'),hat:A('0010001000100010'),adungu:A('1010010110100100'),kalimba:A('0001000000010000'),bass:A('1000000010000000'),clave:A('0000000000100000'),agogo:A('1000000010000000')},
   mel:[0,2,4,2,4,5,4,2,0,2,4,2,1,2,0,0],bassN:[0,0,0,0,0,0,0,0,-4,-4,0,0,-2,-2,0,0]},
- {id:'nimule',name:'Nimule Nights',origin:'Nimule · South Sudan',desc:'Late-night, spacious and melodic. Fewer drums, more harp and air.',bpm:104,key:45,chords:'A — F#m — D — E',
-  pat:{kick:A('1000000010000000'),hand:A('0000100000001000'),log:A('0010000000100000'),snare:A('0000100000001000'),shaker:A('0010001000100010'),hat:A('0000001000000010'),adungu:A('1001010010010100'),kalimba:A('0010001000100100'),bass:A('1000000010000010')},
+ {id:'nimule',name:'Nimule Nights',origin:'Nimule · South Sudan',desc:'Late-night, spacious and melodic. Fewer drums, more harp and air.',bpm:104,blend:45,key:45,chords:'A — F#m — D — E',
+  pat:{kick:A('1000000010000000'),hand:A('0000100000001000'),log:A('0010000000100000'),snare:A('0000100000001000'),shaker:A('0010001000100010'),hat:A('0000001000000010'),adungu:A('1001010010010100'),kalimba:A('0010001000100100'),bass:A('1000000010000010'),clave:A('0000001000000000'),agogo:A('0000100000000010')},
   mel:[4,2,4,5,4,2,1,2,4,2,1,0,1,2,0,0],bassN:[0,0,0,0,0,0,0,0,3,0,0,0,5,0,0,0]},
- {id:'adjumani',name:'Adjumani Dance',origin:'Adjumani · Uganda',desc:'Celebration energy for dancing — driving shaker, clap and bounce.',bpm:118,key:41,chords:'F — Dm — Bb — C',
-  pat:{kick:A('1000100010001000'),hand:A('0010001000100010'),log:A('1000100100010010'),snare:A('0000100000001000'),shaker:A('1110111011101110'),hat:A('0010001000100010'),adungu:A('1010101010101001'),kalimba:A('0101010001010100'),bass:A('1010001010100001')},
+ {id:'adjumani',name:'Adjumani Dance',origin:'Adjumani · Uganda',desc:'Celebration energy for dancing — driving shaker, clap and bounce.',bpm:118,blend:58,key:41,chords:'F — Dm — Bb — C',
+  pat:{kick:A('1000100010001000'),hand:A('0010001000100010'),log:A('1000100100010010'),snare:A('0000100000001000'),shaker:A('1110111011101110'),hat:A('0010001000100010'),adungu:A('1010101010101001'),kalimba:A('0101010001010100'),bass:A('1010001010100001'),clave:A('0010001000100010'),agogo:A('1000100010001000')},
   mel:[0,4,2,4,5,4,2,4,0,4,2,4,5,4,2,0],bassN:[0,0,-2,0,0,0,3,0,0,0,-2,0,5,0,0,0]},
- {id:'opari',name:'Opari Sunrise',origin:'Opari · South Sudan',desc:'Slow, warm and hopeful. Best for storytelling, singing and morning light.',bpm:86,key:48,chords:'C — Am — F — G',
-  pat:{kick:A('1000000001000000'),hand:A('0000001000000010'),log:A('1000000010000000'),snare:A('0000100000001000'),shaker:A('1000100010001000'),hat:A('0000000000000010'),adungu:A('1000100101000010'),kalimba:A('0000100000001000'),bass:A('1000000010000000')},
+ {id:'opari',name:'Opari Sunrise',origin:'Opari · South Sudan',desc:'Slow, warm and hopeful. Best for storytelling, singing and morning light.',bpm:86,blend:18,key:48,chords:'C — Am — F — G',
+  pat:{kick:A('1000000001000000'),hand:A('0000001000000010'),log:A('1000000010000000'),snare:A('0000100000001000'),shaker:A('1000100010001000'),hat:A('0000000000000010'),adungu:A('1000100101000010'),kalimba:A('0000100000001000'),bass:A('1000000010000000'),clave:A('1000000000000000'),agogo:A('0000000001000000')},
   mel:[0,1,2,4,2,1,0,1,2,4,5,4,2,1,0,0],bassN:[0,0,0,0,0,0,0,0,-4,0,0,0,-2,0,0,0]},
- {id:'juba',name:'Juba Road',origin:'Nimule → Juba · South Sudan',desc:'Modern fusion for the road — punchy kick, busy hats, club-ready bass.',bpm:122,key:40,chords:'E — C#m — A — B',
-  pat:{kick:A('1000100010010000'),hand:A('0000001000000010'),log:A('0000100000001000'),snare:A('0000100000001001'),shaker:A('1010101010101010'),hat:A('1111111011111110'),adungu:A('1001001010010010'),kalimba:A('1010001010100010'),bass:A('1010101010010100')},
+ {id:'juba',name:'Juba Road',origin:'Nimule → Juba · South Sudan',desc:'Modern fusion for the road — punchy kick, busy hats, club-ready bass.',bpm:122,blend:82,key:40,chords:'E — C#m — A — B',
+  pat:{kick:A('1000100010010000'),hand:A('0000001000000010'),log:A('0000100000001000'),snare:A('0000100000001001'),shaker:A('1010101010101010'),hat:A('1111111011111110'),adungu:A('1001001010010010'),kalimba:A('1010001010100010'),bass:A('1010101010010100'),clave:A('0010001000100010'),agogo:A('1000001010000010')},
   mel:[4,4,2,4,0,2,4,2,4,5,4,2,1,2,0,0],bassN:[0,0,0,3,0,0,-4,0,0,0,0,3,0,0,5,0]},
- {id:'sudan',name:'Sudan Borderlands',origin:'Northern side · Sudan',desc:'The northern side of the homeland — a travelling groove, call-and-response harp over a steady borderlands pulse.',bpm:98,key:50,chords:'D — Bm — G — A',
-  pat:{kick:A('1000000010010000'),hand:A('0010001000100010'),log:A('1000010010000100'),snare:A('0000100000001000'),shaker:A('1010101010101010'),hat:A('0001000100010001'),adungu:A('1010001010100010'),kalimba:A('0001010000010100'),bass:A('1000000110000000')},
-  mel:[0,2,4,2,0,2,4,5,4,2,1,2,0,2,4,0],bassN:[0,0,0,0,0,0,-3,-3,0,0,0,0,2,0,0,0]}
+ {id:'sudan',name:'Sudan Borderlands',origin:'Northern side · Sudan',desc:'The northern side of the homeland — a travelling groove, call-and-response harp over a steady borderlands pulse.',bpm:98,blend:36,key:50,chords:'D — Bm — G — A',
+  pat:{kick:A('1000000010010000'),hand:A('0010001000100010'),log:A('1000010010000100'),snare:A('0000100000001000'),shaker:A('1010101010101010'),hat:A('0001000100010001'),adungu:A('1010001010100010'),kalimba:A('0001010000010100'),bass:A('1000000110000000'),clave:A('0001000000010000'),agogo:A('1000000000100000')},
+  mel:[0,2,4,2,0,2,4,5,4,2,1,2,0,2,4,0],bassN:[0,0,0,0,0,0,-3,-3,0,0,0,0,2,0,0,0]},
+ {id:'kajokeji',name:'Kajo-Keji Market',origin:'Kajo-Keji · South Sudan',desc:'Market-day energy — busy clave and bells over a bouncing log drum, made for dancing in the open air.',bpm:110,blend:62,key:45,chords:'A — F#m — D — E',
+  pat:{kick:A('1000100010001000'),hand:A('0010001000100010'),log:A('1001000010010000'),snare:A('0000100000001000'),shaker:A('1010101010101010'),hat:A('0010001000100010'),adungu:A('1010100110101000'),kalimba:A('0001010000010100'),bass:A('1000100010001000'),clave:A('0010001000100000'),agogo:A('1000001000100000')},
+  mel:[0,2,4,5,4,2,4,2,0,2,4,2,1,2,4,0],bassN:[0,0,0,0,3,0,0,0,0,0,-4,0,5,0,0,0]},
+ {id:'metu',name:'Metu Hills',origin:'Metu · Uganda',desc:'From the hills above Moyo — a rooted, woody groove with space between the drums and a wandering harp line.',bpm:96,blend:30,key:43,chords:'G — Em — C — D',
+  pat:{kick:A('1000001010000000'),hand:A('0010010000100000'),log:A('1001001010001000'),snare:A('0000100000001000'),shaker:A('1000100010001000'),hat:A('0000001000000010'),adungu:A('1001010010001010'),kalimba:A('0010000000100000'),bass:A('1000000010000000'),clave:A('0000000000100000'),agogo:A('1000000010000000')},
+  mel:[4,2,1,2,4,5,4,2,0,1,2,4,2,1,0,0],bassN:[0,0,0,0,0,0,0,0,-4,0,0,0,-2,0,0,0]},
+ {id:'laropi',name:'Laropi Ferry',origin:'Laropi · Uganda',desc:'Crossing the Nile at Laropi — a rolling, travelling rhythm with call-and-response between harp and bell.',bpm:102,blend:48,key:48,chords:'C — Am — F — G',
+  pat:{kick:A('1000000010010000'),hand:A('0000100000100100'),log:A('0010001000100000'),snare:A('0000100000001000'),shaker:A('1010010110100101'),hat:A('0010001000100010'),adungu:A('1010010010100100'),kalimba:A('0100001001000010'),bass:A('1000001010000010'),clave:A('0010000000100000'),agogo:A('0000100000001000')},
+  mel:[0,1,2,4,2,1,2,4,5,4,2,1,0,2,1,0],bassN:[0,0,0,0,-4,0,0,0,0,0,-2,0,3,0,0,0]},
+ {id:'pageri',name:'Pageri Dawn',origin:'Pageri · South Sudan',desc:'First light in Magwi County — slow, gentle and open, with the agogo bell ringing like morning birdsong.',bpm:88,blend:22,key:41,chords:'F — Dm — Bb — C',
+  pat:{kick:A('1000000001000000'),hand:A('0000001000000100'),log:A('1000000010000000'),snare:A('0000100000001000'),shaker:A('1000100010001000'),hat:A('0000000000100000'),adungu:A('1000100001010000'),kalimba:A('0000100100000100'),bass:A('1000000010000000'),clave:A('1000000000000000'),agogo:A('0000000010000000')},
+  mel:[0,2,1,0,2,4,2,1,0,1,2,4,2,1,0,0],bassN:[0,0,0,0,0,0,0,0,-2,0,0,0,-4,0,0,0]},
+ {id:'nileborder',name:'Nile Borderlands',origin:'Northern Borderlands · Sudan',desc:'The northern crossing — a steady borderlands pulse, clave keeping time under a searching adungu melody.',bpm:100,blend:40,key:50,chords:'D — Bm — G — A',
+  pat:{kick:A('1000010010000000'),hand:A('0010000100100000'),log:A('1000100001001000'),snare:A('0000100000001000'),shaker:A('1010101010101010'),hat:A('0001001000010010'),adungu:A('1010001010010100'),kalimba:A('0001000101000001'),bass:A('1000000010000100'),clave:A('0010001001000100'),agogo:A('1000100000100010')},
+  mel:[2,4,5,4,2,0,2,4,2,1,2,4,5,4,2,0],bassN:[0,0,0,0,-3,0,0,0,0,0,0,0,2,0,0,0]},
+ {id:'dufile',name:'Dufile Groove',origin:'Dufile · Uganda',desc:'Full celebration at Dufile — driving shaker, bright hats and bells, the most modern groove in the kit.',bpm:116,blend:74,key:40,chords:'E — C#m — A — B',
+  pat:{kick:A('1000100010001001'),hand:A('0010001000100010'),log:A('1000100100100000'),snare:A('0000100000001000'),shaker:A('1110101111101011'),hat:A('1010101010101010'),adungu:A('1011010110101100'),kalimba:A('0101010101010100'),bass:A('1010100010101000'),clave:A('0010001000100010'),agogo:A('1000100010001000')},
+  mel:[4,5,4,2,4,0,2,4,5,4,2,4,0,2,4,2],bassN:[0,0,3,0,0,0,-4,0,0,0,3,0,5,0,0,0]}
 ];
 var state={preset:PRESETS[0],pattern:{},mel:[],bassN:[],muted:{},bpm:92,playing:false,blend:50};
 TRACKS.forEach(function(t){state.muted[t.id]=false;});
@@ -353,6 +377,7 @@ function loadPreset(p){
  state.mel=p.mel.slice(); state.bassN=p.bassN.slice(); state.bpm=p.bpm;
  document.getElementById('bpm').value=p.bpm; document.getElementById('bpmOut').textContent=p.bpm+' BPM';
  document.getElementById('keySel').value=String(p.key);
+ if(typeof p.blend==='number'){state.blend=p.blend;applyBlend();}
  document.getElementById('nowPreset').textContent=p.name; document.getElementById('nowChords').textContent=p.chords;
  document.querySelectorAll('.preset').forEach(function(el){el.classList.toggle('active',el.dataset.id===p.id);});
  renderSeq();
@@ -363,7 +388,7 @@ var presetsEl=document.getElementById('presets');
 PRESETS.forEach(function(p){
  var b=document.createElement('button');b.type='button';b.className='preset';b.dataset.id=p.id;
  b.innerHTML='<span class="origin"></span><b></b><span class="desc"></span><span class="meta"></span>';
- b.querySelector('.origin').textContent=p.origin; b.querySelector('b').textContent=p.name; b.querySelector('.desc').textContent=p.desc; b.querySelector('.meta').textContent=p.bpm+' BPM · '+p.chords;
+ b.querySelector('.origin').textContent=p.origin; b.querySelector('b').textContent=p.name; b.querySelector('.desc').textContent=p.desc; b.querySelector('.meta').textContent=p.bpm+' BPM · '+p.chords+' · '+((p.blend<34)?'Roots blend':(p.blend>66?'Modern blend':'Fusion blend'));
  b.addEventListener('click',function(){loadPreset(p);toast(p.name+' loaded — press Play');ensureCtx();});
  presetsEl.appendChild(b);
 });
@@ -450,6 +475,11 @@ function playTrack(ctx,dest,t,track,step){
    var off=state.bassN[step%16]||0; var bf=midiFreq(rootMidi()-12+off);
    tone(ctx,out,t,'sine',bf,null,0.32,0.65); tone(ctx,out,t,'sawtooth',bf,null,0.22,0.14);
  }
+ else if(track==='clave'){tone(ctx,out,t,'square',1750,null,0.05,0.16);noise(ctx,out,t,0.04,'highpass',3200,0.3,0.03);}
+ else if(track==='agogo'){
+   var abf=(step%2===0)?1245:932;
+   tone(ctx,out,t,'sine',abf,null,0.4,0.34); tone(ctx,out,t,'sine',abf*2.7,null,0.14,0.09);
+ }
 }
 /* Sequencer engine */
 var curStep=0,nextTime=0,timer=null,drawQueue=[];
@@ -520,6 +550,8 @@ document.getElementById('generateBtn').addEventListener('click',function(){
  state.pattern.adungu=Array.from({length:16},function(){return rnd(0.48);});
  state.pattern.kalimba=Array.from({length:16},function(){return rnd(0.3);});
  state.pattern.bass=Array.from({length:16},function(_,i){return rnd(i%4===0?0.8:0.25);});
+ state.pattern.clave=Array.from({length:16},function(_,i){return rnd(i%4===2?0.55:0.1);});
+ state.pattern.agogo=Array.from({length:16},function(_,i){return rnd(i%4===0?0.45:0.12);});
  state.mel=Array.from({length:16},function(){return Math.floor(Math.random()*6);});
  state.bassN=Array.from({length:16},function(){return [0,0,0,-4,-2,3,5][Math.floor(Math.random()*7)];});
  renderSeq(); toast('New beat generated — press Play and tweak it');
@@ -582,6 +614,8 @@ function jsRenderBuffer(bars){
   else if(track==='adungu'){var deg=state.mel[step%16]||0;var f=midiFreq(rootMidi()+12+SCALE[deg%SCALE.length]);addTone(t,'triangle',f,null,0.55,0.42);addTone(t,'sine',f*2,null,0.3,0.12);}
   else if(track==='kalimba'){var kdeg=state.mel[(step+3)%16]||0;var kf=midiFreq(rootMidi()+24+SCALE[kdeg%SCALE.length]);addTone(t,'sine',kf,null,0.28,0.4);addTone(t,'triangle',kf*3,null,0.08,0.08);}
   else if(track==='bass'){var off=state.bassN[step%16]||0;var bf=midiFreq(rootMidi()-12+off);addTone(t,'sine',bf,null,0.32,0.65);addTone(t,'sawtooth',bf,null,0.22,0.14);}
+  else if(track==='clave'){addTone(t,'square',1750,null,0.05,0.16);addNoise(t,'highpass',3200,0.04,0.3,0.03);}
+  else if(track==='agogo'){var abf=(step%2===0)?1245:932;addTone(t,'sine',abf,null,0.4,0.34);addTone(t,'sine',abf*2.7,null,0.14,0.09);}
  }
  var swing=parseInt(document.getElementById('swing').value,10)/100;
  for(var bar=0;bar<bars;bar++){
