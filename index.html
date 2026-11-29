@@ -110,6 +110,17 @@ canvas#viz{width:100%;height:54px;display:block;background:#1d150c;border-radius
 .glossary article{border:1px solid var(--line);background:var(--surface2);border-radius:14px;padding:14px}
 .glossary h3{font-size:1.05rem;margin-bottom:4px}
 .glossary p{margin:0;color:var(--muted);font-size:.92rem}
+.saved-controls{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
+.saved-controls label{font-weight:700;font-size:.9rem;display:block;margin-bottom:6px}
+.saved-list{display:grid;gap:10px;margin-top:16px}
+.saved-item{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.saved-item-main{min-width:0;flex:1}
+.saved-item-main b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:1.02rem;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.saved-item-main span{display:block;font-size:.84rem;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.saved-item-actions{display:flex;gap:8px;flex:none}
+.saved-item-actions .btn{min-height:40px;padding:8px 14px;font-size:.92rem}
+.saved-empty{color:var(--muted);background:var(--surface2);border:1px dashed var(--line);border-radius:14px;padding:16px;text-align:center;margin-top:16px}
+@media(max-width:560px){.saved-controls{grid-template-columns:1fr}.saved-controls .btn{width:100%}.saved-item{flex-direction:column;align-items:stretch}.saved-item-actions{display:grid;grid-template-columns:1fr 1fr}}
 .toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:18px;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 footer{color:var(--muted);font-size:.9rem;margin-top:22px;text-align:center}
@@ -226,6 +237,21 @@ html.unlocked #passGate{display:none}
       <button id="clearBtn" class="btn" type="button">Clear all steps</button>
       <button id="demoBtn" class="btn btn-ghost" type="button">↺ Back to Moyo Roots</button>
     </div>
+  </section>
+
+  <!-- SAVED BEATS -->
+  <section class="card" aria-label="Saved beats">
+    <h2>My saved beats</h2>
+    <p class="sub">Save a beat on this device and come back to it later instead of starting over. Each save keeps the groove, tempo, key, swing, volume, blend and all sequencer steps.</p>
+    <div class="saved-controls">
+      <div>
+        <label for="saveBeatName">Beat name</label>
+        <input id="saveBeatName" type="text" value="My Madi Beat" maxlength="60" placeholder="Name this beat" />
+      </div>
+      <button id="saveBeatBtn" class="btn btn-primary" type="button">Save Beat</button>
+    </div>
+    <div id="savedBeatsList" class="saved-list" aria-live="polite"></div>
+    <p id="savedBeatsEmpty" class="saved-empty">No saved beats yet — make a beat you like, give it a name above, and tap Save Beat.</p>
   </section>
 
   <!-- PADS + EXPORT -->
@@ -632,7 +658,137 @@ document.getElementById('copyBtn').addEventListener('click',function(){
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast('Beat recipe copied');});}
  else{toast('Copy not available in this browser');}
 });
+/* ---------- Saved beats (localStorage) ---------- */
+var SAVED_KEY='madi-beat-studio-saved-beats-v1';
+function getSavedBeats(){
+ try{var raw=localStorage.getItem(SAVED_KEY); if(!raw)return []; var arr=JSON.parse(raw); return Array.isArray(arr)?arr:[];}catch(e){return [];}
+}
+function setSavedBeats(arr){
+ try{localStorage.setItem(SAVED_KEY,JSON.stringify(arr)); return true;}catch(e){return false;}
+}
+function clonePattern(pat){
+ var out={}; TRACKS.forEach(function(t){ out[t.id]=(pat&&pat[t.id]?pat[t.id].slice():new Array(16).fill(0)); }); return out;
+}
+function keyLabel(val){
+ var sel=document.getElementById('keySel');
+ for(var i=0;i<sel.options.length;i++){ if(sel.options[i].value===String(val)) return sel.options[i].textContent; }
+ return String(val||'');
+}
+function formatSavedDate(iso){
+ try{var d=new Date(iso); if(isNaN(d.getTime()))return ''; return d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})+' · '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});}catch(e){return '';}
+}
+function renderSavedBeats(){
+ var list=document.getElementById('savedBeatsList');
+ var empty=document.getElementById('savedBeatsEmpty');
+ if(!list)return;
+ var beats=getSavedBeats();
+ list.innerHTML='';
+ if(empty)empty.style.display=beats.length?'none':'block';
+ beats.forEach(function(beat){
+  var item=document.createElement('div'); item.className='saved-item';
+  var main=document.createElement('div'); main.className='saved-item-main';
+  var title=document.createElement('b'); title.textContent=beat.name||'Untitled beat';
+  var meta=document.createElement('span');
+  var parts=[];
+  if(beat.presetName)parts.push(beat.presetName);
+  if(beat.bpm)parts.push(beat.bpm+' BPM');
+  if(beat.key!=null&&beat.key!=='')parts.push('Key '+keyLabel(beat.key));
+  var when=formatSavedDate(beat.savedAt); if(when)parts.push(when);
+  meta.textContent=parts.join(' · ');
+  main.appendChild(title); main.appendChild(meta);
+  var actions=document.createElement('div'); actions.className='saved-item-actions';
+  var loadBtn=document.createElement('button'); loadBtn.type='button'; loadBtn.className='btn btn-dark'; loadBtn.textContent='Load';
+  loadBtn.addEventListener('click',function(){loadSavedBeat(beat.id);});
+  var delBtn=document.createElement('button'); delBtn.type='button'; delBtn.className='btn'; delBtn.textContent='Delete';
+  delBtn.addEventListener('click',function(){deleteSavedBeat(beat.id);});
+  actions.appendChild(loadBtn); actions.appendChild(delBtn);
+  item.appendChild(main); item.appendChild(actions);
+  list.appendChild(item);
+ });
+}
+function loadSavedBeat(id){
+ var beats=getSavedBeats();
+ var beat=null;
+ for(var i=0;i<beats.length;i++){ if(beats[i].id===id){beat=beats[i];break;} }
+ if(!beat){toast('That saved beat could not be found');return;}
+ var preset=null;
+ for(var j=0;j<PRESETS.length;j++){ if(PRESETS[j].id===beat.presetId){preset=PRESETS[j];break;} }
+ if(preset){ state.preset=preset; }
+ state.pattern=clonePattern(beat.pattern);
+ state.mel=Array.isArray(beat.mel)?beat.mel.slice():(preset?preset.mel.slice():state.mel);
+ state.bassN=Array.isArray(beat.bassN)?beat.bassN.slice():(preset?preset.bassN.slice():state.bassN);
+ if(beat.muted&&typeof beat.muted==='object'){ TRACKS.forEach(function(t){ state.muted[t.id]=!!beat.muted[t.id]; }); }
+ if(typeof beat.bpm==='number'&&beat.bpm){ state.bpm=beat.bpm; }
+ if(typeof beat.blend==='number'){ state.blend=beat.blend; }
+ /* Controls */
+ var bpmEl=document.getElementById('bpm'); if(bpmEl){bpmEl.value=state.bpm; document.getElementById('bpmOut').textContent=state.bpm+' BPM';}
+ var keyEl=document.getElementById('keySel'); if(keyEl&&beat.key!=null){keyEl.value=String(beat.key);}
+ var swingEl=document.getElementById('swing'); if(swingEl&&typeof beat.swing==='number'){swingEl.value=beat.swing; document.getElementById('swingOut').textContent=beat.swing+'%';}
+ var volEl=document.getElementById('vol'); if(volEl&&typeof beat.vol==='number'){volEl.value=beat.vol; document.getElementById('volOut').textContent=beat.vol+'%'; if(master)master.gain.value=(beat.vol/100)*0.9;}
+ if(preset){ document.getElementById('nowPreset').textContent=preset.name; document.getElementById('nowChords').textContent=preset.chords; document.querySelectorAll('.preset').forEach(function(el){el.classList.toggle('active',el.dataset.id===preset.id);}); }
+ var beatNameEl=document.getElementById('beatName'); if(beatNameEl)beatNameEl.value=beat.name||'';
+ var saveNameEl=document.getElementById('saveBeatName'); if(saveNameEl)saveNameEl.value=beat.name||'';
+ applyBlend();
+ renderSeq();
+ toast('Loaded “'+(beat.name||'Untitled beat')+'” — press Play');
+}
+function deleteSavedBeat(id){
+ var beats=getSavedBeats();
+ var name='';
+ var next=beats.filter(function(b){ if(b.id===id){name=b.name||''; return false;} return true; });
+ if(next.length===beats.length)return;
+ if(!setSavedBeats(next)){toast('Could not delete — storage is unavailable in this browser');return;}
+ renderSavedBeats();
+ toast(name?('Deleted “'+name+'”'):'Beat deleted');
+}
+var saveBeatBtn=document.getElementById('saveBeatBtn');
+if(saveBeatBtn){
+ saveBeatBtn.addEventListener('click',function(){
+  var nameInput=document.getElementById('saveBeatName');
+  var exportNameInput=document.getElementById('beatName');
+  var name=((nameInput&&nameInput.value)||'').trim() || ((exportNameInput&&exportNameInput.value)||'').trim() || (state.preset?state.preset.name:'My Madi Beat');
+  if(nameInput)nameInput.value=name;
+  if(exportNameInput)exportNameInput.value=name;
+  var swingEl=document.getElementById('swing');
+  var volEl=document.getElementById('vol');
+  var keyEl=document.getElementById('keySel');
+  var mutedCopy={}; TRACKS.forEach(function(t){mutedCopy[t.id]=!!state.muted[t.id];});
+  var beat={
+   id:'beat-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),
+   name:name,
+   savedAt:new Date().toISOString(),
+   presetId:state.preset?state.preset.id:'',
+   presetName:state.preset?state.preset.name:'',
+   bpm:state.bpm,
+   key:keyEl?keyEl.value:'',
+   swing:swingEl?parseInt(swingEl.value,10):8,
+   vol:volEl?parseInt(volEl.value,10):80,
+   blend:state.blend,
+   pattern:clonePattern(state.pattern),
+   mel:state.mel.slice(),
+   bassN:state.bassN.slice(),
+   muted:mutedCopy
+  };
+  var beats=getSavedBeats();
+  var existingIdx=-1;
+  for(var i=0;i<beats.length;i++){ if((beats[i].name||'').trim().toLowerCase()===name.toLowerCase()){existingIdx=i;break;} }
+  var isUpdate=false;
+  if(existingIdx>=0){ beat.id=beats[existingIdx].id; beats[existingIdx]=beat; isUpdate=true; }
+  else{ beats.unshift(beat); }
+  if(!setSavedBeats(beats)){toast('Could not save — storage is unavailable in this browser');return;}
+  renderSavedBeats();
+  toast(isUpdate?('Updated “'+name+'”'):('Saved “'+name+'”'));
+ });
+}
+/* Keep the two name fields in step */
+var saveNameField=document.getElementById('saveBeatName');
+var exportNameField=document.getElementById('beatName');
+if(saveNameField&&exportNameField){
+ saveNameField.addEventListener('input',function(){exportNameField.value=saveNameField.value;});
+ exportNameField.addEventListener('input',function(){saveNameField.value=exportNameField.value;});
+}
 loadPreset(PRESETS[0]);
+renderSavedBeats();
 })();
 </script>
 <script>
