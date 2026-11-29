@@ -435,6 +435,15 @@ html.unlocked #passGate{display:none}
         <button id="copyBtn" class="btn" type="button">Copy beat recipe</button>
       </div>
       <p style="color:var(--muted);font-size:.86rem;margin:10px 0 0">Same lengths for both — 2, 4, 8, 16 or 32 bars. MP3 at 128 kbps will be a fraction of the WAV size.</p>
+      <div style="border-top:1px solid var(--line);margin-top:16px;padding-top:14px">
+        <p style="font-weight:700;font-size:.98rem;margin:0 0 4px">Export stems</p>
+        <p style="color:var(--muted);font-size:.86rem;margin:0 0 10px">Every instrument as its own separate file at the length picked above — the drums, adungu, kalimba, bass and the rest — so you can line them all up at the start of a BandLab project and mix each one on its own track. Muted instruments and instruments with no steps on are skipped, and the producer tag stays out of the stems so your mix stays clean.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px">
+          <button id="stemWavBtn" class="btn" type="button">⬇ Stems WAV</button>
+          <button id="stemMp3Btn" class="btn btn-dark" type="button">⬇ Stems MP3</button>
+        </div>
+        <p style="color:var(--muted);font-size:.86rem;margin:10px 0 0">Your browser will download one file per instrument, one after another — allow multiple downloads if it asks.</p>
+      </div>
       <div class="kv">
         <div><b>Now playing</b><span id="nowPreset">Moyo Roots</span></div>
         <div><b>Chords</b><span id="nowChords">G — Em — C — D</span></div>
@@ -1122,8 +1131,8 @@ function jsEnv(tt,peak,dec){
  if(tt<a+dec)return peak*Math.pow(0.0001/peak,(tt-a)/dec);
  return 0;
 }
-function jsRenderPlan(segments){
- var tagDur=getTagDuration();
+function jsRenderPlan(segments,noTag){
+ var tagDur=noTag?0:getTagDuration();
  var segSec=0; segments.forEach(function(sg){ segSec+=sg.bars*16*(60/sg.bpm/4); });
  var sr=44100, dur=tagDur+segSec+0.4, len=Math.ceil(sr*dur);
  var mix=new Float32Array(len);
@@ -1161,7 +1170,7 @@ function jsRenderPlan(segments){
   else if(track==='agogo'){var abf=(step%2===0)?1245:932;addTone(t,'sine',abf,null,0.4,0.34);addTone(t,'sine',abf*2.7,null,0.14,0.09);}
  }
  /* Producer tag at the very start, before the beat drops */
- if(tagEnabled){
+ if(tagEnabled&&!noTag){
   if(tagSource==='custom'&&customTagBuffer){
    var cd=customTagBuffer.getChannelData(0), csr=customTagBuffer.sampleRate, tStart=Math.floor(0.05*sr), tN=Math.floor(customTagBuffer.duration*sr), tVol=tagGainValue();
    for(var ci=0;ci<tN&&tStart+ci<len;ci++){var si=Math.floor(ci*(csr/sr)); if(si<cd.length)mix[tStart+ci]+=cd[si]*tVol;}
@@ -1184,7 +1193,7 @@ function jsRenderPlan(segments){
   for(var bar=0;bar<sg.bars;bar++){
    for(var s=0;s<16;s++){
     var t=cursor+(bar*16+s)*sd+(s%2===1? swing*sd:0);
-    TRACKS.forEach(function(tr){ if(!state.muted[tr.id] && energyAllows(sg.energy,tr.id) && sg.pat[tr.id] && sg.pat[tr.id][s]) playJS(tr.id,s,t,sg); });
+    TRACKS.forEach(function(tr){ if(!state.muted[tr.id] && (!sg.onlyTrack||tr.id===sg.onlyTrack) && energyAllows(sg.energy,tr.id) && sg.pat[tr.id] && sg.pat[tr.id][s]) playJS(tr.id,s,t,sg); });
    }
   }
   cursor+=sg.bars*16*sd;
@@ -1277,6 +1286,90 @@ function startBeatExport(format){
 }
 if(exportBtn)exportBtn.addEventListener('click',function(){startBeatExport('wav');});
 if(exportMp3Btn)exportMp3Btn.addEventListener('click',function(){startBeatExport('mp3');});
+/* ---------- Stem export: one file per instrument, same loop & length ---------- */
+var stemWavBtn=document.getElementById('stemWavBtn');
+var stemMp3Btn=document.getElementById('stemMp3Btn');
+function renderStemBuffer(trackId,bars,done){
+ var sr=44100; if(audioCtx&&audioCtx.sampleRate)sr=audioCtx.sampleRate;
+ var sd=stepDur();
+ var dur=bars*16*sd+0.4;
+ var settled=false, watchdog=null;
+ function fallback(){
+  if(settled)return; settled=true; if(watchdog)clearTimeout(watchdog);
+  try{ done(jsRenderPlan([{pat:state.pattern,mel:state.mel,bassN:state.bassN,bars:bars,bpm:state.bpm,energy:'full',onlyTrack:trackId}],true)); }
+  catch(e){ done(null); }
+ }
+ var OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+ if(!OAC){ fallback(); return; }
+ var offCtx;
+ try{
+  offCtx=new OAC(2,Math.ceil(sr*dur),sr);
+  var f=offCtx.createBiquadFilter();f.type='lowpass';f.frequency.value=900+(state.blend/100)*6800;
+  var g=offCtx.createGain();g.gain.value=0.85; f.connect(g);g.connect(offCtx.destination);
+  var savedBuf=noiseBuf; noiseBuf=createNoise(offCtx);
+  var swing=parseInt(document.getElementById('swing').value,10)/100;
+  for(var bar=0;bar<bars;bar++){
+   for(var s=0;s<16;s++){
+    if(state.pattern[trackId]&&state.pattern[trackId][s]){
+     var t=0.05+(bar*16+s)*sd+(s%2===1? swing*sd:0);
+     playTrack(offCtx,f,t,trackId,s);
+    }
+   }
+  }
+  noiseBuf=savedBuf;
+ }catch(e){ fallback(); return; }
+ watchdog=setTimeout(fallback, Math.min(60000, Math.max(20000, dur*800)));
+ try{
+  offCtx.startRendering().then(function(buf){ if(!settled){settled=true;clearTimeout(watchdog);done(buf);} }).catch(function(){ fallback(); });
+ }catch(e){ fallback(); }
+}
+function startStemExport(format){
+ var isMp3=(format==='mp3');
+ var status=document.getElementById('exportStatus');
+ if(isMp3 && !getMp3EncoderCtor()){
+  status.textContent='MP3 encoder is still loading — wait a moment and try again. WAV stems still work.';
+  toast('MP3 encoder loading — try again in a moment');
+  return;
+ }
+ var tracks=TRACKS.filter(function(tr){ return !state.muted[tr.id] && state.pattern[tr.id] && state.pattern[tr.id].some(function(v){return !!v;}); });
+ if(!tracks.length){ status.textContent='No stems to export — every instrument is muted or has no steps switched on. Turn some steps on first.'; return; }
+ var bars=parseInt(document.getElementById('bars').value,10);
+ var name=((document.getElementById('beatName').value||'madi-beat').trim().replace(/[^\w\- ]+/g,'').replace(/\s+/g,'-').toLowerCase())||'madi-beat';
+ var ext=isMp3?'mp3':'wav';
+ var btns=[exportBtn,exportMp3Btn,stemWavBtn,stemMp3Btn];
+ btns.forEach(function(b){ if(b)b.disabled=true; });
+ var idx=0, doneCount=0, failed=[];
+ function cleanup(){ btns.forEach(function(b){ if(b)b.disabled=false; }); }
+ function next(){
+  if(idx>=tracks.length){
+   cleanup();
+   if(doneCount){
+    status.textContent='Downloaded '+doneCount+' stem'+(doneCount===1?'':'s')+' ('+ext.toUpperCase()+') — one file per instrument, '+bars+' bars each at '+state.bpm+' BPM. Line them all up at the start of your BandLab project and mix each one separately.'+(failed.length?' Could not render: '+failed.join(', ')+'.':'');
+    toast('Stems downloaded');
+   }else{
+    status.textContent='Stem export failed in this browser — please try again.';
+   }
+   return;
+  }
+  var tr=tracks[idx]; idx++;
+  status.textContent='Rendering stem '+idx+' of '+tracks.length+' — '+tr.name+'…';
+  renderStemBuffer(tr.id,bars,function(buf){
+   if(!buf){ failed.push(tr.name); setTimeout(next,60); return; }
+   try{
+    if(isMp3) status.textContent='Encoding stem '+idx+' of '+tracks.length+' — '+tr.name+'…';
+    var blob=isMp3?bufferToMp3(buf):bufferToWav(buf);
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a'); a.href=url; a.download=name+'-stem-'+tr.id+'.'+ext; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url);},60000);
+    doneCount++;
+   }catch(e){ failed.push(tr.name); }
+   setTimeout(next,450);
+  });
+ }
+ next();
+}
+if(stemWavBtn)stemWavBtn.addEventListener('click',function(){startStemExport('wav');});
+if(stemMp3Btn)stemMp3Btn.addEventListener('click',function(){startStemExport('mp3');});
 document.getElementById('copyBtn').addEventListener('click',function(){
  var lines=[(document.getElementById('beatName').value||'My Madi Beat')+' — Madi Beat Studio', 'Preset base: '+state.preset.name+' ('+state.preset.origin+')', 'Tempo: '+state.bpm+' BPM · Key: '+document.getElementById('keySel').selectedOptions[0].textContent+' · Scale: '+scaleLabel(state.scale)+' · Chords: '+currentChordString(), 'Progression: '+progLabel(state.prog)+' · Blend: '+state.blend+'% modern'];
  TRACKS.forEach(function(t){lines.push(t.name+': '+state.pattern[t.id].map(function(v){return v?'●':'·';}).join(' '));});
