@@ -141,6 +141,18 @@ canvas#viz{width:100%;height:54px;display:block;background:#1d150c;border-radius
 .pad b{display:block;font-family:"Bricolage Grotesque";font-size:1.02rem}
 .pad span{font-size:.84rem;color:var(--muted)}
 .pad .swatch{width:28px;height:8px;border-radius:99px;margin-bottom:10px}
+/* On-screen piano */
+.piano-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.piano-actions{display:flex;flex-wrap:wrap;gap:10px}
+#pianoRecBtn.recording{background:var(--terra2);border-color:var(--terra2)}
+.piano-keys{display:flex;gap:3px;--piano-accent:var(--adungu)}
+.piano-key{flex:1 1 0;min-width:0;height:118px;min-height:118px;border:1px solid var(--line);border-radius:0 0 9px 9px;background:var(--surface2);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;padding:0 2px 10px;touch-action:none;user-select:none;-webkit-user-select:none}
+.piano-key .pk-note{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:1.02rem;line-height:1}
+.piano-key .pk-deg{font-family:"DM Mono",monospace;font-size:.68rem;color:var(--muted)}
+.piano-key.root{box-shadow:inset 0 -4px 0 var(--terra)}
+.piano-key.playing{background:color-mix(in srgb,var(--piano-accent) 32%, var(--surface2));border-color:var(--piano-accent)}
+.piano-status{color:var(--muted);font-size:.9rem;margin:12px 0 0}
+@media(max-width:560px){.piano-key{height:96px;min-height:96px}.piano-actions{width:100%}.piano-actions .btn{flex:1}}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .kv{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
 .kv div{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px}
@@ -446,6 +458,24 @@ html.unlocked #passGate{display:none}
       <button id="clearBtn" class="btn" type="button">Clear all steps</button>
       <button id="demoBtn" class="btn btn-ghost" type="button">↺ Back to Moyo Roots</button>
     </div>
+  </section>
+
+  <!-- ON-SCREEN PIANO -->
+  <section class="card" aria-label="On-screen piano">
+    <h2>On-screen piano</h2>
+    <p class="sub">Play a melody with your fingers, right on the screen. Every key is a note of the key and scale you picked in Harmony — there are no wrong notes — and the keys play through your effects, just like the beat. Hit <strong>Record melody</strong> and whatever you play lands in the sequencer on the step that is playing when you tap the key, so it loops with your beat and goes into your saves, share links and exports.</p>
+    <div class="piano-top">
+      <div class="segmented" role="group" aria-label="Piano instrument">
+        <button type="button" id="pianoInstAdungu" class="active">Adungu Harp</button>
+        <button type="button" id="pianoInstKalimba">Kalimba</button>
+      </div>
+      <div class="piano-actions">
+        <button id="pianoRecBtn" class="btn btn-record" type="button">● Record melody</button>
+        <button id="pianoClearBtn" class="btn" type="button">Clear melody</button>
+      </div>
+    </div>
+    <div class="piano-keys" id="pianoKeys" role="group" aria-label="Piano keys"></div>
+    <p class="piano-status" id="pianoStatus" role="status">The piano is set to the Adungu Harp. Tap a key to hear it.</p>
   </section>
 
   <!-- SAVED BEATS -->
@@ -907,6 +937,7 @@ function updateTheoryUI(){
    d.appendChild(b); d.appendChild(sp); strip.appendChild(d);
   });
  }
+ renderPiano();
 }
 /* When the progression (or the mode behind it) changes, shift the
    stored bassline by the chord-root movement and transpose the melody
@@ -1201,6 +1232,7 @@ if(tagRecStopBtnEl){
 }
 /* Sequencer engine */
 var curStep=0,nextTime=0,timer=null,drawQueue=[];
+var lastAudibleStep=-1; /* step currently heard — set by highlight(), used by piano melody recording */
 function stepDur(){return 60/state.bpm/4;}
 function scheduler(){
  while(nextTime < audioCtx.currentTime + 0.12){
@@ -1230,6 +1262,7 @@ function drawViz(){
  frame();
 }
 function highlight(step){
+ lastAudibleStep=step;
  document.querySelectorAll('.step.now').forEach(function(e){e.classList.remove('now');});
  document.querySelectorAll('.step[data-step="'+step+'"]').forEach(function(e){e.classList.add('now');});
 }
@@ -1929,6 +1962,126 @@ function initMidi(){
  });
 }
 initMidi();
+/* ---------- On-screen piano ----------
+   A scale-locked keyboard: every key is a degree of the current key
+   and scale from Harmony, so there are no wrong notes. Keys play the
+   adungu or kalimba live through the blend filter and the effects
+   chain (filterNode — the same route the pads and MIDI controller
+   use). With Record melody armed, a tapped note is written into
+   state.mel and the chosen instrument's sequencer steps at the step
+   playing at that moment — so it loops, saves, shares and exports
+   exactly like a melody tapped into the grid. The kalimba reads
+   state.mel shifted by 3 steps (see playTrack), so kalimba notes are
+   written with that same shift. */
+var pianoInst='adungu';
+var pianoRec=false;
+var pianoRecCount=0;
+var PIANO_ACCENTS={adungu:'#8a5aa8',kalimba:'#1f7a8c'};
+var PIANO_NAMES={adungu:'Adungu Harp',kalimba:'Kalimba'};
+var pianoStatusEl=document.getElementById('pianoStatus');
+var pianoRecBtn=document.getElementById('pianoRecBtn');
+function pianoFreq(deg){
+ return midiFreq(rootMidi()+(pianoInst==='kalimba'?24:12)+scaleSemi(deg));
+}
+function playPianoNote(deg){
+ ensureCtx(); if(!audioCtx||!filterNode)return;
+ var t=audioCtx.currentTime+0.01;
+ var f=pianoFreq(deg);
+ if(pianoInst==='kalimba'){
+  tone(audioCtx,filterNode,t,'sine',f,null,0.28,0.4);
+  tone(audioCtx,filterNode,t,'triangle',f*3,null,0.08,0.08);
+ }else{
+  tone(audioCtx,filterNode,t,'triangle',f,null,0.55,0.42);
+  tone(audioCtx,filterNode,t,'sine',f*2,null,0.3,0.12);
+ }
+ if(pianoRec)recordPianoNote(deg);
+}
+function recordPianoNote(deg){
+ if(!state.playing)return;
+ var step=lastAudibleStep;
+ if(step<0||step>15)step=curStep;
+ if(pianoInst==='kalimba'){
+  state.mel[(step+3)%16]=deg;
+  state.pattern.kalimba[step]=1;
+ }else{
+  state.mel[step]=deg;
+  state.pattern.adungu[step]=1;
+ }
+ var btn=document.querySelector('.step[data-track="'+pianoInst+'"][data-step="'+step+'"]');
+ if(btn)btn.classList.add('on');
+ pianoRecCount++;
+ if(pianoStatusEl)pianoStatusEl.textContent='Recording the '+PIANO_NAMES[pianoInst]+' melody — '+pianoRecCount+' note'+(pianoRecCount===1?'':'s')+' in. Each note lands on the step playing as you tap.';
+}
+function renderPiano(){
+ var keysEl=document.getElementById('pianoKeys');
+ if(!keysEl)return;
+ var sc=SCALES[state.scale]||SCALES.pentatonic;
+ var len=sc.intervals.length;
+ var root=rootMidi();
+ keysEl.innerHTML='';
+ keysEl.style.setProperty('--piano-accent',PIANO_ACCENTS[pianoInst]);
+ for(var deg=0;deg<=len;deg++){
+  (function(d){
+   var pc=((root+scaleSemi(d))%12+12)%12;
+   var b=document.createElement('button');
+   b.type='button';
+   b.className='piano-key'+(d%len===0?' root':'');
+   b.setAttribute('aria-label',PIANO_NAMES[pianoInst]+' — note '+NOTE_NAMES[pc]+', scale degree '+(d+1));
+   var nm=document.createElement('span'); nm.className='pk-note'; nm.textContent=NOTE_NAMES[pc];
+   var dg=document.createElement('span'); dg.className='pk-deg'; dg.textContent='♪ '+(d+1);
+   b.appendChild(nm); b.appendChild(dg);
+   var lastPlay=0;
+   function hit(ev){
+    if(ev){
+     if(ev.type==='pointerdown'&&ev.button>0)return;
+     if(ev.type==='click'&&ev.detail!==0)return; /* pointer taps already played on pointerdown; detail 0 = keyboard */
+    }
+    var now=Date.now(); if(now-lastPlay<60)return; lastPlay=now;
+    b.classList.add('playing');
+    setTimeout(function(){b.classList.remove('playing');},180);
+    playPianoNote(d);
+   }
+   b.addEventListener('pointerdown',hit);
+   b.addEventListener('click',hit);
+   keysEl.appendChild(b);
+  })(deg);
+ }
+}
+function setPianoInst(inst){
+ pianoInst=inst;
+ var a=document.getElementById('pianoInstAdungu'), k=document.getElementById('pianoInstKalimba');
+ if(a)a.classList.toggle('active',inst==='adungu');
+ if(k)k.classList.toggle('active',inst==='kalimba');
+ renderPiano();
+ if(pianoStatusEl)pianoStatusEl.textContent='The piano is set to the '+PIANO_NAMES[inst]+'. Tap a key to hear it.'+(pianoRec?' Recording is on — notes you play land in the sequencer.':'');
+}
+var pianoInstAdunguBtn=document.getElementById('pianoInstAdungu');
+var pianoInstKalimbaBtn=document.getElementById('pianoInstKalimba');
+if(pianoInstAdunguBtn)pianoInstAdunguBtn.addEventListener('click',function(){setPianoInst('adungu');});
+if(pianoInstKalimbaBtn)pianoInstKalimbaBtn.addEventListener('click',function(){setPianoInst('kalimba');});
+if(pianoRecBtn)pianoRecBtn.addEventListener('click',function(){
+ pianoRec=!pianoRec;
+ pianoRecBtn.classList.toggle('recording',pianoRec);
+ pianoRecBtn.textContent=pianoRec?'■ Stop recording':'● Record melody';
+ if(pianoRec){
+  pianoRecCount=0;
+  ensureCtx();
+  if(!state.playing)start(); /* start() also stops any arrangement playback */
+  if(pianoStatusEl)pianoStatusEl.textContent='Recording the '+PIANO_NAMES[pianoInst]+' melody — the beat is playing. Play the piano and each note lands on the step you hear as you tap it. Tap Stop recording when you are done.';
+  toast('Recording melody — play the piano');
+ }else{
+  if(pianoStatusEl)pianoStatusEl.textContent='Recording stopped — '+pianoRecCount+' note'+(pianoRecCount===1?'':'s')+' written into the '+PIANO_NAMES[pianoInst]+' melody. It loops with the beat and is saved with the beat.';
+  toast('Melody recording stopped');
+ }
+});
+var pianoClearBtn=document.getElementById('pianoClearBtn');
+if(pianoClearBtn)pianoClearBtn.addEventListener('click',function(){
+ state.pattern[pianoInst]=new Array(16).fill(0);
+ renderSeq();
+ if(pianoStatusEl)pianoStatusEl.textContent='Cleared the '+PIANO_NAMES[pianoInst]+' steps — ready to record a fresh melody from the top.';
+ toast(PIANO_NAMES[pianoInst]+' melody cleared — record a new one');
+});
+renderPiano();
 document.getElementById('copyBtn').addEventListener('click',function(){
  var lines=[(document.getElementById('beatName').value||'My Madi Beat')+' — Madi Beat Studio', 'Preset base: '+state.preset.name+' ('+state.preset.origin+')', 'Tempo: '+state.bpm+' BPM · Key: '+document.getElementById('keySel').selectedOptions[0].textContent+' · Scale: '+scaleLabel(state.scale)+' · Chords: '+currentChordString(), 'Progression: '+progLabel(state.prog)+' · Blend: '+state.blend+'% modern', 'Effects: '+(fxAnyOn()?fxSummaryText().replace('On now: ','').replace('. Baked into every export.',''):'Off')];
  TRACKS.forEach(function(t){lines.push(t.name+': '+state.pattern[t.id].map(function(v){return v?'●':'·';}).join(' '));});
