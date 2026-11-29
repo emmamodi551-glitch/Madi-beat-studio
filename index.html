@@ -59,6 +59,17 @@ a{color:var(--terra)}
 input[type="range"]{width:100%;accent-color:var(--terra);min-height:36px}
 select,input[type="text"]{width:100%;border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:10px;padding:9px 10px}
 canvas#viz{width:100%;height:54px;display:block;background:#1d150c;border-radius:12px;margin-top:14px}
+/* Tap tempo & metronome */
+.tapmetro{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px;border-top:1px solid var(--line);padding-top:16px;align-items:start}
+.tap-side{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+#tapBtn{min-width:170px;font-size:1.02rem;transition:transform .06s,background .06s}
+#tapBtn.tapped{background:var(--terra);border-color:var(--terra);color:#fff;transform:scale(.97)}
+.tap-read{margin:0;color:var(--muted);font-size:.92rem}
+.tap-read b{color:var(--terra);font-family:"DM Mono",monospace;font-weight:500}
+.metro-side{display:grid;gap:10px}
+.metro-side .control label{display:flex;justify-content:space-between;font-size:.85rem;font-weight:700;margin-bottom:6px}
+.metro-side .control label output{font-family:"DM Mono",monospace;color:var(--terra)}
+@media(max-width:560px){.tapmetro{grid-template-columns:1fr}.tap-side{align-items:stretch}#tapBtn{width:100%}}
 .presets{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .preset{ text-align:left;border:1.5px solid var(--line);background:var(--surface2);border-radius:16px;padding:14px;cursor:pointer;color:var(--ink);min-height:132px;display:flex;flex-direction:column;gap:4px}
 .preset:hover{border-color:var(--ochre)}
@@ -278,6 +289,20 @@ html.unlocked #passGate{display:none}
         <div class="control"><label for="vol">Volume <output id="volOut">80%</output></label><input id="vol" type="range" min="0" max="100" value="80" /></div>
       </div>
     </div>
+    <div class="tapmetro">
+      <div class="tap-side">
+        <button id="tapBtn" class="btn btn-dark" type="button">Tap tempo</button>
+        <p class="tap-read" id="tapOut" role="status">Tap the button in time with the beat in your head — after two taps the studio reads your tempo and sets it.</p>
+      </div>
+      <div class="metro-side">
+        <div class="tag-toggle-row">
+          <span class="switch"><input type="checkbox" id="metroToggle" aria-label="Metronome on or off" /><span class="track" aria-hidden="true"></span></span>
+          <span id="metroToggleLabel">Metronome is off</span>
+        </div>
+        <div class="control"><label for="metroVol">Click volume <output id="metroVolOut">70%</output></label><input id="metroVol" type="range" min="0" max="100" value="70" /></div>
+        <p class="tap-read" style="margin:0">With the metronome on, a click sounds on every beat while the beat plays — handy for keeping time while you record vocals. The click is live only: it never goes into your WAV or MP3 exports.</p>
+      </div>
+    </div>
     <canvas id="viz" width="900" height="54" aria-hidden="true"></canvas>
   </section>
 
@@ -379,7 +404,7 @@ html.unlocked #passGate{display:none}
       <label for="shareLinkField" style="font-weight:700;font-size:.9rem">Your beat link</label>
       <div class="share-link-row">
         <input id="shareLinkField" type="text" readonly aria-label="Link to this beat" />
-        <button id="copyLinkBtn" class="btn btn-dark" type="button">Copy link</button>
+        <button id="copyLinkBtn" class="btn btn-dark" type="button">Copy beat link</button>
       </div>
       <div class="share-actions">
         <a id="whatsAppShare" class="btn btn-whatsapp" href="#" target="_blank" rel="noopener">Share via WhatsApp</a>
@@ -1010,6 +1035,7 @@ function scheduler(){
   var swing=parseInt(document.getElementById('swing').value,10)/100;
   var t=nextTime + (curStep%2===1 ? swing*stepDur() : 0);
   TRACKS.forEach(function(tr){ if(!state.muted[tr.id] && state.pattern[tr.id][curStep]) playTrack(audioCtx,filterNode,t,tr.id,curStep); });
+  if(metroOn && curStep%4===0) playClick(t,curStep===0);
   drawQueue.push({step:curStep,time:t});
   nextTime+=stepDur(); curStep=(curStep+1)%16;
  }
@@ -1064,6 +1090,57 @@ playBtn.addEventListener('click',function(){ state.playing?pause():start(); });
 document.getElementById('stopBtn').addEventListener('click',function(){pause();if(arrPlay&&arrPlay.playing)stopArrangement();curStep=0;toast('Stopped');});
 /* Controls */
 document.getElementById('bpm').addEventListener('input',function(e){state.bpm=+e.target.value;document.getElementById('bpmOut').textContent=state.bpm+' BPM';});
+/* ---------- Tap tempo & metronome ---------- */
+function setBpm(v){
+ state.bpm=v;
+ var el=document.getElementById('bpm'); if(el)el.value=v;
+ document.getElementById('bpmOut').textContent=v+' BPM';
+}
+var tapBtnEl=document.getElementById('tapBtn');
+var tapOutEl=document.getElementById('tapOut');
+var tapTimes=[], tapPulseTimer=null;
+if(tapBtnEl)tapBtnEl.addEventListener('click',function(){
+ var now=(window.performance&&performance.now)?performance.now():Date.now();
+ if(tapTimes.length && now-tapTimes[tapTimes.length-1]>2000)tapTimes=[];
+ tapTimes.push(now);
+ if(tapTimes.length>8)tapTimes.shift();
+ tapBtnEl.classList.add('tapped');
+ if(tapPulseTimer)clearTimeout(tapPulseTimer);
+ tapPulseTimer=setTimeout(function(){tapBtnEl.classList.remove('tapped');},130);
+ if(tapTimes.length<2){
+  if(tapOutEl)tapOutEl.textContent='Good — keep tapping in time…';
+  return;
+ }
+ var sum=0;
+ for(var i=1;i<tapTimes.length;i++)sum+=tapTimes[i]-tapTimes[i-1];
+ var detected=Math.round(60000/(sum/(tapTimes.length-1)));
+ var clamped=Math.max(70,Math.min(140,detected));
+ setBpm(clamped);
+ if(tapOutEl){
+  tapOutEl.innerHTML='Detected <b>'+detected+' BPM</b>'+(clamped!==detected?(' — set to '+clamped+' BPM, the edge of the studio’s 70–140 range.'):' — tempo set. Keep tapping to fine-tune it.');
+ }
+});
+var metroOn=false, metroVol=70;
+var metroToggleEl=document.getElementById('metroToggle');
+var metroToggleLabelEl=document.getElementById('metroToggleLabel');
+var metroVolEl=document.getElementById('metroVol');
+var metroVolOutEl=document.getElementById('metroVolOut');
+function playClick(t,accent){
+ if(!audioCtx||!master)return;
+ var peak=(metroVol/100)*0.55;
+ if(peak<=0.001)return;
+ tone(audioCtx,master,t,'square',accent?1960:1470,null,0.045,peak);
+ tone(audioCtx,master,t,'sine',accent?2940:2205,null,0.02,peak*0.35);
+}
+if(metroToggleEl)metroToggleEl.addEventListener('change',function(){
+ metroOn=metroToggleEl.checked;
+ if(metroToggleLabelEl)metroToggleLabelEl.textContent=metroOn?'Metronome is on':'Metronome is off';
+ toast(metroOn?'Metronome on — click on every beat while the beat plays':'Metronome off');
+});
+if(metroVolEl)metroVolEl.addEventListener('input',function(){
+ metroVol=parseInt(metroVolEl.value,10)||0;
+ if(metroVolOutEl)metroVolOutEl.textContent=metroVol+'%';
+});
 document.getElementById('keySel').addEventListener('change',function(){updateTheoryUI();toast('Key: '+document.getElementById('keySel').selectedOptions[0].textContent+' · Chords: '+currentChordString());});
 var scaleSelEl=document.getElementById('scaleSel');
 if(scaleSelEl)scaleSelEl.addEventListener('change',function(){setScale(scaleSelEl.value);toast('Scale: '+scaleLabel(state.scale)+' — melody & bass follow');});
@@ -1635,7 +1712,9 @@ function buildShareLink(){
  var name=currentBeatName();
  syncBeatNameFields(name);
  var beat=snapshotBeat(name);
- var base=location.href.split('#')[0].split('?')[0];
+ /* Beat links always point at the studio's live home, so a link made
+    anywhere opens the real studio for whoever receives it. */
+ var base='https://music.nuelpropertyservices.com/';
  return {name:name,url:base+'#beat='+encodeBeatForShare(beat)};
 }
 var shareBeatBtn=document.getElementById('shareBeatBtn');
@@ -2258,6 +2337,7 @@ function arrScheduler(){
   var sm=state.mel, sb=state.bassN;
   state.mel=g.mel; state.bassN=g.bassN;
   TRACKS.forEach(function(tr){ if(!state.muted[tr.id]&&energyAllows(sec.energy,tr.id)&&g.pat[tr.id]&&g.pat[tr.id][arrPlay.step]) playTrack(audioCtx,filterNode,t,tr.id,arrPlay.step); });
+  if(metroOn && arrPlay.step%4===0) playClick(t,arrPlay.step===0);
   state.mel=sm; state.bassN=sb;
   arrPlay.queue.push({sec:arrPlay.secIdx,time:t});
   arrPlay.nextTime+=sd; arrPlay.step++;
