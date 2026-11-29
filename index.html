@@ -153,6 +153,25 @@ canvas#viz{width:100%;height:54px;display:block;background:#1d150c;border-radius
 .piano-key.playing{background:color-mix(in srgb,var(--piano-accent) 32%, var(--surface2));border-color:var(--piano-accent)}
 .piano-status{color:var(--muted);font-size:.9rem;margin:12px 0 0}
 @media(max-width:560px){.piano-key{height:96px;min-height:96px}.piano-actions{width:100%}.piano-actions .btn{flex:1}}
+/* Import audio */
+.import-controls{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
+.import-controls label{font-weight:700;font-size:.9rem;display:block;margin-bottom:6px}
+.import-file-name{font-size:.86rem;color:var(--muted);margin:6px 0 0;min-height:1.2em}
+.import-status{color:var(--muted);font-size:.9rem;margin:10px 0 0}
+.import-item{flex-wrap:wrap}
+.import-item .saved-item-main{min-width:200px}
+.import-loop-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;width:100%;border-top:1px solid var(--line);padding-top:10px;margin-top:2px}
+.import-loop-row .control{flex:1;min-width:170px}
+.import-loop-row .control label{display:flex;justify-content:space-between;font-size:.85rem;font-weight:700;margin-bottom:6px}
+.import-loop-row .control label output{font-family:"DM Mono",monospace;color:var(--terra)}
+.import-pads{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:6px}
+.import-pad{border-radius:16px;border:1.5px solid var(--ochre);background:var(--surface2);padding:16px 12px;text-align:left;cursor:pointer;color:var(--ink);min-height:84px}
+.import-pad:active{transform:scale(.98)}
+.import-pad b{display:block;font-family:"Bricolage Grotesque";font-size:1.02rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.import-pad span{font-size:.84rem;color:var(--muted)}
+.import-pad .swatch{width:28px;height:8px;border-radius:99px;margin-bottom:10px;background:var(--ochre)}
+@media(max-width:900px){.import-pads{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.import-controls{grid-template-columns:1fr}.import-controls .btn{width:100%}.import-pads{grid-template-columns:repeat(2,1fr)}}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .kv{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
 .kv div{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px}
@@ -478,6 +497,32 @@ html.unlocked #passGate{display:none}
     <p class="piano-status" id="pianoStatus" role="status">The piano is set to the Adungu Harp. Tap a key to hear it.</p>
   </section>
 
+  <!-- IMPORT AUDIO -->
+  <section class="card" aria-label="Import audio">
+    <h2>Import audio</h2>
+    <p class="sub">Bring your own sounds into the studio. Upload a WAV or MP3 loop or sample from this device, give it a name, then use it three ways: play it back on its own, switch on <strong>Loop with beat</strong> so it repeats alongside your beat while it plays, or tap its pad to trigger it as a one-shot sample over the beat. Imports are stored on this device only, so they are still here when you come back. Loops you switch on are included in your WAV and MP3 beat exports at the export length you pick in Finish &amp; export.</p>
+    <div class="import-controls">
+      <div>
+        <label for="importFile">Audio file — WAV or MP3</label>
+        <input id="importFile" type="file" accept=".wav,.mp3,audio/wav,audio/x-wav,audio/mpeg,audio/mp3" style="width:100%;min-height:44px" />
+        <p class="import-file-name" id="importFileName">No file chosen yet.</p>
+      </div>
+      <div>
+        <label for="importName">Name for this sound</label>
+        <input id="importName" type="text" maxlength="60" placeholder="e.g. My drum loop" />
+      </div>
+      <button id="importBtn" class="btn btn-primary" type="button">Import audio</button>
+    </div>
+    <p class="import-status" id="importStatus" role="status">Pick a file, name it, then tap Import audio. Best loops are 1, 2 or 4 bars long at a tempo close to your beat — they repeat from the top each time they finish, starting when the beat drops in after your producer tag.</p>
+    <div id="importList" class="saved-list" aria-live="polite"></div>
+    <p id="importEmpty" class="saved-empty">No imported audio yet — upload your first loop or sample above.</p>
+    <div id="importPadsWrap" hidden style="margin-top:18px">
+      <p style="font-weight:700;font-size:.98rem;margin:0 0 4px">Sample pads — tap to trigger</p>
+      <p style="color:var(--muted);font-size:.86rem;margin:0 0 10px">Each pad plays its sound once, through your effects, over whatever is playing. Works while the beat is running or on its own.</p>
+      <div class="import-pads" id="importPads"></div>
+    </div>
+  </section>
+
   <!-- SAVED BEATS -->
   <section class="card" aria-label="Saved beats">
     <h2>My saved beats</h2>
@@ -632,7 +677,7 @@ html.unlocked #passGate{display:none}
     </p>
   </section>
 
-  <footer>Madi Beat Studio — first version, built for Emmanuel to produce Madi fusion instrumentals from Sudan, Uganda &amp; South Sudan. All sounds are synthesized live in your browser — no samples, no uploads.</footer>
+  <footer>Madi Beat Studio — built for Emmanuel to produce Madi fusion instrumentals from Sudan, Uganda &amp; South Sudan. The kit sounds are synthesized live in your browser; any audio you import stays on your own device.</footer>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -1285,10 +1330,11 @@ function start(){
   }
  }
  nextTime=startT+tagDur;
+ startImportLoops(nextTime);
  timer=setInterval(scheduler,25); playBtn.textContent='❚❚ Pause'; playBtn.classList.add('playing');
 }
 function pause(){
- state.playing=false; if(timer)clearInterval(timer); stopTagPlayback(); playBtn.textContent='▶ Play'; playBtn.classList.remove('playing');
+ state.playing=false; if(timer)clearInterval(timer); stopTagPlayback(); stopImportLoops(); playBtn.textContent='▶ Play'; playBtn.classList.remove('playing');
  document.querySelectorAll('.step.now').forEach(function(e){e.classList.remove('now');});
 }
 playBtn.addEventListener('click',function(){ state.playing?pause():start(); });
@@ -1637,6 +1683,9 @@ function jsRenderPlan(segments,noTag){
   }
   cursor+=sg.bars*16*sd;
  });
+ /* imported loops: mixed in from where the beat drops (after the tag),
+    looping for the rest of the render — skipped for stems (noTag) */
+ if(!noTag && typeof mixImportsJs==='function')mixImportsJs(mix,sr,0.05+tagDur);
  /* master chain: same lowpass cutoff and level as the WebAudio export */
  var cutoff=900+(state.blend/100)*6800, fa=1-Math.exp(-2*Math.PI*cutoff/sr), flp=0;
  for(var i2=0;i2<len;i2++){ flp+=fa*(mix[i2]-flp); mix[i2]=flp*0.85; }
@@ -1664,6 +1713,11 @@ function startBeatExport(format){
   ensureCustomTagBuffer(function(){startBeatExport(format);});
   return;
  }
+ if(typeof importsNeedDecode==='function'&&importsNeedDecode()){
+  status.textContent='Preparing your imported loops…';
+  ensureAllImportBuffers(function(){startBeatExport(format);});
+  return;
+ }
  var tagDur=getTagDuration();
  var bars=parseInt(document.getElementById('bars').value,10);
  var name=((document.getElementById('beatName').value||'madi-beat').trim().replace(/[^\w\- ]+/g,'').replace(/\s+/g,'-').toLowerCase())||'madi-beat';
@@ -1685,7 +1739,7 @@ function startBeatExport(format){
    var url=URL.createObjectURL(blob);
    var a=document.createElement('a'); a.href=url; a.download=name+'.'+ext; document.body.appendChild(a); a.click(); a.remove();
    setTimeout(function(){URL.revokeObjectURL(url);},60000);
-   status.textContent='Downloaded '+name+'.'+ext+' — '+bars+' bars at '+state.bpm+' BPM.'+(tagEnabled?' Producer tag included at the start.':'')+(fxAnyOn()?' Effects included: '+fxNamesList().join(', ')+'.':'')+(isMp3?' Smaller file, ready to share or post.':''); toast(label+' downloaded');
+   status.textContent='Downloaded '+name+'.'+ext+' — '+bars+' bars at '+state.bpm+' BPM.'+(tagEnabled?' Producer tag included at the start.':'')+(fxAnyOn()?' Effects included: '+fxNamesList().join(', ')+'.':'')+((typeof activeImportLoops==='function'&&activeImportLoops().length)?' Imported loops included: '+activeImportLoops().map(function(r){return r.name;}).join(', ')+'.':'')+(isMp3?' Smaller file, ready to share or post.':''); toast(label+' downloaded');
   }catch(e){ cleanup(); status.textContent=isMp3?'MP3 export failed in this browser — try WAV instead, or try again.':'Export failed in this browser — please try again.'; }
  }
  function fallback(){
@@ -1710,6 +1764,7 @@ function startBeatExport(format){
   /* need noise buffer inside offline ctx for playTrack noise() fallback — set global temporarily */
   var savedBuf=noiseBuf; noiseBuf=createNoise(offCtx);
   if(tagEnabled)scheduleTag(offCtx,g,0.05,tagGainValue());
+  if(typeof scheduleImportLoopsOffline==='function')scheduleImportLoopsOffline(offCtx,f,0.05+tagDur,dur-(0.05+tagDur));
   var swing=parseInt(document.getElementById('swing').value,10)/100;
   for(var bar=0;bar<bars;bar++){
    for(var s=0;s<16;s++){
@@ -2082,6 +2137,336 @@ if(pianoClearBtn)pianoClearBtn.addEventListener('click',function(){
  toast(PIANO_NAMES[pianoInst]+' melody cleared — record a new one');
 });
 renderPiano();
+/* ---------- Import audio (stored on this device in IndexedDB) ----------
+   Your own WAV/MP3 loops and samples. Each import can be previewed,
+   triggered as a one-shot from its pad, or switched on as a loop that
+   repeats alongside the beat. Live loops and pads play through
+   filterNode, so the blend and the effects chain shape them exactly
+   like the built-in kit. Loops that are switched on are scheduled
+   into the offline beat exports (and the backup renderer mixes them
+   in sample by sample), so WAV and MP3 downloads carry them too. */
+var IMPORT_DB_NAME='madi-beat-studio-imports-v1';
+var importCache=[];
+var importLoopNodes={};
+var importLoopGen=0;
+var importPreviewSrc=null, importPreviewId=null;
+var importPendingFile=null;
+var importFileEl=document.getElementById('importFile');
+var importFileNameEl=document.getElementById('importFileName');
+var importNameEl=document.getElementById('importName');
+var importBtnEl=document.getElementById('importBtn');
+var importStatusEl=document.getElementById('importStatus');
+var importListEl=document.getElementById('importList');
+var importEmptyEl=document.getElementById('importEmpty');
+var importPadsWrapEl=document.getElementById('importPadsWrap');
+var importPadsEl=document.getElementById('importPads');
+function importDbOpen(){
+ return new Promise(function(resolve,reject){
+  if(!window.indexedDB){reject(new Error('IndexedDB unavailable'));return;}
+  var req=indexedDB.open(IMPORT_DB_NAME,1);
+  req.onupgradeneeded=function(){var db=req.result; if(!db.objectStoreNames.contains('imports'))db.createObjectStore('imports',{keyPath:'id'});};
+  req.onsuccess=function(){resolve(req.result);};
+  req.onerror=function(){reject(req.error||new Error('Could not open import storage'));};
+ });
+}
+function importDbAll(){
+ return importDbOpen().then(function(db){
+  return new Promise(function(resolve,reject){
+   var req=db.transaction('imports','readonly').objectStore('imports').getAll();
+   req.onsuccess=function(){resolve(req.result||[]);};
+   req.onerror=function(){reject(req.error);};
+  });
+ });
+}
+function importDbPut(rec){
+ return importDbOpen().then(function(db){
+  return new Promise(function(resolve,reject){
+   var tx=db.transaction('imports','readwrite'); tx.objectStore('imports').put(rec);
+   tx.oncomplete=function(){resolve();}; tx.onerror=function(){reject(tx.error);};
+  });
+ });
+}
+function importDbDelete(id){
+ return importDbOpen().then(function(db){
+  return new Promise(function(resolve,reject){
+   var tx=db.transaction('imports','readwrite'); tx.objectStore('imports').delete(id);
+   tx.oncomplete=function(){resolve();}; tx.onerror=function(){reject(tx.error);};
+  });
+ });
+}
+function importCleanRecord(rec){
+ return {id:rec.id,name:rec.name,createdAt:rec.createdAt,mimeType:rec.mimeType,duration:rec.duration||0,blob:rec.blob,loopOn:!!rec.loopOn,volume:(rec.volume!=null?rec.volume:80)};
+}
+function importPersist(rec){ return importDbPut(importCleanRecord(rec)); }
+function findImport(id){ for(var i=0;i<importCache.length;i++){ if(importCache[i].id===id)return importCache[i]; } return null; }
+function importFmtSize(bytes){
+ if(!bytes&&bytes!==0)return '';
+ if(bytes<1024)return bytes+' B';
+ if(bytes<1024*1024)return Math.round(bytes/1024)+' KB';
+ return (Math.round(bytes/1024/102.4)/10)+' MB';
+}
+function importExtLabel(mime,name){
+ var n=(name||'').toLowerCase();
+ if(mime&&mime.indexOf('mpeg')>=0||n.slice(-4)==='.mp3')return 'MP3';
+ if(mime&&(mime.indexOf('wav')>=0)||n.slice(-4)==='.wav')return 'WAV';
+ return 'Audio';
+}
+function decodeImportBuffer(rec,done){
+ if(rec._buffer){ if(done)done(true); return; }
+ if(!rec.blob){ if(done)done(false); return; }
+ ensureCtx();
+ rec.blob.arrayBuffer().then(function(ab){ return audioCtx.decodeAudioData(ab); }).then(function(buf){
+  rec._buffer=buf; rec.duration=buf.duration; if(done)done(true);
+ }).catch(function(){ if(done)done(false); });
+}
+function importsNeedDecode(){
+ return importCache.some(function(r){ return r.loopOn&&!r._buffer&&r.blob; });
+}
+function ensureAllImportBuffers(cb){
+ var pending=importCache.filter(function(r){ return r.loopOn&&!r._buffer&&r.blob; });
+ if(!pending.length){ cb(); return; }
+ var i=0;
+ (function next(){
+  if(i>=pending.length){ cb(); return; }
+  decodeImportBuffer(pending[i++],function(){ next(); });
+ })();
+}
+function activeImportLoops(){ return importCache.filter(function(r){ return r.loopOn; }); }
+/* ----- live loop playback ----- */
+function startOneImportLoop(rec,when){
+ if(!rec||importLoopNodes[rec.id])return;
+ var gen=importLoopGen;
+ function begin(buf){
+  if(gen!==importLoopGen)return;
+  if(!(state.playing||(typeof arrPlay!=='undefined'&&arrPlay.playing)))return;
+  if(importLoopNodes[rec.id])return;
+  var src=audioCtx.createBufferSource(); src.buffer=buf; src.loop=true;
+  var g=audioCtx.createGain(); g.gain.value=((rec.volume!=null?rec.volume:80)/100)*0.9;
+  src.connect(g); g.connect(filterNode);
+  try{ src.start(when||audioCtx.currentTime+0.02); }catch(e){ return; }
+  importLoopNodes[rec.id]={src:src,gain:g};
+ }
+ if(rec._buffer)begin(rec._buffer);
+ else decodeImportBuffer(rec,function(ok){ if(ok)begin(rec._buffer); });
+}
+function stopOneImportLoop(id){
+ var n=importLoopNodes[id]; if(!n)return;
+ try{ n.src.stop(); }catch(e){}
+ try{ n.src.disconnect(); }catch(e){}
+ try{ n.gain.disconnect(); }catch(e){}
+ delete importLoopNodes[id];
+}
+function startImportLoops(when){
+ importCache.forEach(function(rec){ if(rec.loopOn)startOneImportLoop(rec,when); });
+}
+function stopImportLoops(){
+ importLoopGen++;
+ for(var id in importLoopNodes)stopOneImportLoop(id);
+ importLoopNodes={};
+}
+/* ----- one-shot pads & preview ----- */
+function stopImportPreview(){
+ if(importPreviewSrc){ try{importPreviewSrc.stop();}catch(e){} importPreviewSrc=null; importPreviewId=null; }
+}
+function playImportOneShot(id){
+ var rec=findImport(id); if(!rec){ toast('That import could not be found'); return; }
+ ensureCtx(); if(!audioCtx||!filterNode)return;
+ stopImportPreview();
+ function fire(buf){
+  var src=audioCtx.createBufferSource(); src.buffer=buf;
+  var g=audioCtx.createGain(); g.gain.value=((rec.volume!=null?rec.volume:80)/100)*0.95;
+  src.connect(g); g.connect(filterNode);
+  src.onended=function(){ if(importPreviewSrc===src){importPreviewSrc=null;importPreviewId=null;} };
+  src.start(audioCtx.currentTime+0.01);
+  importPreviewSrc=src; importPreviewId=id;
+ }
+ if(rec._buffer)fire(rec._buffer);
+ else decodeImportBuffer(rec,function(ok){ if(ok)fire(rec._buffer); else toast('Could not play that import in this browser'); });
+}
+/* ----- offline export helpers ----- */
+function scheduleImportLoopsOffline(ctx,destNode,startTime,durSec){
+ importCache.forEach(function(rec){
+  if(!rec.loopOn||!rec._buffer||durSec<=0)return;
+  var src=ctx.createBufferSource(); src.buffer=rec._buffer; src.loop=true;
+  var g=ctx.createGain(); g.gain.value=((rec.volume!=null?rec.volume:80)/100)*0.9;
+  src.connect(g); g.connect(destNode);
+  src.start(startTime);
+  try{ src.stop(startTime+durSec); }catch(e){}
+ });
+}
+function mixImportsJs(mix,sr,startSec){
+ var start=Math.max(0,Math.floor(startSec*sr));
+ importCache.forEach(function(rec){
+  if(!rec.loopOn||!rec._buffer)return;
+  var data=rec._buffer.getChannelData(0);
+  var bsr=rec._buffer.sampleRate||sr;
+  var gain=((rec.volume!=null?rec.volume:80)/100)*0.9;
+  var bufLen=data.length; if(!bufLen)return;
+  for(var i=start;i<mix.length;i++){
+   var elapsed=(i-start)/sr;
+   var srcIdx=Math.floor(elapsed*bsr)%bufLen;
+   mix[i]+=data[srcIdx]*gain;
+  }
+ });
+}
+/* ----- list & pads UI ----- */
+function renderImports(){
+ if(!importListEl)return;
+ importListEl.innerHTML='';
+ if(importEmptyEl)importEmptyEl.style.display=importCache.length?'none':'block';
+ importCache.forEach(function(rec){
+  var item=document.createElement('div'); item.className='saved-item import-item';
+  var main=document.createElement('div'); main.className='saved-item-main';
+  var nameInput=document.createElement('input');
+  nameInput.type='text'; nameInput.className='vocal-name-input'; nameInput.value=rec.name||'Imported sound';
+  nameInput.maxLength=60; nameInput.setAttribute('aria-label','Import name');
+  var meta=document.createElement('span');
+  var when=formatSavedDate(rec.createdAt);
+  meta.textContent=importExtLabel(rec.mimeType,rec.name)+' · '+fmtDur(rec.duration||(rec._buffer?rec._buffer.duration:0))+(rec.blob&&rec.blob.size?(' · '+importFmtSize(rec.blob.size)):'')+(when?(' · '+when):'');
+  main.appendChild(nameInput); main.appendChild(meta);
+  var actions=document.createElement('div'); actions.className='vocal-item-actions';
+  function mkBtn(label,cls){ var b=document.createElement('button'); b.type='button'; b.className='btn'+(cls?' '+cls:''); b.textContent=label; return b; }
+  var playB=mkBtn('▶ Play','btn-dark');
+  playB.addEventListener('click',function(){ playImportOneShot(rec.id); });
+  var renameB=mkBtn('Rename','');
+  renameB.addEventListener('click',function(){
+   var newName=nameInput.value.trim();
+   if(!newName){ toast('Give the sound a name first'); nameInput.focus(); return; }
+   rec.name=newName;
+   importPersist(rec).then(function(){ renderImports(); toast('Renamed to “'+newName+'”'); }).catch(function(){ toast('Could not rename — storage is unavailable in this browser'); });
+  });
+  var delB=mkBtn('Delete','');
+  delB.addEventListener('click',function(){
+   stopOneImportLoop(rec.id);
+   if(importPreviewId===rec.id)stopImportPreview();
+   importDbDelete(rec.id).then(function(){
+    importCache=importCache.filter(function(r){ return r.id!==rec.id; });
+    renderImports(); toast('Deleted “'+(rec.name||'import')+'”');
+   }).catch(function(){ toast('Could not delete — storage is unavailable in this browser'); });
+  });
+  actions.appendChild(playB); actions.appendChild(renameB); actions.appendChild(delB);
+  item.appendChild(main); item.appendChild(actions);
+  var loopRow=document.createElement('div'); loopRow.className='import-loop-row';
+  var toggleWrap=document.createElement('div'); toggleWrap.className='tag-toggle-row';
+  var sw=document.createElement('span'); sw.className='switch';
+  var chk=document.createElement('input'); chk.type='checkbox'; chk.checked=!!rec.loopOn; chk.setAttribute('aria-label','Loop '+rec.name+' with the beat');
+  var trk=document.createElement('span'); trk.className='track'; trk.setAttribute('aria-hidden','true');
+  sw.appendChild(chk); sw.appendChild(trk);
+  var lab=document.createElement('span'); lab.textContent=rec.loopOn?'Loop with beat: on':'Loop with beat: off';
+  chk.addEventListener('change',function(){
+   rec.loopOn=chk.checked;
+   lab.textContent=rec.loopOn?'Loop with beat: on':'Loop with beat: off';
+   importPersist(rec).catch(function(){});
+   if(rec.loopOn){ if(state.playing||(typeof arrPlay!=='undefined'&&arrPlay.playing))startOneImportLoop(rec); toast('“'+rec.name+'” will loop with the beat — and in WAV & MP3 exports'); }
+   else { stopOneImportLoop(rec.id); toast('Loop off for “'+rec.name+'”'); }
+   renderImportPads();
+  });
+  toggleWrap.appendChild(sw); toggleWrap.appendChild(lab);
+  var volCtl=document.createElement('div'); volCtl.className='control';
+  var volLab=document.createElement('label');
+  var volTxt=document.createElement('span'); volTxt.textContent='Sound volume';
+  var volOut=document.createElement('output'); volOut.textContent=(rec.volume!=null?rec.volume:80)+'%';
+  volLab.appendChild(volTxt); volLab.appendChild(volOut);
+  var volRange=document.createElement('input'); volRange.type='range'; volRange.min='0'; volRange.max='100'; volRange.value=(rec.volume!=null?rec.volume:80);
+  volRange.setAttribute('aria-label','Volume for '+rec.name);
+  volRange.addEventListener('input',function(){
+   rec.volume=parseInt(volRange.value,10)||0;
+   volOut.textContent=rec.volume+'%';
+   var n=importLoopNodes[rec.id]; if(n&&audioCtx)n.gain.gain.setTargetAtTime((rec.volume/100)*0.9,audioCtx.currentTime,0.03);
+  });
+  volRange.addEventListener('change',function(){ importPersist(rec).catch(function(){}); });
+  volCtl.appendChild(volLab); volCtl.appendChild(volRange);
+  loopRow.appendChild(toggleWrap); loopRow.appendChild(volCtl);
+  item.appendChild(loopRow);
+  importListEl.appendChild(item);
+ });
+ renderImportPads();
+}
+function renderImportPads(){
+ if(!importPadsEl)return;
+ importPadsEl.innerHTML='';
+ if(importPadsWrapEl)importPadsWrapEl.hidden=!importCache.length;
+ importCache.forEach(function(rec){
+  var b=document.createElement('button'); b.type='button'; b.className='import-pad';
+  var swatch=document.createElement('div'); swatch.className='swatch';
+  var nm=document.createElement('b'); nm.textContent=rec.name||'Imported sound';
+  var sp=document.createElement('span'); sp.textContent=(rec.loopOn?'Loop on · ':'One-shot · ')+fmtDur(rec.duration||0);
+  b.appendChild(swatch); b.appendChild(nm); b.appendChild(sp);
+  b.addEventListener('click',function(){ playImportOneShot(rec.id); });
+  importPadsEl.appendChild(b);
+ });
+}
+function loadImports(){
+ importDbAll().then(function(recs){
+  recs.sort(function(a,b){ return (b.createdAt||'').localeCompare(a.createdAt||''); });
+  importCache=recs.map(function(r){
+   if(r.volume==null)r.volume=80;
+   r.loopOn=!!r.loopOn;
+   return r;
+  });
+  renderImports();
+  importCache.forEach(function(rec){ decodeImportBuffer(rec,function(){}); });
+ }).catch(function(){
+  importCache=[]; renderImports();
+  if(importStatusEl)importStatusEl.textContent='This browser could not open on-device storage, so imports cannot be kept between visits here. Importing still works for this session in most browsers — try Chrome, Edge or Safari if you need them to persist.';
+ });
+}
+/* ----- picking & importing a file ----- */
+if(importFileEl)importFileEl.addEventListener('change',function(){
+ importPendingFile=(importFileEl.files&&importFileEl.files[0])?importFileEl.files[0]:null;
+ if(importPendingFile){
+  if(importFileNameEl)importFileNameEl.textContent=importPendingFile.name+' · '+importFmtSize(importPendingFile.size);
+  if(importNameEl&&!importNameEl.value.trim()){
+   importNameEl.value=importPendingFile.name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').slice(0,60);
+  }
+ }else if(importFileNameEl){ importFileNameEl.textContent='No file chosen yet.'; }
+});
+if(importBtnEl)importBtnEl.addEventListener('click',function(){
+ var file=importPendingFile||(importFileEl&&importFileEl.files&&importFileEl.files[0]);
+ if(!file){ toast('Choose an audio file first'); if(importStatusEl)importStatusEl.textContent='No file chosen — tap the file picker above and pick a WAV or MP3 from your device.'; return; }
+ var lower=(file.name||'').toLowerCase();
+ var looksAudio=(file.type&&file.type.indexOf('audio/')===0)||lower.slice(-4)==='.wav'||lower.slice(-4)==='.mp3';
+ if(!looksAudio){ if(importStatusEl)importStatusEl.textContent='That file does not look like audio. Pick a WAV or MP3 file.'; toast('Pick a WAV or MP3 file'); return; }
+ var name=((importNameEl&&importNameEl.value)||'').trim()||file.name.replace(/\.[^.]+$/,'')||'Imported sound';
+ name=name.slice(0,60);
+ importBtnEl.disabled=true; importBtnEl.textContent='Importing…';
+ if(importStatusEl)importStatusEl.textContent='Reading “'+file.name+'”…';
+ ensureCtx();
+ file.arrayBuffer().then(function(ab){ return audioCtx.decodeAudioData(ab.slice(0)); }).then(function(buf){
+  var rec={
+   id:'import-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),
+   name:name,
+   createdAt:new Date().toISOString(),
+   mimeType:file.type||(lower.slice(-4)==='.mp3'?'audio/mpeg':'audio/wav'),
+   duration:buf.duration,
+   blob:file,
+   loopOn:false,
+   volume:80,
+   _buffer:buf
+  };
+  importPersist(rec).then(function(){
+   importCache.unshift(rec);
+   renderImports();
+   importBtnEl.disabled=false; importBtnEl.textContent='Import audio';
+   if(importFileEl)importFileEl.value='';
+   importPendingFile=null;
+   if(importFileNameEl)importFileNameEl.textContent='No file chosen yet.';
+   if(importNameEl)importNameEl.value='';
+   if(importStatusEl)importStatusEl.textContent='“'+name+'” is imported and saved on this device ('+fmtDur(buf.duration)+'). Play it from the list, tap its pad, or switch on Loop with beat to use it in your beat.';
+   toast('Imported “'+name+'”');
+  }).catch(function(){
+   importCache.unshift(rec);
+   renderImports();
+   importBtnEl.disabled=false; importBtnEl.textContent='Import audio';
+   if(importStatusEl)importStatusEl.textContent='“'+name+'” imported for this session, but this browser would not store it, so it will not be here after you leave. Try another browser if you need imports to persist.';
+   toast('Imported, but storage failed in this browser');
+  });
+ }).catch(function(){
+  importBtnEl.disabled=false; importBtnEl.textContent='Import audio';
+  if(importStatusEl)importStatusEl.textContent='That file could not be read as audio in this browser. Try a standard WAV or MP3 file.';
+  toast('Could not import that file');
+ });
+});
 document.getElementById('copyBtn').addEventListener('click',function(){
  var lines=[(document.getElementById('beatName').value||'My Madi Beat')+' — Madi Beat Studio', 'Preset base: '+state.preset.name+' ('+state.preset.origin+')', 'Tempo: '+state.bpm+' BPM · Key: '+document.getElementById('keySel').selectedOptions[0].textContent+' · Scale: '+scaleLabel(state.scale)+' · Chords: '+currentChordString(), 'Progression: '+progLabel(state.prog)+' · Blend: '+state.blend+'% modern', 'Effects: '+(fxAnyOn()?fxSummaryText().replace('On now: ','').replace('. Baked into every export.',''):'Off')];
  TRACKS.forEach(function(t){lines.push(t.name+': '+state.pattern[t.id].map(function(v){return v?'●':'·';}).join(' '));});
@@ -2709,6 +3094,11 @@ function startMixedExport(format){
    ensureCustomTagBuffer(function(){startMixedExport(format);});
    return;
   }
+  if(typeof importsNeedDecode==='function'&&importsNeedDecode()){
+   if(exportMixStatus)exportMixStatus.textContent='Preparing your imported loops…';
+   ensureAllImportBuffers(function(){startMixedExport(format);});
+   return;
+  }
   var rec=mixVocalSelect?findVocal(mixVocalSelect.value):null;
   if(!rec){toast('Record a vocal take first');return;}
   ensureCtx();
@@ -2771,6 +3161,7 @@ function startMixedExport(format){
     vSrc.start(0.05+tagDur);
     var savedBuf=noiseBuf; noiseBuf=createNoise(offCtx);
     if(tagEnabled)scheduleTag(offCtx,offCtx.destination,0.05,tagGainValue());
+    if(typeof scheduleImportLoopsOffline==='function')scheduleImportLoopsOffline(offCtx,f,0.05+tagDur,totalSec-(0.05+tagDur));
     var swing=parseInt(document.getElementById('swing').value,10)/100;
     for(var bar=0;bar<barsNeeded;bar++){
      for(var s=0;s<16;s++){
@@ -2977,6 +3368,7 @@ function startArrangement(){
   }
  }
  arrPlay.nextTime=startT+tagDur;
+ startImportLoops(arrPlay.nextTime);
  arrPlay.timer=setInterval(arrScheduler,25);
  if(arrPlayBtn){ arrPlayBtn.textContent='❚❚ Stop arrangement'; arrPlayBtn.classList.add('playing'); }
  highlightArrSection(0);
@@ -2985,7 +3377,7 @@ function stopArrangement(){
  arrPlay.playing=false;
  if(arrPlay.timer)clearInterval(arrPlay.timer);
  arrPlay.timer=null; arrPlay.queue=[];
- stopTagPlayback();
+ stopTagPlayback(); stopImportLoops();
  if(arrPlayBtn){ arrPlayBtn.textContent='▶ Play arrangement'; arrPlayBtn.classList.remove('playing'); }
  highlightArrSection(-1);
 }
@@ -3012,6 +3404,11 @@ function startSongExport(format){
  if(tagEnabled&&tagSource==='custom'&&customTagBlob&&!customTagBuffer){
   if(arrExportStatus)arrExportStatus.textContent='Preparing your producer tag…';
   ensureCustomTagBuffer(function(){ startSongExport(format); });
+  return;
+ }
+ if(typeof importsNeedDecode==='function'&&importsNeedDecode()){
+  if(arrExportStatus)arrExportStatus.textContent='Preparing your imported loops…';
+  ensureAllImportBuffers(function(){ startSongExport(format); });
   return;
  }
  var segments=songSegments();
@@ -3066,6 +3463,7 @@ function startSongExport(format){
   var gNode=offCtx.createGain(); gNode.gain.value=0.85; connectFxChain(offCtx,f,gNode); gNode.connect(offCtx.destination);
   var savedBuf=noiseBuf; noiseBuf=createNoise(offCtx);
   if(tagEnabled)scheduleTag(offCtx,gNode,0.05,tagGainValue());
+  if(typeof scheduleImportLoopsOffline==='function')scheduleImportLoopsOffline(offCtx,f,0.05+tagDur,totalSec-(0.05+tagDur));
   var swing=parseInt(document.getElementById('swing').value,10)/100;
   var cursor=0.05+tagDur;
   segments.forEach(function(sg){
@@ -3100,6 +3498,7 @@ loadCustomTag();
 renderSavedBeats();
 loadSharedBeatFromHash();
 loadVocals();
+loadImports();
 })();
 </script>
 <script>
