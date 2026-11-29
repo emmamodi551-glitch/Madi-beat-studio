@@ -94,6 +94,20 @@ canvas#viz{width:100%;height:54px;display:block;background:#1d150c;border-radius
 .chord-chip b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:1.18rem;line-height:1.1}
 .chord-chip span{font-size:.8rem;color:var(--muted)}
 @media(max-width:560px){.harmony-controls{grid-template-columns:1fr}.chord-strip{grid-template-columns:repeat(2,1fr)}}
+/* Effects */
+.fx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.fx-unit{border:1px solid var(--line);background:var(--surface2);border-radius:16px;padding:16px}
+.fx-unit-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.fx-unit-head h3{font-size:1.18rem}
+.fx-dot{width:12px;height:12px;border-radius:50%;flex:none}
+.fx-unit p.fx-desc{margin:0 0 12px;color:var(--muted);font-size:.88rem}
+.fx-unit .control{margin-top:12px}
+.fx-unit .control label{display:flex;justify-content:space-between;font-size:.85rem;font-weight:700;margin-bottom:6px}
+.fx-unit .control label output{font-family:"DM Mono",monospace;color:var(--terra)}
+.fx-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.fx-status{color:var(--muted);font-size:.9rem;margin:0}
+@media(max-width:900px){.fx-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.fx-grid{grid-template-columns:1fr}}
 /* Sequencer */
 .seq-head,.seq-row{display:grid;grid-template-columns:168px repeat(16,1fr);gap:5px;align-items:center}
 .track-label .short{display:none}
@@ -329,6 +343,49 @@ html.unlocked #passGate{display:none}
     <div class="chord-strip" id="chordStrip" aria-live="polite"></div>
   </section>
 
+  <!-- EFFECTS -->
+  <section class="card" aria-label="Effects — reverb, delay and filter">
+    <h2>Effects</h2>
+    <p class="sub">Shape the space around your beat. Reverb puts it in a room, delay adds echoes that bounce in time, and the filter sweeps the top off the sound. Everything you set here plays live, and it is baked into your WAV and MP3 exports, the beat + vocal mixes and the full-song exports — and into each stem, so a stem carries the same space as the full beat. Your producer tag and the metronome click always stay dry and clean.</p>
+    <div class="fx-grid">
+      <div class="fx-unit">
+        <div class="fx-unit-head">
+          <span class="fx-dot" style="background:var(--teal)"></span>
+          <h3>Reverb</h3>
+          <span class="switch" style="margin-left:auto"><input type="checkbox" id="fxReverbOn" aria-label="Reverb on or off" /><span class="track" aria-hidden="true"></span></span>
+        </div>
+        <p class="fx-desc">The room your beat is playing in — from a small hut to a big hall.</p>
+        <div class="control"><label for="fxReverbAmt">Amount <output id="fxReverbAmtOut">35%</output></label><input id="fxReverbAmt" type="range" min="0" max="100" value="35" /></div>
+        <div class="control"><label for="fxReverbRoom">Room size</label><select id="fxReverbRoom"><option value="small">Small room</option><option value="medium" selected>Medium hall</option><option value="large">Large hall</option></select></div>
+      </div>
+      <div class="fx-unit">
+        <div class="fx-unit-head">
+          <span class="fx-dot" style="background:var(--ochre)"></span>
+          <h3>Delay / Echo</h3>
+          <span class="switch" style="margin-left:auto"><input type="checkbox" id="fxDelayOn" aria-label="Delay on or off" /><span class="track" aria-hidden="true"></span></span>
+        </div>
+        <p class="fx-desc">Repeats that answer the beat. Short times feel like slap-back; long times open up space.</p>
+        <div class="control"><label for="fxDelayTime">Time <output id="fxDelayTimeOut">280 ms</output></label><input id="fxDelayTime" type="range" min="60" max="800" step="5" value="280" /></div>
+        <div class="control"><label for="fxDelayFb">Feedback <output id="fxDelayFbOut">35%</output></label><input id="fxDelayFb" type="range" min="0" max="80" value="35" /></div>
+        <div class="control"><label for="fxDelayMix">Mix <output id="fxDelayMixOut">25%</output></label><input id="fxDelayMix" type="range" min="0" max="100" value="25" /></div>
+      </div>
+      <div class="fx-unit">
+        <div class="fx-unit-head">
+          <span class="fx-dot" style="background:var(--terra)"></span>
+          <h3>Filter</h3>
+          <span class="switch" style="margin-left:auto"><input type="checkbox" id="fxFilterOn" aria-label="Filter on or off" /><span class="track" aria-hidden="true"></span></span>
+        </div>
+        <p class="fx-desc">A low-pass sweep on the whole beat — pull the cutoff down for a warm, underwater feel.</p>
+        <div class="control"><label for="fxFilterCut">Cutoff <output id="fxFilterCutOut">6.5 kHz</output></label><input id="fxFilterCut" type="range" min="0" max="100" value="72" /></div>
+        <div class="control"><label for="fxFilterReso">Resonance <output id="fxFilterResoOut">25%</output></label><input id="fxFilterReso" type="range" min="0" max="100" value="25" /></div>
+      </div>
+    </div>
+    <div class="fx-actions">
+      <button id="fxResetBtn" class="btn" type="button">Reset effects</button>
+      <p class="fx-status" id="fxStatus" role="status">All effects are off — your beat plays dry, exactly as before.</p>
+    </div>
+  </section>
+
   <!-- PRODUCER TAG -->
   <section class="card" aria-label="Producer tag">
     <h2>Producer tag</h2>
@@ -394,7 +451,7 @@ html.unlocked #passGate{display:none}
   <!-- SAVED BEATS -->
   <section class="card" aria-label="Saved beats">
     <h2>My saved beats</h2>
-    <p class="sub">Save a beat on this device and come back to it later instead of starting over. Each save keeps the groove, tempo, key, scale, chord progression, swing, volume, blend, all sequencer steps, your producer tag settings and your song arrangement.</p>
+    <p class="sub">Save a beat on this device and come back to it later instead of starting over. Each save keeps the groove, tempo, key, scale, chord progression, swing, volume, blend, all sequencer steps, your effect settings, your producer tag settings and your song arrangement.</p>
     <div class="saved-controls">
       <div>
         <label for="saveBeatName">Beat name</label>
@@ -409,7 +466,7 @@ html.unlocked #passGate{display:none}
   <!-- SHARE BEAT -->
   <section class="card" aria-label="Share this beat">
     <h2>Share this beat</h2>
-    <p class="sub">Turn the beat on the sequencer right now into a link. Anyone who opens it lands in this studio with your exact beat loaded — the groove, tempo, key, scale, chords, swing, volume and blend, every sequencer step, the melody and bass notes, the mutes, your producer tag settings and your song arrangement. They still need the passcode to get in.</p>
+    <p class="sub">Turn the beat on the sequencer right now into a link. Anyone who opens it lands in this studio with your exact beat loaded — the groove, tempo, key, scale, chords, swing, volume and blend, every sequencer step, the melody and bass notes, the mutes, your effect settings, your producer tag settings and your song arrangement. They still need the passcode to get in.</p>
     <button id="shareBeatBtn" class="btn btn-primary" type="button">Share this beat</button>
     <div id="shareLinkBox" hidden style="margin-top:16px">
       <label for="shareLinkField" style="font-weight:700;font-size:.9rem">Your beat link</label>
@@ -605,6 +662,66 @@ var PRESETS=[
   mel:[4,5,4,2,4,0,2,4,5,4,2,4,0,2,4,2],bassN:[0,0,3,0,0,0,-4,0,0,0,3,0,5,0,0,0]}
 ];
 var state={preset:PRESETS[0],pattern:{},mel:[],bassN:[],muted:{},bpm:92,playing:false,blend:50,scale:'pentatonic',prog:'classic'};
+/* ---------- Effects state: reverb, delay & filter ----------
+   All three start off, so a beat with no effects sounds exactly as it
+   always did. Settings live in fxState, are applied live through the
+   chain built in ensureCtx, are baked into every offline export via
+   connectFxChain (and into the backup renderer via applyJsFx), and are
+   stored with saved beats and share links. */
+var FX_DEFAULTS={reverbOn:false,reverbAmt:35,reverbRoom:'medium',delayOn:false,delayTime:280,delayFb:35,delayMix:25,filterOn:false,filterCutoff:6500,filterReso:4.1};
+var fxState={};
+function resetFxState(){ for(var k in FX_DEFAULTS)fxState[k]=FX_DEFAULTS[k]; }
+resetFxState();
+var FX_ROOMS={small:{sec:0.9,label:'Small room'},medium:{sec:1.9,label:'Medium hall'},large:{sec:3.4,label:'Large hall'}};
+function fxRoomSec(){ var r=FX_ROOMS[fxState.reverbRoom]; return r?r.sec:1.9; }
+function fxAnyOn(){ return !!(fxState.reverbOn||fxState.delayOn||fxState.filterOn); }
+function fxTailSeconds(){
+ var tail=0;
+ if(fxState.reverbOn&&fxState.reverbAmt>0)tail=Math.max(tail,fxRoomSec());
+ if(fxState.delayOn&&fxState.delayMix>0){
+  var reps=fxState.delayFb>0?Math.min(10,Math.ceil(Math.log(0.02)/Math.log(Math.max(0.05,fxState.delayFb/100)))):1;
+  tail=Math.max(tail,(fxState.delayTime/1000)*reps);
+ }
+ return Math.min(5,tail);
+}
+/* Cutoff slider is perceptual (0–100) mapped exponentially to Hz */
+function fxCutoffFromSlider(v){ return Math.round(300*Math.pow(14000/300,Math.max(0,Math.min(100,v))/100)); }
+function fxSliderFromCutoff(hz){ hz=Math.max(300,Math.min(14000,hz||6500)); return Math.round(100*Math.log(hz/300)/Math.log(14000/300)); }
+function fxResoFromSlider(v){ return Math.round((0.6+(Math.max(0,Math.min(100,v))/100)*14.4)*10)/10; }
+function fxSliderFromReso(q){ return Math.round(Math.max(0,Math.min(100,((q||4.1)-0.6)/14.4*100))); }
+function fxCutoffLabel(hz){ return hz>=1000?((Math.round(hz/100)/10)+' kHz'):(hz+' Hz'); }
+function makeImpulse(ctx,seconds){
+ var sr=ctx.sampleRate, len=Math.max(1,Math.floor(sr*seconds));
+ var buf=ctx.createBuffer(2,len,sr);
+ for(var ch=0;ch<2;ch++){
+  var d=buf.getChannelData(ch);
+  for(var i=0;i<len;i++){ d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.4); }
+ }
+ return buf;
+}
+/* Route fromNode through the effects into toNode (offline or live):
+   filter (low-pass) first, then dry + delay send + reverb send in
+   parallel. When an effect is off its send is simply not connected,
+   and the filter sits wide open, so the path stays transparent. */
+function connectFxChain(ctx,fromNode,toNode){
+ var ff=ctx.createBiquadFilter(); ff.type='lowpass';
+ if(fxState.filterOn){ ff.frequency.value=Math.max(120,Math.min(16000,fxState.filterCutoff)); ff.Q.value=Math.max(0.4,Math.min(18,fxState.filterReso)); }
+ else { ff.frequency.value=19000; ff.Q.value=0.3; }
+ fromNode.connect(ff);
+ var dry=ctx.createGain(); dry.gain.value=1; ff.connect(dry); dry.connect(toNode);
+ if(fxState.delayOn&&fxState.delayMix>0){
+  var dl=ctx.createDelay(1.5); dl.delayTime.value=Math.max(0.02,Math.min(1.2,fxState.delayTime/1000));
+  var fb=ctx.createGain(); fb.gain.value=Math.max(0,Math.min(0.82,fxState.delayFb/100));
+  var wet=ctx.createGain(); wet.gain.value=(fxState.delayMix/100)*0.7;
+  ff.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(toNode);
+ }
+ if(fxState.reverbOn&&fxState.reverbAmt>0){
+  var conv=ctx.createConvolver(); conv.buffer=makeImpulse(ctx,fxRoomSec());
+  var rwet=ctx.createGain(); rwet.gain.value=(fxState.reverbAmt/100)*0.85;
+  ff.connect(conv); conv.connect(rwet); rwet.connect(toNode);
+ }
+ return ff;
+}
 TRACKS.forEach(function(t){state.muted[t.id]=false;});
 function loadPreset(p){
  state.preset=p; state.pattern={};
@@ -649,7 +766,7 @@ function renderSeq(){
    (function(track,step){
     var btn=document.createElement('button');btn.type='button';btn.className='step'+(state.pattern[track.id][step]?' on':'')+(step%4===0?' beat-start':'');btn.dataset.track=track.id;btn.dataset.step=step;
     btn.setAttribute('aria-label',track.name+' step '+(step+1));
-    btn.addEventListener('click',function(){state.pattern[track.id][step]=state.pattern[track.id][step]?0:1;btn.classList.toggle('on',!!state.pattern[track.id][step]);if(state.pattern[track.id][step]){ensureCtx();playTrack(audioCtx,master, audioCtx.currentTime+0.01, track.id, step);} });
+    btn.addEventListener('click',function(){state.pattern[track.id][step]=state.pattern[track.id][step]?0:1;btn.classList.toggle('on',!!state.pattern[track.id][step]);if(state.pattern[track.id][step]){ensureCtx();playTrack(audioCtx,filterNode, audioCtx.currentTime+0.01, track.id, step);} });
     row.appendChild(btn);
    })(t,s);
   }
@@ -661,18 +778,61 @@ TRACKS.forEach(function(t){
  var b=document.createElement('button');b.type='button';b.className='pad';
  b.innerHTML='<div class="swatch" style="background:'+t.hex+'"></div><b></b><span></span>';
  b.querySelector('b').textContent=t.name; b.querySelector('span').textContent=t.desc;
- b.addEventListener('click',function(){ensureCtx();var step=t.melodic?4:0;playTrack(audioCtx,master,audioCtx.currentTime+0.01,t.id,step);});
+ b.addEventListener('click',function(){ensureCtx();var step=t.melodic?4:0;playTrack(audioCtx,filterNode,audioCtx.currentTime+0.01,t.id,step);});
  padsEl.appendChild(b);
 });
 /* ---------- Audio ---------- */
 var audioCtx=null,master=null,filterNode=null,analyser=null,noiseBuf=null;
+var fxLive=null;
+function buildLiveFx(){
+ /* Rebuild the live effects chain between the blend filter and the
+    master gain. Called on context creation and whenever a toggle or
+    the room size changes; slider moves update the nodes in place via
+    updateLiveFxParams. The producer tag and metronome connect straight
+    to master, so they always stay dry. */
+ if(!audioCtx||!filterNode||!master)return;
+ if(fxLive){
+  try{filterNode.disconnect(fxLive.filter);}catch(e){}
+  fxLive.nodes.forEach(function(n){ try{n.disconnect();}catch(e){} });
+  fxLive=null;
+ }
+ var nodes=[];
+ var ff=audioCtx.createBiquadFilter(); ff.type='lowpass'; nodes.push(ff);
+ filterNode.connect(ff);
+ var dry=audioCtx.createGain(); dry.gain.value=1; ff.connect(dry); dry.connect(master); nodes.push(dry);
+ var chain={filter:ff,nodes:nodes,delay:null,delayFb:null,delayWet:null,conv:null,reverbWet:null};
+ if(fxState.delayOn){
+  var dl=audioCtx.createDelay(1.5);
+  var fb=audioCtx.createGain();
+  var wet=audioCtx.createGain();
+  ff.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(master);
+  nodes.push(dl,fb,wet); chain.delay=dl; chain.delayFb=fb; chain.delayWet=wet;
+ }
+ if(fxState.reverbOn){
+  var conv=audioCtx.createConvolver(); conv.buffer=makeImpulse(audioCtx,fxRoomSec());
+  var rwet=audioCtx.createGain();
+  ff.connect(conv); conv.connect(rwet); rwet.connect(master);
+  nodes.push(conv,rwet); chain.conv=conv; chain.reverbWet=rwet;
+ }
+ fxLive=chain;
+ updateLiveFxParams();
+}
+function updateLiveFxParams(){
+ if(!fxLive)return;
+ var t=audioCtx.currentTime;
+ if(fxState.filterOn){ fxLive.filter.frequency.setTargetAtTime(Math.max(120,Math.min(16000,fxState.filterCutoff)),t,0.03); fxLive.filter.Q.setTargetAtTime(Math.max(0.4,Math.min(18,fxState.filterReso)),t,0.03); }
+ else { fxLive.filter.frequency.setTargetAtTime(19000,t,0.03); fxLive.filter.Q.setTargetAtTime(0.3,t,0.03); }
+ if(fxLive.delay){ fxLive.delay.delayTime.setTargetAtTime(Math.max(0.02,Math.min(1.2,fxState.delayTime/1000)),t,0.03); fxLive.delayFb.gain.setTargetAtTime(Math.max(0,Math.min(0.82,fxState.delayFb/100)),t,0.03); fxLive.delayWet.gain.setTargetAtTime((fxState.delayMix/100)*0.7,t,0.03); }
+ if(fxLive.reverbWet){ fxLive.reverbWet.gain.setTargetAtTime((fxState.reverbAmt/100)*0.85,t,0.03); }
+}
 function ensureCtx(){
  if(audioCtx){if(audioCtx.state==='suspended')audioCtx.resume();return;}
  var AC=window.AudioContext||window.webkitAudioContext; audioCtx=new AC();
  filterNode=audioCtx.createBiquadFilter();filterNode.type='lowpass';filterNode.frequency.value=4200;filterNode.Q.value=0.4;
  master=audioCtx.createGain();master.gain.value=(document.getElementById('vol').value/100)*0.9;
  analyser=audioCtx.createAnalyser();analyser.fftSize=2048;
- filterNode.connect(master);master.connect(analyser);analyser.connect(audioCtx.destination);
+ master.connect(analyser);analyser.connect(audioCtx.destination);
+ buildLiveFx();
  noiseBuf=audioCtx.createBuffer(1,audioCtx.sampleRate*1,audioCtx.sampleRate);
  var d=noiseBuf.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
  applyBlend(); drawViz();
@@ -1168,6 +1328,75 @@ function applyBlend(){
 }
 document.getElementById('blendRange').addEventListener('input',function(e){state.blend=+e.target.value;applyBlend();});
 document.querySelectorAll('[data-blend]').forEach(function(b){b.addEventListener('click',function(){state.blend=b.dataset.blend==='roots'?15:(b.dataset.blend==='modern'?85:50);applyBlend();toast('Blend: '+b.textContent.trim());});});
+/* ---------- Effects UI ---------- */
+var fxEls={
+ reverbOn:document.getElementById('fxReverbOn'), reverbAmt:document.getElementById('fxReverbAmt'), reverbAmtOut:document.getElementById('fxReverbAmtOut'), reverbRoom:document.getElementById('fxReverbRoom'),
+ delayOn:document.getElementById('fxDelayOn'), delayTime:document.getElementById('fxDelayTime'), delayTimeOut:document.getElementById('fxDelayTimeOut'), delayFb:document.getElementById('fxDelayFb'), delayFbOut:document.getElementById('fxDelayFbOut'), delayMix:document.getElementById('fxDelayMix'), delayMixOut:document.getElementById('fxDelayMixOut'),
+ filterOn:document.getElementById('fxFilterOn'), filterCut:document.getElementById('fxFilterCut'), filterCutOut:document.getElementById('fxFilterCutOut'), filterReso:document.getElementById('fxFilterReso'), filterResoOut:document.getElementById('fxFilterResoOut'),
+ status:document.getElementById('fxStatus'), reset:document.getElementById('fxResetBtn')
+};
+function fxSummaryText(){
+ var parts=[];
+ if(fxState.reverbOn)parts.push('Reverb '+fxState.reverbAmt+'% · '+(FX_ROOMS[fxState.reverbRoom]?FX_ROOMS[fxState.reverbRoom].label:fxState.reverbRoom));
+ if(fxState.delayOn)parts.push('Delay '+fxState.delayTime+' ms · feedback '+fxState.delayFb+'% · mix '+fxState.delayMix+'%');
+ if(fxState.filterOn)parts.push('Filter '+fxCutoffLabel(fxState.filterCutoff)+' · resonance '+fxSliderFromReso(fxState.filterReso)+'%');
+ return parts.length?('On now: '+parts.join('  ·  ')+'. Baked into every export.'):'All effects are off — your beat plays dry, exactly as before.';
+}
+function updateFxUI(){
+ if(fxEls.reverbOn)fxEls.reverbOn.checked=!!fxState.reverbOn;
+ if(fxEls.reverbAmt)fxEls.reverbAmt.value=fxState.reverbAmt;
+ if(fxEls.reverbAmtOut)fxEls.reverbAmtOut.textContent=fxState.reverbAmt+'%';
+ if(fxEls.reverbRoom)fxEls.reverbRoom.value=FX_ROOMS[fxState.reverbRoom]?fxState.reverbRoom:'medium';
+ if(fxEls.delayOn)fxEls.delayOn.checked=!!fxState.delayOn;
+ if(fxEls.delayTime)fxEls.delayTime.value=fxState.delayTime;
+ if(fxEls.delayTimeOut)fxEls.delayTimeOut.textContent=fxState.delayTime+' ms';
+ if(fxEls.delayFb)fxEls.delayFb.value=fxState.delayFb;
+ if(fxEls.delayFbOut)fxEls.delayFbOut.textContent=fxState.delayFb+'%';
+ if(fxEls.delayMix)fxEls.delayMix.value=fxState.delayMix;
+ if(fxEls.delayMixOut)fxEls.delayMixOut.textContent=fxState.delayMix+'%';
+ if(fxEls.filterOn)fxEls.filterOn.checked=!!fxState.filterOn;
+ if(fxEls.filterCut)fxEls.filterCut.value=fxSliderFromCutoff(fxState.filterCutoff);
+ if(fxEls.filterCutOut)fxEls.filterCutOut.textContent=fxCutoffLabel(fxState.filterCutoff);
+ if(fxEls.filterReso)fxEls.filterReso.value=fxSliderFromReso(fxState.filterReso);
+ if(fxEls.filterResoOut)fxEls.filterResoOut.textContent=fxSliderFromReso(fxState.filterReso)+'%';
+ if(fxEls.status)fxEls.status.textContent=fxSummaryText();
+}
+function applyFxToLive(rebuild){
+ if(!audioCtx)return;
+ if(rebuild)buildLiveFx(); else updateLiveFxParams();
+}
+if(fxEls.reverbOn)fxEls.reverbOn.addEventListener('change',function(){ fxState.reverbOn=fxEls.reverbOn.checked; updateFxUI(); applyFxToLive(true); toast(fxState.reverbOn?'Reverb on — '+(FX_ROOMS[fxState.reverbRoom]?FX_ROOMS[fxState.reverbRoom].label:''):'Reverb off'); });
+if(fxEls.reverbAmt)fxEls.reverbAmt.addEventListener('input',function(){ fxState.reverbAmt=parseInt(fxEls.reverbAmt.value,10)||0; updateFxUI(); applyFxToLive(false); });
+if(fxEls.reverbRoom)fxEls.reverbRoom.addEventListener('change',function(){ fxState.reverbRoom=FX_ROOMS[fxEls.reverbRoom.value]?fxEls.reverbRoom.value:'medium'; updateFxUI(); applyFxToLive(true); });
+if(fxEls.delayOn)fxEls.delayOn.addEventListener('change',function(){ fxState.delayOn=fxEls.delayOn.checked; updateFxUI(); applyFxToLive(true); toast(fxState.delayOn?'Delay on — echoes at '+fxState.delayTime+' ms':'Delay off'); });
+if(fxEls.delayTime)fxEls.delayTime.addEventListener('input',function(){ fxState.delayTime=parseInt(fxEls.delayTime.value,10)||280; updateFxUI(); applyFxToLive(false); });
+if(fxEls.delayFb)fxEls.delayFb.addEventListener('input',function(){ fxState.delayFb=parseInt(fxEls.delayFb.value,10)||0; updateFxUI(); applyFxToLive(false); });
+if(fxEls.delayMix)fxEls.delayMix.addEventListener('input',function(){ fxState.delayMix=parseInt(fxEls.delayMix.value,10)||0; updateFxUI(); applyFxToLive(false); });
+if(fxEls.filterOn)fxEls.filterOn.addEventListener('change',function(){ fxState.filterOn=fxEls.filterOn.checked; updateFxUI(); applyFxToLive(false); toast(fxState.filterOn?'Filter on — cutoff '+fxCutoffLabel(fxState.filterCutoff):'Filter off'); });
+if(fxEls.filterCut)fxEls.filterCut.addEventListener('input',function(){ fxState.filterCutoff=fxCutoffFromSlider(parseInt(fxEls.filterCut.value,10)||0); updateFxUI(); applyFxToLive(false); });
+if(fxEls.filterReso)fxEls.filterReso.addEventListener('input',function(){ fxState.filterReso=fxResoFromSlider(parseInt(fxEls.filterReso.value,10)||0); updateFxUI(); applyFxToLive(false); });
+if(fxEls.reset)fxEls.reset.addEventListener('click',function(){ resetFxState(); updateFxUI(); applyFxToLive(true); toast('Effects reset — all off, beat plays dry'); });
+function snapshotFx(){ var o={}; for(var k in FX_DEFAULTS)o[k]=fxState[k]; return o; }
+function applyFxSnapshot(fx){
+ if(!fx||typeof fx!=='object')return;
+ for(var k in FX_DEFAULTS){ if(fx[k]!=null)fxState[k]=fx[k]; }
+ fxState.reverbOn=!!fxState.reverbOn; fxState.delayOn=!!fxState.delayOn; fxState.filterOn=!!fxState.filterOn;
+ fxState.reverbAmt=Math.max(0,Math.min(100,parseInt(fxState.reverbAmt,10)||0));
+ if(!FX_ROOMS[fxState.reverbRoom])fxState.reverbRoom='medium';
+ fxState.delayTime=Math.max(40,Math.min(1000,parseInt(fxState.delayTime,10)||280));
+ fxState.delayFb=Math.max(0,Math.min(85,parseInt(fxState.delayFb,10)||0));
+ fxState.delayMix=Math.max(0,Math.min(100,parseInt(fxState.delayMix,10)||0));
+ fxState.filterCutoff=Math.max(200,Math.min(15000,parseInt(fxState.filterCutoff,10)||6500));
+ fxState.filterReso=Math.max(0.4,Math.min(18,Number(fxState.filterReso)||4.1));
+ updateFxUI(); applyFxToLive(true);
+}
+function fxNamesList(){
+ var names=[];
+ if(fxState.reverbOn)names.push('Reverb');
+ if(fxState.delayOn)names.push('Delay');
+ if(fxState.filterOn)names.push('Filter');
+ return names;
+}
 document.getElementById('clearBtn').addEventListener('click',function(){TRACKS.forEach(function(t){state.pattern[t.id]=new Array(16).fill(0);});renderSeq();toast('Cleared — tap steps to build from silence');});
 document.getElementById('demoBtn').addEventListener('click',function(){loadPreset(PRESETS[0]);toast('Moyo Roots restored');});
 document.getElementById('generateBtn').addEventListener('click',function(){
@@ -1246,10 +1475,72 @@ function jsEnv(tt,peak,dec){
  if(tt<a+dec)return peak*Math.pow(0.0001/peak,(tt-a)/dec);
  return 0;
 }
+/* Backup-renderer effects: the same three effects processed sample by
+   sample — RBJ low-pass for the filter, a feedback delay line for the
+   echo, and a Schroeder comb/allpass network for the reverb — so a
+   fallback export carries the effects too. */
+function applyJsFx(mix,sr){
+ var len=mix.length;
+ if(fxState.filterOn){
+  var fc=Math.max(100,Math.min(sr/2-200,fxState.filterCutoff));
+  var Q=Math.max(0.5,Math.min(16,fxState.filterReso));
+  var w=2*Math.PI*fc/sr, alpha=Math.sin(w)/(2*Q), cw=Math.cos(w);
+  var b0=(1-cw)/2, b1=1-cw, b2=(1-cw)/2, a0=1+alpha, a1=-2*cw, a2=1-alpha;
+  b0/=a0; b1/=a0; b2/=a0; a1/=a0; a2/=a0;
+  var x1=0,x2=0,y1=0,y2=0;
+  for(var i=0;i<len;i++){ var x=mix[i]; var y=b0*x+b1*x1+b2*x2-a1*y1-a2*y2; x2=x1; x1=x; y2=y1; y1=y; mix[i]=y; }
+ }
+ var needDelay=fxState.delayOn&&fxState.delayMix>0;
+ var needRev=fxState.reverbOn&&fxState.reverbAmt>0;
+ if(!needDelay&&!needRev)return;
+ var dry=mix.slice();
+ if(needDelay){
+  var dSamp=Math.max(1,Math.round(fxState.delayTime/1000*sr));
+  var fbD=Math.max(0,Math.min(0.82,fxState.delayFb/100));
+  var wetD=(fxState.delayMix/100)*0.7;
+  var dbuf=new Float32Array(dSamp), di=0;
+  for(var i2=0;i2<len;i2++){
+   var delayed=dbuf[di];
+   dbuf[di]=dry[i2]+delayed*fbD;
+   mix[i2]+=delayed*wetD;
+   di=(di+1)%dSamp;
+  }
+ }
+ if(needRev){
+  var roomScale=fxState.reverbRoom==='small'?0.65:(fxState.reverbRoom==='large'?1.55:1);
+  var fbR=fxState.reverbRoom==='large'?0.84:(fxState.reverbRoom==='small'?0.7:0.78);
+  var wetR=(fxState.reverbAmt/100)*0.85;
+  var combBase=[1557,1617,1491,1422];
+  var combs=combBase.map(function(dl){
+   return {buf:new Float32Array(Math.max(1,Math.round(dl*roomScale*(sr/44100)))),idx:0,store:0};
+  });
+  function mkAp(dl){ return {buf:new Float32Array(Math.max(1,Math.round(dl*(sr/44100)))),idx:0}; }
+  var ap1=mkAp(556), ap2=mkAp(225);
+  function runAp(ap,input){
+   var bout=ap.buf[ap.idx];
+   var y=bout-0.5*input;
+   ap.buf[ap.idx]=input+0.5*bout;
+   ap.idx=(ap.idx+1)%ap.buf.length;
+   return y;
+  }
+  for(var i3=0;i3<len;i3++){
+   var inp=dry[i3], sum=0;
+   for(var c=0;c<combs.length;c++){
+    var cb=combs[c], yv=cb.buf[cb.idx];
+    cb.store=(1-0.2)*yv+0.2*cb.store;
+    cb.buf[cb.idx]=inp+cb.store*fbR;
+    cb.idx=(cb.idx+1)%cb.buf.length;
+    sum+=yv;
+   }
+   var wet=runAp(ap2,runAp(ap1,sum*0.25));
+   mix[i3]+=wet*wetR;
+  }
+ }
+}
 function jsRenderPlan(segments,noTag){
  var tagDur=noTag?0:getTagDuration();
  var segSec=0; segments.forEach(function(sg){ segSec+=sg.bars*16*(60/sg.bpm/4); });
- var sr=44100, dur=tagDur+segSec+0.4, len=Math.ceil(sr*dur);
+ var sr=44100, dur=tagDur+segSec+0.4+fxTailSeconds(), len=Math.ceil(sr*dur);
  var mix=new Float32Array(len);
  var noiseArr=new Float32Array(len); for(var ni=0;ni<len;ni++)noiseArr[ni]=Math.random()*2-1;
  function addTone(t0,type,f0,f1,durS,peak){
@@ -1316,6 +1607,9 @@ function jsRenderPlan(segments,noTag){
  /* master chain: same lowpass cutoff and level as the WebAudio export */
  var cutoff=900+(state.blend/100)*6800, fa=1-Math.exp(-2*Math.PI*cutoff/sr), flp=0;
  for(var i2=0;i2<len;i2++){ flp+=fa*(mix[i2]-flp); mix[i2]=flp*0.85; }
+ /* then the effects — filter, delay and reverb — like the main chain */
+ if(fxAnyOn())applyJsFx(mix,sr);
+ for(var i3=0;i3<len;i3++){ if(mix[i3]>1)mix[i3]=1; else if(mix[i3]<-1)mix[i3]=-1; }
  return {length:len,sampleRate:sr,numberOfChannels:2,getChannelData:function(){return mix;}};
 }
 function jsRenderBuffer(bars){ return jsRenderPlan([{pat:state.pattern,mel:state.mel,bassN:state.bassN,bars:bars,bpm:state.bpm,energy:'full'}]); }
@@ -1358,7 +1652,7 @@ function startBeatExport(format){
    var url=URL.createObjectURL(blob);
    var a=document.createElement('a'); a.href=url; a.download=name+'.'+ext; document.body.appendChild(a); a.click(); a.remove();
    setTimeout(function(){URL.revokeObjectURL(url);},60000);
-   status.textContent='Downloaded '+name+'.'+ext+' — '+bars+' bars at '+state.bpm+' BPM.'+(tagEnabled?' Producer tag included at the start.':'')+(isMp3?' Smaller file, ready to share or post.':''); toast(label+' downloaded');
+   status.textContent='Downloaded '+name+'.'+ext+' — '+bars+' bars at '+state.bpm+' BPM.'+(tagEnabled?' Producer tag included at the start.':'')+(fxAnyOn()?' Effects included: '+fxNamesList().join(', ')+'.':'')+(isMp3?' Smaller file, ready to share or post.':''); toast(label+' downloaded');
   }catch(e){ cleanup(); status.textContent=isMp3?'MP3 export failed in this browser — try WAV instead, or try again.':'Export failed in this browser — please try again.'; }
  }
  function fallback(){
@@ -1374,12 +1668,12 @@ function startBeatExport(format){
  var OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
  if(!OAC){ fallback(); return; }
  var sr=44100; if(audioCtx&&audioCtx.sampleRate)sr=audioCtx.sampleRate;
- var dur=tagDur+bars*16*stepDur()+0.4;
+ var dur=tagDur+bars*16*stepDur()+0.4+fxTailSeconds();
  var offCtx;
  try{
   offCtx=new OAC(2,Math.ceil(sr*dur),sr);
   var f=offCtx.createBiquadFilter();f.type='lowpass';f.frequency.value=900+(state.blend/100)*6800;
-  var g=offCtx.createGain();g.gain.value=0.85; f.connect(g);g.connect(offCtx.destination);
+  var g=offCtx.createGain();g.gain.value=0.85; connectFxChain(offCtx,f,g); g.connect(offCtx.destination);
   /* need noise buffer inside offline ctx for playTrack noise() fallback — set global temporarily */
   var savedBuf=noiseBuf; noiseBuf=createNoise(offCtx);
   if(tagEnabled)scheduleTag(offCtx,g,0.05,tagGainValue());
@@ -1407,7 +1701,7 @@ var stemMp3Btn=document.getElementById('stemMp3Btn');
 function renderStemBuffer(trackId,bars,done){
  var sr=44100; if(audioCtx&&audioCtx.sampleRate)sr=audioCtx.sampleRate;
  var sd=stepDur();
- var dur=bars*16*sd+0.4;
+ var dur=bars*16*sd+0.4+fxTailSeconds();
  var settled=false, watchdog=null;
  function fallback(){
   if(settled)return; settled=true; if(watchdog)clearTimeout(watchdog);
@@ -1420,7 +1714,7 @@ function renderStemBuffer(trackId,bars,done){
  try{
   offCtx=new OAC(2,Math.ceil(sr*dur),sr);
   var f=offCtx.createBiquadFilter();f.type='lowpass';f.frequency.value=900+(state.blend/100)*6800;
-  var g=offCtx.createGain();g.gain.value=0.85; f.connect(g);g.connect(offCtx.destination);
+  var g=offCtx.createGain();g.gain.value=0.85; connectFxChain(offCtx,f,g); g.connect(offCtx.destination);
   var savedBuf=noiseBuf; noiseBuf=createNoise(offCtx);
   var swing=parseInt(document.getElementById('swing').value,10)/100;
   for(var bar=0;bar<bars;bar++){
@@ -1459,7 +1753,7 @@ function startStemExport(format){
   if(idx>=tracks.length){
    cleanup();
    if(doneCount){
-    status.textContent='Downloaded '+doneCount+' stem'+(doneCount===1?'':'s')+' ('+ext.toUpperCase()+') — one file per instrument, '+bars+' bars each at '+state.bpm+' BPM. Line them all up at the start of your BandLab project and mix each one separately.'+(failed.length?' Could not render: '+failed.join(', ')+'.':'');
+    status.textContent='Downloaded '+doneCount+' stem'+(doneCount===1?'':'s')+' ('+ext.toUpperCase()+') — one file per instrument, '+bars+' bars each at '+state.bpm+' BPM.'+(fxAnyOn()?' Effects included on each stem: '+fxNamesList().join(', ')+'.':'')+' Line them all up at the start of your BandLab project and mix each one separately.'+(failed.length?' Could not render: '+failed.join(', ')+'.':'');
     toast('Stems downloaded');
    }else{
     status.textContent='Stem export failed in this browser — please try again.';
@@ -1591,15 +1885,15 @@ function playLiveMidiNote(note,vel){
  var played='';
  if(note<48){
   var tr=MIDI_LIVE_DRUMS[note]||MIDI_LIVE_DRUM_SEQ[Math.max(0,note-36)%MIDI_LIVE_DRUM_SEQ.length];
-  playTrack(audioCtx,master,t,tr,note);
+  playTrack(audioCtx,filterNode,t,tr,note);
   played=MIDI_TRACK_NAMES[tr]||tr;
  }else if(note<72){
   var f=midiFreq(note);
-  tone(audioCtx,master,t,'triangle',f,null,0.55,0.42*v); tone(audioCtx,master,t,'sine',f*2,null,0.3,0.12*v);
+  tone(audioCtx,filterNode,t,'triangle',f,null,0.55,0.42*v); tone(audioCtx,filterNode,t,'sine',f*2,null,0.3,0.12*v);
   played='Adungu Harp';
  }else{
   var kf=midiFreq(note);
-  tone(audioCtx,master,t,'sine',kf,null,0.28,0.4*v); tone(audioCtx,master,t,'triangle',kf*3,null,0.08,0.08*v);
+  tone(audioCtx,filterNode,t,'sine',kf,null,0.28,0.4*v); tone(audioCtx,filterNode,t,'triangle',kf*3,null,0.08,0.08*v);
   played='Kalimba';
  }
  if(midiLastEl)midiLastEl.textContent='Last played: '+played+' · '+midiNoteName(note);
@@ -1636,7 +1930,7 @@ function initMidi(){
 }
 initMidi();
 document.getElementById('copyBtn').addEventListener('click',function(){
- var lines=[(document.getElementById('beatName').value||'My Madi Beat')+' — Madi Beat Studio', 'Preset base: '+state.preset.name+' ('+state.preset.origin+')', 'Tempo: '+state.bpm+' BPM · Key: '+document.getElementById('keySel').selectedOptions[0].textContent+' · Scale: '+scaleLabel(state.scale)+' · Chords: '+currentChordString(), 'Progression: '+progLabel(state.prog)+' · Blend: '+state.blend+'% modern'];
+ var lines=[(document.getElementById('beatName').value||'My Madi Beat')+' — Madi Beat Studio', 'Preset base: '+state.preset.name+' ('+state.preset.origin+')', 'Tempo: '+state.bpm+' BPM · Key: '+document.getElementById('keySel').selectedOptions[0].textContent+' · Scale: '+scaleLabel(state.scale)+' · Chords: '+currentChordString(), 'Progression: '+progLabel(state.prog)+' · Blend: '+state.blend+'% modern', 'Effects: '+(fxAnyOn()?fxSummaryText().replace('On now: ','').replace('. Baked into every export.',''):'Off')];
  TRACKS.forEach(function(t){lines.push(t.name+': '+state.pattern[t.id].map(function(v){return v?'●':'·';}).join(' '));});
  var txt=lines.join('\n');
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast('Beat recipe copied');});}
@@ -1679,6 +1973,7 @@ function renderSavedBeats(){
   if(beat.key!=null&&beat.key!=='')parts.push('Key '+keyLabel(beat.key));
   if(beat.scale)parts.push(scaleLabel(beat.scale));
   if(beat.prog)parts.push(progLabel(beat.prog));
+  if(beat.fx&&(beat.fx.reverbOn||beat.fx.delayOn||beat.fx.filterOn)){var fxn=[];if(beat.fx.reverbOn)fxn.push('Reverb');if(beat.fx.delayOn)fxn.push('Delay');if(beat.fx.filterOn)fxn.push('Filter');parts.push('FX: '+fxn.join(' + '));}
   if(Array.isArray(beat.arrangement)&&beat.arrangement.length){var ab=0;beat.arrangement.forEach(function(s){ab+=(parseInt(s.bars,10)||0);});parts.push('Song · '+beat.arrangement.length+' sections · '+ab+' bars');}
   var when=formatSavedDate(beat.savedAt); if(when)parts.push(when);
   meta.textContent=parts.join(' · ');
@@ -1728,6 +2023,7 @@ function applyBeatData(beat){
   else if(beat.tagSource==='builtin')tagSource='builtin';
   saveTagSettings(); updateTagUI();
  }
+ if(beat.fx)applyFxSnapshot(beat.fx);
  if(Array.isArray(beat.arrangement)&&beat.arrangement.length){ arrangement=sanitizeArrangement(beat.arrangement); renderArrangement(); }
  updateTheoryUI();
  var beatNameEl=document.getElementById('beatName'); if(beatNameEl)beatNameEl.value=beat.name||'';
@@ -1778,6 +2074,7 @@ function snapshotBeat(name){
   tagEnabled:tagEnabled,
   tagVolume:tagVolume,
   tagSource:tagSource,
+  fx:snapshotFx(),
   arrangement:serializeArrangement()
  };
 }
@@ -1825,6 +2122,7 @@ function encodeBeatForShare(beat){
   sw:beat.swing, vo:beat.vol, bl:beat.blend, pat:pat, mel:beat.mel, bn:beat.bassN,
   mu:TRACKS.map(function(t){return beat.muted[t.id]?1:0;}).join(''),
   te:beat.tagEnabled?1:0, tv:beat.tagVolume, ts:beat.tagSource,
+  fx:[(beat.fx&&beat.fx.reverbOn)?1:0,(beat.fx&&beat.fx.reverbAmt!=null)?beat.fx.reverbAmt:35,(beat.fx&&beat.fx.reverbRoom)||'medium',(beat.fx&&beat.fx.delayOn)?1:0,(beat.fx&&beat.fx.delayTime!=null)?beat.fx.delayTime:280,(beat.fx&&beat.fx.delayFb!=null)?beat.fx.delayFb:35,(beat.fx&&beat.fx.delayMix!=null)?beat.fx.delayMix:25,(beat.fx&&beat.fx.filterOn)?1:0,(beat.fx&&beat.fx.filterCutoff!=null)?beat.fx.filterCutoff:6500,(beat.fx&&beat.fx.filterReso!=null)?beat.fx.filterReso:4.1],
   arr:(beat.arrangement||[]).map(function(s){return [s.type,s.bars,s.groove,s.bpm,s.energy];})
  };
  return b64urlEncode(JSON.stringify(payload));
@@ -1867,6 +2165,7 @@ function decodeSharedBeat(str){
   tagEnabled:!!p.te,
   tagVolume:shareClamp(p.tv,0,100,75),
   tagSource:(p.ts==='custom')?'custom':'builtin',
+  fx:(Array.isArray(p.fx)&&p.fx.length>=10)?{reverbOn:!!p.fx[0],reverbAmt:p.fx[1],reverbRoom:p.fx[2],delayOn:!!p.fx[3],delayTime:p.fx[4],delayFb:p.fx[5],delayMix:p.fx[6],filterOn:!!p.fx[7],filterCutoff:p.fx[8],filterReso:p.fx[9]}:null,
   arrangement:arrangement
  };
 }
@@ -2305,14 +2604,14 @@ function startMixedExport(format){
    var sr=44100; if(audioCtx&&audioCtx.sampleRate)sr=audioCtx.sampleRate;
    var tagDur=getTagDuration();
    var beatSec=bars*16*stepDur();
-   var totalSec=tagDur+Math.max(beatSec,vocalBuf.duration)+0.4;
+   var totalSec=tagDur+Math.max(beatSec,vocalBuf.duration)+0.4+fxTailSeconds();
    var barsNeeded=Math.ceil(Math.max(beatSec,vocalBuf.duration)/(16*stepDur()));
    var offCtx;
    try{
     offCtx=new OAC(2,Math.ceil(sr*totalSec),sr);
     var f=offCtx.createBiquadFilter();f.type='lowpass';f.frequency.value=900+(state.blend/100)*6800;
     var beatGainNode=offCtx.createGain();beatGainNode.gain.value=g.beat*0.85;
-    f.connect(beatGainNode);beatGainNode.connect(offCtx.destination);
+    connectFxChain(offCtx,f,beatGainNode);beatGainNode.connect(offCtx.destination);
     var vSrc=offCtx.createBufferSource();vSrc.buffer=vocalBuf;
     var vGain=offCtx.createGain();vGain.gain.value=g.vocal;
     vSrc.connect(vGain);vGain.connect(offCtx.destination);
@@ -2564,7 +2863,7 @@ function startSongExport(format){
  }
  var segments=songSegments();
  var tagDur=getTagDuration();
- var totalSec=tagDur+0.4;
+ var totalSec=tagDur+0.4+fxTailSeconds();
  segments.forEach(function(sg){ totalSec+=sg.bars*16*(60/sg.bpm/4); });
  var name=((document.getElementById('beatName').value||'madi-beat').trim().replace(/[^\w\- ]+/g,'').replace(/\s+/g,'-').toLowerCase())||'madi-beat';
  var ext=isMp3?'mp3':'wav';
@@ -2611,7 +2910,7 @@ function startSongExport(format){
  try{
   offCtx=new OAC(2,Math.ceil(sr*totalSec),sr);
   var f=offCtx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=900+(state.blend/100)*6800;
-  var gNode=offCtx.createGain(); gNode.gain.value=0.85; f.connect(gNode); gNode.connect(offCtx.destination);
+  var gNode=offCtx.createGain(); gNode.gain.value=0.85; connectFxChain(offCtx,f,gNode); gNode.connect(offCtx.destination);
   var savedBuf=noiseBuf; noiseBuf=createNoise(offCtx);
   if(tagEnabled)scheduleTag(offCtx,gNode,0.05,tagGainValue());
   var swing=parseInt(document.getElementById('swing').value,10)/100;
@@ -2643,6 +2942,7 @@ if(arrExportMp3Btn)arrExportMp3Btn.addEventListener('click',function(){ startSon
 renderArrangement();
 loadPreset(PRESETS[0]);
 updateTagUI();
+updateFxUI();
 loadCustomTag();
 renderSavedBeats();
 loadSharedBeatFromHash();
