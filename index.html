@@ -70,6 +70,12 @@ canvas#viz{width:100%;height:54px;display:block;background:#1d150c;border-radius
 .metro-side .control label{display:flex;justify-content:space-between;font-size:.85rem;font-weight:700;margin-bottom:6px}
 .metro-side .control label output{font-family:"DM Mono",monospace;color:var(--terra)}
 @media(max-width:560px){.tapmetro{grid-template-columns:1fr}.tap-side{align-items:stretch}#tapBtn{width:100%}}
+/* MIDI controller */
+.midi-block{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.midi-status{margin:0;font-size:.95rem}
+.midi-status b{color:var(--terra)}
+.midi-last{margin:4px 0 0;color:var(--muted);font-size:.88rem;font-family:"DM Mono",monospace;min-height:1.2em}
+.midi-help{margin:6px 0 0;color:var(--muted);font-size:.9rem}
 .presets{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .preset{ text-align:left;border:1.5px solid var(--line);background:var(--surface2);border-radius:16px;padding:14px;cursor:pointer;color:var(--ink);min-height:132px;display:flex;flex-direction:column;gap:4px}
 .preset:hover{border-color:var(--ochre)}
@@ -303,6 +309,11 @@ html.unlocked #passGate{display:none}
         <p class="tap-read" style="margin:0">With the metronome on, a click sounds on every beat while the beat plays — handy for keeping time while you record vocals. The click is live only: it never goes into your WAV or MP3 exports.</p>
       </div>
     </div>
+    <div class="midi-block">
+      <p class="midi-status" id="midiStatus" role="status">MIDI controller: checking this browser…</p>
+      <p class="midi-last" id="midiLast" aria-live="polite"></p>
+      <p class="midi-help">Plug a MIDI keyboard or controller into this device and play the studio live: the low keys (below C3) are the drums and percussion, the middle keys play the adungu harp at the pitch you press, and the high keys (C5 and up) play the kalimba. How hard you hit the melodic keys sets how loud they sound.</p>
+    </div>
     <canvas id="viz" width="900" height="54" aria-hidden="true"></canvas>
   </section>
 
@@ -483,9 +494,10 @@ html.unlocked #passGate{display:none}
       <div style="display:flex;flex-wrap:wrap;gap:10px">
         <button id="exportBtn" class="btn btn-primary" type="button">⬇ Download WAV</button>
         <button id="exportMp3Btn" class="btn btn-dark" type="button">⬇ Download MP3</button>
+        <button id="exportMidiBtn" class="btn" type="button">⬇ Download MIDI</button>
         <button id="copyBtn" class="btn" type="button">Copy beat recipe</button>
       </div>
-      <p style="color:var(--muted);font-size:.86rem;margin:10px 0 0">Same lengths for both — 2, 4, 8, 16 or 32 bars. MP3 at 128 kbps will be a fraction of the WAV size.</p>
+      <p style="color:var(--muted);font-size:.86rem;margin:10px 0 0">Same lengths for all three — 2, 4, 8, 16 or 32 bars. MP3 at 128 kbps will be a fraction of the WAV size. The MIDI file carries the same beat as notes instead of audio — drums on the drum channel, adungu, kalimba and bass as pitched notes in your key and scale at your tempo — so you can open it in BandLab or any DAW and swap in your own sounds. Muted instruments are left out, just like the audio exports.</p>
       <div style="border-top:1px solid var(--line);margin-top:16px;padding-top:14px">
         <p style="font-weight:700;font-size:.98rem;margin:0 0 4px">Export stems</p>
         <p style="color:var(--muted);font-size:.86rem;margin:0 0 10px">Every instrument as its own separate file at the length picked above — the drums, adungu, kalimba, bass and the rest — so you can line them all up at the start of a BandLab project and mix each one on its own track. Muted instruments and instruments with no steps on are skipped, and the producer tag stays out of the stems so your mix stays clean.</p>
@@ -1473,6 +1485,156 @@ function startStemExport(format){
 }
 if(stemWavBtn)stemWavBtn.addEventListener('click',function(){startStemExport('wav');});
 if(stemMp3Btn)stemMp3Btn.addEventListener('click',function(){startStemExport('mp3');});
+/* ---------- MIDI export: the current beat as a Standard MIDI File ----------
+   Drums go on channel 10 with General MIDI drum notes; adungu, kalimba
+   and bass become pitched notes on their own channels/tracks, using the
+   exact same key/scale/chord math as playback and the audio exports,
+   at the current tempo, swing and chosen export length. */
+var MIDI_DRUM_NOTES={kick:36,hand:63,log:60,snare:39,shaker:70,hat:42,clave:75};
+function midiClampNote(n){ return Math.max(0,Math.min(127,Math.round(n))); }
+function midiVarLen(v){
+ var bytes=[v&0x7F]; v>>=7;
+ while(v>0){ bytes.unshift((v&0x7F)|0x80); v>>=7; }
+ return bytes;
+}
+function midiStrBytes(s){ var out=[]; for(var i=0;i<s.length;i++)out.push(s.charCodeAt(i)&0xFF); return out; }
+function midiTrackChunk(events,name){
+ /* events: {tick,bytes} sorted by tick; converted to delta times here */
+ var data=[];
+ if(name){ var nb=midiStrBytes(name); data=data.concat(midiVarLen(0),[0xFF,0x03],midiVarLen(nb.length),nb); }
+ var last=0;
+ events.forEach(function(ev){
+  data=data.concat(midiVarLen(Math.max(0,ev.tick-last)),ev.bytes); last=ev.tick;
+ });
+ data=data.concat(midiVarLen(0),[0xFF,0x2F,0x00]);
+ var chunk=[0x4D,0x54,0x72,0x6B,(data.length>>>24)&0xFF,(data.length>>>16)&0xFF,(data.length>>>8)&0xFF,data.length&0xFF];
+ return chunk.concat(data);
+}
+function buildMidiFile(){
+ var PPQ=480, STEP=PPQ/4; /* 16th-note steps */
+ var bars=parseInt(document.getElementById('bars').value,10)||4;
+ var totalSteps=bars*16;
+ var swing=parseInt(document.getElementById('swing').value,10)/100;
+ function tickOf(absStep){ var s=absStep%16; return absStep*STEP + (s%2===1 ? Math.round(swing*STEP) : 0); }
+ var root=rootMidi();
+ var drumEv=[], adunguEv=[], kalimbaEv=[], bassEv=[];
+ function pushNote(list,tick,chan,note,vel,dur){
+  list.push({tick:tick,bytes:[0x90|chan,note,vel]});
+  list.push({tick:tick+dur,bytes:[0x80|chan,note,64]});
+ }
+ for(var a=0;a<totalSteps;a++){
+  var s=a%16, tk=tickOf(a);
+  TRACKS.forEach(function(tr){
+   if(state.muted[tr.id] || !state.pattern[tr.id] || !state.pattern[tr.id][s])return;
+   if(tr.id==='adungu'){
+    pushNote(adunguEv,tk,0,midiClampNote(root+12+scaleSemi(state.mel[s]||0)),96,STEP+STEP/2);
+   }else if(tr.id==='kalimba'){
+    pushNote(kalimbaEv,tk,1,midiClampNote(root+24+scaleSemi(state.mel[(s+3)%16]||0)),92,STEP);
+   }else if(tr.id==='bass'){
+    pushNote(bassEv,tk,2,midiClampNote(root-12+(state.bassN[s]||0)),104,STEP-10);
+   }else if(tr.id==='agogo'){
+    pushNote(drumEv,tk,9,(s%2===0)?67:68,100,STEP/2);
+   }else if(MIDI_DRUM_NOTES[tr.id]!=null){
+    pushNote(drumEv,tk,9,MIDI_DRUM_NOTES[tr.id],tr.id==='kick'?112:100,STEP/2);
+   }
+  });
+ }
+ function byTick(x,y){ return x.tick-y.tick; }
+ drumEv.sort(byTick); adunguEv.sort(byTick); kalimbaEv.sort(byTick); bassEv.sort(byTick);
+ var beatTitle=(document.getElementById('beatName').value||'My Madi Beat').trim()||'My Madi Beat';
+ var tempoUs=Math.round(60000000/state.bpm);
+ var conductor=[
+  {tick:0,bytes:[0xFF,0x51,0x03,(tempoUs>>>16)&0xFF,(tempoUs>>>8)&0xFF,tempoUs&0xFF]},
+  {tick:0,bytes:[0xFF,0x58,0x04,0x04,0x02,0x18,0x08]}
+ ];
+ var tracks=[midiTrackChunk(conductor,beatTitle+' — Madi Beat Studio')];
+ if(drumEv.length)tracks.push(midiTrackChunk([{tick:0,bytes:[0xC9,0]}].concat(drumEv),'Drums'));
+ if(adunguEv.length)tracks.push(midiTrackChunk([{tick:0,bytes:[0xC0,46]}].concat(adunguEv),'Adungu Harp'));
+ if(kalimbaEv.length)tracks.push(midiTrackChunk([{tick:0,bytes:[0xC1,108]}].concat(kalimbaEv),'Kalimba'));
+ if(bassEv.length)tracks.push(midiTrackChunk([{tick:0,bytes:[0xC2,33]}].concat(bassEv),'Bassline'));
+ var ntrk=tracks.length;
+ var bytes=[0x4D,0x54,0x68,0x64,0,0,0,6,0,1,(ntrk>>>8)&0xFF,ntrk&0xFF,(PPQ>>>8)&0xFF,PPQ&0xFF];
+ tracks.forEach(function(t){ bytes=bytes.concat(t); });
+ return {bytes:bytes,trackCount:ntrk};
+}
+var exportMidiBtn=document.getElementById('exportMidiBtn');
+if(exportMidiBtn)exportMidiBtn.addEventListener('click',function(){
+ var status=document.getElementById('exportStatus');
+ var hasAny=TRACKS.some(function(tr){ return !state.muted[tr.id] && state.pattern[tr.id] && state.pattern[tr.id].some(function(v){return !!v;}); });
+ if(!hasAny){ status.textContent='No MIDI to download yet — every instrument is muted or has no steps switched on. Turn some steps on first.'; return; }
+ try{
+  var built=buildMidiFile();
+  var bars=parseInt(document.getElementById('bars').value,10)||4;
+  var name=((document.getElementById('beatName').value||'madi-beat').trim().replace(/[^\w\- ]+/g,'').replace(/\s+/g,'-').toLowerCase())||'madi-beat';
+  var blob=new Blob([new Uint8Array(built.bytes)],{type:'audio/midi'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a'); a.href=url; a.download=name+'.mid'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},60000);
+  status.textContent='Downloaded '+name+'.mid — '+bars+' bars at '+state.bpm+' BPM, '+built.trackCount+' tracks (drums on channel 10, adungu, kalimba and bass as notes in your key and scale). Open it in BandLab or any DAW and put your own sounds on each track.';
+  toast('MIDI downloaded');
+ }catch(e){
+  status.textContent='MIDI download failed in this browser — please try again.';
+ }
+});
+/* ---------- MIDI controller input (Web MIDI API) ----------
+   Low keys play the drum kit, middle keys the adungu at the pressed
+   pitch, high keys the kalimba — live through the studio's own synths. */
+var midiStatusEl=document.getElementById('midiStatus');
+var midiLastEl=document.getElementById('midiLast');
+var MIDI_LIVE_DRUMS={35:'kick',36:'kick',38:'hand',40:'log',39:'snare',42:'hat',44:'hat',46:'shaker',70:'shaker',75:'clave',67:'agogo',68:'agogo'};
+var MIDI_LIVE_DRUM_SEQ=['kick','hand','log','snare','shaker','hat','clave','agogo'];
+var MIDI_TRACK_NAMES={}; TRACKS.forEach(function(t){ MIDI_TRACK_NAMES[t.id]=t.name; });
+function midiNoteName(n){ return NOTE_NAMES[((n%12)+12)%12]+(Math.floor(n/12)-1); }
+function playLiveMidiNote(note,vel){
+ ensureCtx(); if(!audioCtx||!master)return;
+ var t=audioCtx.currentTime+0.01, v=Math.max(0.15,Math.min(1,vel/127));
+ var played='';
+ if(note<48){
+  var tr=MIDI_LIVE_DRUMS[note]||MIDI_LIVE_DRUM_SEQ[Math.max(0,note-36)%MIDI_LIVE_DRUM_SEQ.length];
+  playTrack(audioCtx,master,t,tr,note);
+  played=MIDI_TRACK_NAMES[tr]||tr;
+ }else if(note<72){
+  var f=midiFreq(note);
+  tone(audioCtx,master,t,'triangle',f,null,0.55,0.42*v); tone(audioCtx,master,t,'sine',f*2,null,0.3,0.12*v);
+  played='Adungu Harp';
+ }else{
+  var kf=midiFreq(note);
+  tone(audioCtx,master,t,'sine',kf,null,0.28,0.4*v); tone(audioCtx,master,t,'triangle',kf*3,null,0.08,0.08*v);
+  played='Kalimba';
+ }
+ if(midiLastEl)midiLastEl.textContent='Last played: '+played+' · '+midiNoteName(note);
+}
+function onMidiMessage(e){
+ var d=e.data; if(!d||d.length<3)return;
+ var cmd=d[0]&0xF0, note=d[1], vel=d[2];
+ if(cmd===0x90&&vel>0)playLiveMidiNote(note,vel);
+}
+function initMidi(){
+ if(!midiStatusEl)return;
+ if(!navigator.requestMIDIAccess){
+  midiStatusEl.innerHTML='MIDI controller: <b>not supported in this browser</b> — Web MIDI works in Chrome and Edge. Your beats, exports and everything else still work as normal.';
+  return;
+ }
+ navigator.requestMIDIAccess({sysex:false}).then(function(access){
+  function refresh(){
+   var names=[];
+   access.inputs.forEach(function(inp){
+    inp.onmidimessage=onMidiMessage;
+    if(inp.state==='connected')names.push(inp.name||'MIDI device');
+   });
+   if(names.length){
+    midiStatusEl.innerHTML='MIDI controller: <b>connected — '+names.map(function(n){return n.replace(/</g,'&lt;');}).join(', ')+'</b>. Play it: low keys are the drums, middle keys the adungu, high keys the kalimba.';
+   }else{
+    midiStatusEl.innerHTML='MIDI controller: <b>none connected</b> — plug in a keyboard or controller and it will show up here, ready to play.';
+   }
+  }
+  access.onstatechange=refresh;
+  refresh();
+ },function(){
+  midiStatusEl.innerHTML='MIDI controller: <b>access was blocked</b> — MIDI needs a secure (https) page and browser permission. Everything else in the studio still works.';
+ });
+}
+initMidi();
 document.getElementById('copyBtn').addEventListener('click',function(){
  var lines=[(document.getElementById('beatName').value||'My Madi Beat')+' — Madi Beat Studio', 'Preset base: '+state.preset.name+' ('+state.preset.origin+')', 'Tempo: '+state.bpm+' BPM · Key: '+document.getElementById('keySel').selectedOptions[0].textContent+' · Scale: '+scaleLabel(state.scale)+' · Chords: '+currentChordString(), 'Progression: '+progLabel(state.prog)+' · Blend: '+state.blend+'% modern'];
  TRACKS.forEach(function(t){lines.push(t.name+': '+state.pattern[t.id].map(function(v){return v?'●':'·';}).join(' '));});
