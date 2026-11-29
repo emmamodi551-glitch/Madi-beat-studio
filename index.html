@@ -144,6 +144,33 @@ canvas#viz{width:100%;height:54px;display:block;background:#1d150c;border-radius
 .tag-source-line b{color:var(--terra)}
 .tag-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
 @media(max-width:560px){.tag-controls{grid-template-columns:1fr}}
+/* Song arrangement */
+.arr-timeline{display:flex;gap:5px;margin:4px 0 16px}
+.arr-seg{border-radius:10px;padding:9px 10px;min-width:58px;color:#fff;overflow:hidden;flex:1 1 0}
+.arr-seg b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:.95rem;line-height:1.1;white-space:nowrap}
+.arr-seg span{font-size:.74rem;opacity:.92;font-family:"DM Mono",monospace;white-space:nowrap}
+.arr-seg.now{outline:3px solid var(--ink);outline-offset:1px}
+.arr-list{display:grid;gap:10px}
+.arr-row{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.arr-row.now{border-color:var(--terra);box-shadow:0 0 0 3px color-mix(in srgb,var(--terra) 18%, transparent)}
+.arr-row-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.arr-num{width:28px;height:28px;border-radius:9px;color:#fff;display:grid;place-items:center;font-weight:800;font-size:.9rem;flex:none}
+.arr-row-head b{font-family:"Bricolage Grotesque",sans-serif;font-size:1.05rem}
+.arr-row-meta{color:var(--muted);font-size:.86rem;font-family:"DM Mono",monospace}
+.arr-row-actions{margin-left:auto;display:flex;gap:6px;flex:none}
+.arr-row-actions .btn{min-height:38px;padding:6px 12px;font-size:.9rem}
+.arr-fields{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.arr-fields label{font-size:.78rem;font-weight:700;display:block;margin-bottom:4px;color:var(--muted)}
+.arr-fields select{background:var(--surface)}
+.arr-fields input[type="number"]{width:100%;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:9px 10px;min-height:44px}
+.arr-add{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:16px}
+.arr-add label{font-weight:700;font-size:.9rem;display:block;margin-bottom:6px}
+.arr-add select{min-width:170px}
+.arr-totals{font-family:"DM Mono",monospace;font-weight:500;margin:16px 0 0;font-size:.98rem}
+.arr-totals b{color:var(--terra)}
+.arr-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+@media(max-width:900px){.arr-fields{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.arr-timeline{flex-wrap:wrap}.arr-seg{flex:1 1 38%}.arr-fields{grid-template-columns:1fr 1fr}.arr-add select{min-width:0;flex:1}.arr-add .btn{flex:1}}
 /* Vocal recording */
 .btn-record{background:var(--terra);border-color:var(--terra);color:#fff}
 .btn-record:disabled{opacity:.55;cursor:default}
@@ -324,7 +351,7 @@ html.unlocked #passGate{display:none}
   <!-- SAVED BEATS -->
   <section class="card" aria-label="Saved beats">
     <h2>My saved beats</h2>
-    <p class="sub">Save a beat on this device and come back to it later instead of starting over. Each save keeps the groove, tempo, key, scale, chord progression, swing, volume, blend, all sequencer steps and your producer tag settings.</p>
+    <p class="sub">Save a beat on this device and come back to it later instead of starting over. Each save keeps the groove, tempo, key, scale, chord progression, swing, volume, blend, all sequencer steps, your producer tag settings and your song arrangement.</p>
     <div class="saved-controls">
       <div>
         <label for="saveBeatName">Beat name</label>
@@ -334,6 +361,28 @@ html.unlocked #passGate{display:none}
     </div>
     <div id="savedBeatsList" class="saved-list" aria-live="polite"></div>
     <p id="savedBeatsEmpty" class="saved-empty">No saved beats yet — make a beat you like, give it a name above, and tap Save Beat.</p>
+  </section>
+
+  <!-- SONG ARRANGEMENT -->
+  <section class="card" aria-label="Song arrangement">
+    <h2>Song arrangement</h2>
+    <p class="sub">Build the whole song here instead of stitching loops together later. Each section has its own length in bars, its own groove, tempo and energy — full, sparse, or drums only. Reorder sections with the arrow buttons, and save the arrangement with your beat in My saved beats above.</p>
+    <div class="arr-timeline" id="arrTimeline" aria-label="Arrangement timeline"></div>
+    <div class="arr-list" id="arrList"></div>
+    <div class="arr-add">
+      <div>
+        <label for="arrAddType">Add a section</label>
+        <select id="arrAddType"><option>Intro</option><option selected>Verse</option><option>Chorus</option><option>Bridge</option><option>Outro</option></select>
+      </div>
+      <button id="arrAddBtn" class="btn" type="button">+ Add section</button>
+    </div>
+    <p class="arr-totals" id="arrTotals" aria-live="polite"></p>
+    <div class="arr-actions">
+      <button id="arrPlayBtn" class="btn btn-primary" type="button">▶ Play arrangement</button>
+      <button id="arrExportWavBtn" class="btn btn-dark" type="button">⬇ Export full song WAV</button>
+      <button id="arrExportMp3Btn" class="btn btn-dark" type="button">⬇ Export full song MP3</button>
+    </div>
+    <p id="arrExportStatus" style="color:var(--muted);font-size:.9rem;margin:10px 0 0" role="status">Play arrangement runs every section in order at its own tempo. The full-song exports do the same in one file — with your producer tag at the start if it's on.</p>
   </section>
 
   <!-- VOCAL RECORDING -->
@@ -953,7 +1002,8 @@ function highlight(step){
 }
 var playBtn=document.getElementById('playBtn');
 function start(){
- ensureCtx(); if(state.playing)return; state.playing=true; curStep=0; drawQueue=[];
+ ensureCtx(); if(arrPlay&&arrPlay.playing)stopArrangement();
+ if(state.playing)return; state.playing=true; curStep=0; drawQueue=[];
  var startT=audioCtx.currentTime+0.06;
  var tagDur=0;
  if(tagEnabled){
@@ -976,7 +1026,7 @@ function pause(){
  document.querySelectorAll('.step.now').forEach(function(e){e.classList.remove('now');});
 }
 playBtn.addEventListener('click',function(){ state.playing?pause():start(); });
-document.getElementById('stopBtn').addEventListener('click',function(){pause();curStep=0;toast('Stopped');});
+document.getElementById('stopBtn').addEventListener('click',function(){pause();if(arrPlay&&arrPlay.playing)stopArrangement();curStep=0;toast('Stopped');});
 /* Controls */
 document.getElementById('bpm').addEventListener('input',function(e){state.bpm=+e.target.value;document.getElementById('bpmOut').textContent=state.bpm+' BPM';});
 document.getElementById('keySel').addEventListener('change',function(){updateTheoryUI();toast('Key: '+document.getElementById('keySel').selectedOptions[0].textContent+' · Chords: '+currentChordString());});
@@ -1072,9 +1122,10 @@ function jsEnv(tt,peak,dec){
  if(tt<a+dec)return peak*Math.pow(0.0001/peak,(tt-a)/dec);
  return 0;
 }
-function jsRenderBuffer(bars){
+function jsRenderPlan(segments){
  var tagDur=getTagDuration();
- var sr=44100, dur=tagDur+bars*16*stepDur()+0.4, len=Math.ceil(sr*dur);
+ var segSec=0; segments.forEach(function(sg){ segSec+=sg.bars*16*(60/sg.bpm/4); });
+ var sr=44100, dur=tagDur+segSec+0.4, len=Math.ceil(sr*dur);
  var mix=new Float32Array(len);
  var noiseArr=new Float32Array(len); for(var ni=0;ni<len;ni++)noiseArr[ni]=Math.random()*2-1;
  function addTone(t0,type,f0,f1,durS,peak){
@@ -1096,16 +1147,16 @@ function jsRenderBuffer(bars){
    mix[start+i]+=y*jsEnv(i/sr,peak,dec);
   }
  }
- function playJS(track,step,t){
+ function playJS(track,step,t,sg){
   if(track==='kick'){addTone(t,'sine',155,46,0.28,0.95);addNoise(t,'lowpass',900,0.03,0.18,0.03);}
   else if(track==='hand'){addTone(t,'triangle',195,135,0.16,0.5);addNoise(t,'bandpass',950,0.09,0.28,0.09);}
   else if(track==='log'){addTone(t,'sine',118,88,0.32,0.7);addTone(t,'sine',236,176,0.18,0.22);}
   else if(track==='snare'){addNoise(t,'highpass',1400,0.16,0.55,0.14);addTone(t,'triangle',190,150,0.08,0.2);}
   else if(track==='shaker'){addNoise(t,'highpass',6200,0.08,0.24,0.06);}
   else if(track==='hat'){addNoise(t,'highpass',8200,0.06,0.28,0.045);addTone(t,'square',840,null,0.03,0.05);}
-  else if(track==='adungu'){var deg=state.mel[step%16]||0;var f=midiFreq(rootMidi()+12+scaleSemi(deg));addTone(t,'triangle',f,null,0.55,0.42);addTone(t,'sine',f*2,null,0.3,0.12);}
-  else if(track==='kalimba'){var kdeg=state.mel[(step+3)%16]||0;var kf=midiFreq(rootMidi()+24+scaleSemi(kdeg));addTone(t,'sine',kf,null,0.28,0.4);addTone(t,'triangle',kf*3,null,0.08,0.08);}
-  else if(track==='bass'){var off=state.bassN[step%16]||0;var bf=midiFreq(rootMidi()-12+off);addTone(t,'sine',bf,null,0.32,0.65);addTone(t,'sawtooth',bf,null,0.22,0.14);}
+  else if(track==='adungu'){var deg=sg.mel[step%16]||0;var f=midiFreq(rootMidi()+12+scaleSemi(deg));addTone(t,'triangle',f,null,0.55,0.42);addTone(t,'sine',f*2,null,0.3,0.12);}
+  else if(track==='kalimba'){var kdeg=sg.mel[(step+3)%16]||0;var kf=midiFreq(rootMidi()+24+scaleSemi(kdeg));addTone(t,'sine',kf,null,0.28,0.4);addTone(t,'triangle',kf*3,null,0.08,0.08);}
+  else if(track==='bass'){var off=sg.bassN[step%16]||0;var bf=midiFreq(rootMidi()-12+off);addTone(t,'sine',bf,null,0.32,0.65);addTone(t,'sawtooth',bf,null,0.22,0.14);}
   else if(track==='clave'){addTone(t,'square',1750,null,0.05,0.16);addNoise(t,'highpass',3200,0.04,0.3,0.03);}
   else if(track==='agogo'){var abf=(step%2===0)?1245:932;addTone(t,'sine',abf,null,0.4,0.34);addTone(t,'sine',abf*2.7,null,0.14,0.09);}
  }
@@ -1127,17 +1178,23 @@ function jsRenderBuffer(bars){
   }
  }
  var swing=parseInt(document.getElementById('swing').value,10)/100;
- for(var bar=0;bar<bars;bar++){
-  for(var s=0;s<16;s++){
-   var t=0.05+tagDur+(bar*16+s)*stepDur()+(s%2===1? swing*stepDur():0);
-   TRACKS.forEach(function(tr){ if(!state.muted[tr.id] && state.pattern[tr.id][s]) playJS(tr.id,s,t); });
+ var cursor=0.05+tagDur;
+ segments.forEach(function(sg){
+  var sd=60/sg.bpm/4;
+  for(var bar=0;bar<sg.bars;bar++){
+   for(var s=0;s<16;s++){
+    var t=cursor+(bar*16+s)*sd+(s%2===1? swing*sd:0);
+    TRACKS.forEach(function(tr){ if(!state.muted[tr.id] && energyAllows(sg.energy,tr.id) && sg.pat[tr.id] && sg.pat[tr.id][s]) playJS(tr.id,s,t,sg); });
+   }
   }
- }
+  cursor+=sg.bars*16*sd;
+ });
  /* master chain: same lowpass cutoff and level as the WebAudio export */
  var cutoff=900+(state.blend/100)*6800, fa=1-Math.exp(-2*Math.PI*cutoff/sr), flp=0;
  for(var i2=0;i2<len;i2++){ flp+=fa*(mix[i2]-flp); mix[i2]=flp*0.85; }
  return {length:len,sampleRate:sr,numberOfChannels:2,getChannelData:function(){return mix;}};
 }
+function jsRenderBuffer(bars){ return jsRenderPlan([{pat:state.pattern,mel:state.mel,bassN:state.bassN,bars:bars,bpm:state.bpm,energy:'full'}]); }
 var exportBtn=document.getElementById('exportBtn');
 var exportMp3Btn=document.getElementById('exportMp3Btn');
 function startBeatExport(format){
@@ -1264,6 +1321,7 @@ function renderSavedBeats(){
   if(beat.key!=null&&beat.key!=='')parts.push('Key '+keyLabel(beat.key));
   if(beat.scale)parts.push(scaleLabel(beat.scale));
   if(beat.prog)parts.push(progLabel(beat.prog));
+  if(Array.isArray(beat.arrangement)&&beat.arrangement.length){var ab=0;beat.arrangement.forEach(function(s){ab+=(parseInt(s.bars,10)||0);});parts.push('Song · '+beat.arrangement.length+' sections · '+ab+' bars');}
   var when=formatSavedDate(beat.savedAt); if(when)parts.push(when);
   meta.textContent=parts.join(' · ');
   main.appendChild(title); main.appendChild(meta);
@@ -1308,6 +1366,7 @@ function loadSavedBeat(id){
   else if(beat.tagSource==='builtin')tagSource='builtin';
   saveTagSettings(); updateTagUI();
  }
+ if(Array.isArray(beat.arrangement)&&beat.arrangement.length){ arrangement=sanitizeArrangement(beat.arrangement); renderArrangement(); }
  updateTheoryUI();
  var beatNameEl=document.getElementById('beatName'); if(beatNameEl)beatNameEl.value=beat.name||'';
  var saveNameEl=document.getElementById('saveBeatName'); if(saveNameEl)saveNameEl.value=beat.name||'';
@@ -1355,7 +1414,8 @@ if(saveBeatBtn){
    muted:mutedCopy,
    tagEnabled:tagEnabled,
    tagVolume:tagVolume,
-   tagSource:tagSource
+   tagSource:tagSource,
+   arrangement:serializeArrangement()
   };
   var beats=getSavedBeats();
   var existingIdx=-1;
@@ -1794,6 +1854,306 @@ function startMixedExport(format){
 }
 if(exportMixBtn)exportMixBtn.addEventListener('click',function(){startMixedExport('wav');});
 if(exportMixMp3Btn)exportMixMp3Btn.addEventListener('click',function(){startMixedExport('mp3');});
+/* ---------- Song arrangement ---------- */
+var ARR_TYPES=['Intro','Verse','Chorus','Bridge','Outro'];
+var ARR_TYPE_COLORS={Intro:'#d9920d',Verse:'#147a6e',Chorus:'#c2491d',Bridge:'#8a5aa8',Outro:'#5f6f2a'};
+var ARR_BAR_OPTIONS=[1,2,4,6,8,12,16];
+var DRUM_TRACKS={kick:1,hand:1,log:1,snare:1,shaker:1,hat:1,clave:1,agogo:1};
+var SPARSE_TRACKS={kick:1,snare:1,shaker:1,bass:1};
+function energyAllows(energy,trackId){
+ if(energy==='drums')return !!DRUM_TRACKS[trackId];
+ if(energy==='sparse')return !!SPARSE_TRACKS[trackId];
+ return true;
+}
+function energyLabel(id){ return id==='sparse'?'Sparse':(id==='drums'?'Drums only':'Full'); }
+function presetById(id){ for(var i=0;i<PRESETS.length;i++){ if(PRESETS[i].id===id) return PRESETS[i]; } return null; }
+function mkSection(type,bars,groove,energy){
+ return {id:'sec-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),type:type,bars:bars,groove:groove||'current',bpm:state.bpm,energy:energy||'full'};
+}
+function defaultArrangement(){
+ return [
+  mkSection('Intro',4,'current','sparse'),
+  mkSection('Verse',8,'current','full'),
+  mkSection('Chorus',8,'current','full'),
+  mkSection('Verse',8,'current','full'),
+  mkSection('Chorus',8,'current','full'),
+  mkSection('Bridge',4,'current','drums'),
+  mkSection('Chorus',8,'current','full'),
+  mkSection('Outro',4,'current','sparse')
+ ];
+}
+var arrangement=defaultArrangement();
+function serializeArrangement(){
+ return arrangement.map(function(s){return {type:s.type,bars:s.bars,groove:s.groove,bpm:s.bpm,energy:s.energy};});
+}
+function sanitizeArrangement(arr){
+ var out=[];
+ arr.forEach(function(s){
+  if(!s||typeof s!=='object')return;
+  out.push({
+   id:'sec-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),
+   type:ARR_TYPES.indexOf(s.type)>=0?s.type:'Verse',
+   bars:Math.max(1,Math.min(32,parseInt(s.bars,10)||4)),
+   groove:(s.groove==='current'||presetById(s.groove))?s.groove:'current',
+   bpm:Math.max(60,Math.min(160,parseInt(s.bpm,10)||state.bpm)),
+   energy:(s.energy==='sparse'||s.energy==='drums')?s.energy:'full'
+  });
+ });
+ return out.length?out:defaultArrangement();
+}
+function secGrooveData(sec){
+ if(sec.groove==='current')return {pat:state.pattern,mel:state.mel,bassN:state.bassN,name:'This beat'};
+ var p=presetById(sec.groove)||PRESETS[0];
+ return {pat:p.pat,mel:p.mel,bassN:p.bassN,name:p.name};
+}
+function secSeconds(sec){ return sec.bars*240/sec.bpm; }
+function arrTotals(){
+ var bars=0, secs=tagEnabled?getTagDuration():0;
+ arrangement.forEach(function(s){ bars+=s.bars; secs+=secSeconds(s); });
+ return {bars:bars,seconds:secs};
+}
+var arrTimelineEl=document.getElementById('arrTimeline');
+var arrListEl=document.getElementById('arrList');
+var arrTotalsEl=document.getElementById('arrTotals');
+var arrPlayBtn=document.getElementById('arrPlayBtn');
+var arrExportStatus=document.getElementById('arrExportStatus');
+function mkArrSelect(options,value,onChange){
+ var sel=document.createElement('select');
+ options.forEach(function(o){ var op=document.createElement('option'); op.value=o.value; op.textContent=o.label; sel.appendChild(op); });
+ sel.value=value;
+ sel.addEventListener('change',function(){ onChange(sel.value); });
+ return sel;
+}
+function highlightArrSection(idx){
+ document.querySelectorAll('.arr-seg').forEach(function(el){ el.classList.toggle('now',parseInt(el.dataset.idx,10)===idx); });
+ document.querySelectorAll('.arr-row').forEach(function(el){ el.classList.toggle('now',parseInt(el.dataset.idx,10)===idx); });
+}
+function renderArrangement(){
+ if(!arrListEl)return;
+ arrTimelineEl.innerHTML=''; arrListEl.innerHTML='';
+ var grooveOptions=[{value:'current',label:'This beat (sequencer)'}].concat(PRESETS.map(function(p){return {value:p.id,label:p.name};}));
+ arrangement.forEach(function(sec,idx){
+  var g=secGrooveData(sec);
+  var seg=document.createElement('div'); seg.className='arr-seg'; seg.dataset.idx=idx;
+  seg.style.background=ARR_TYPE_COLORS[sec.type]||'var(--terra)'; seg.style.flexGrow=String(sec.bars);
+  var sb=document.createElement('b'); sb.textContent=sec.type;
+  var ss=document.createElement('span'); ss.textContent=sec.bars+' bars';
+  seg.appendChild(sb); seg.appendChild(ss); arrTimelineEl.appendChild(seg);
+  var row=document.createElement('div'); row.className='arr-row'; row.dataset.idx=idx;
+  var head=document.createElement('div'); head.className='arr-row-head';
+  var num=document.createElement('span'); num.className='arr-num'; num.style.background=ARR_TYPE_COLORS[sec.type]||'var(--terra)'; num.textContent=idx+1;
+  var title=document.createElement('b'); title.textContent=sec.type;
+  var meta=document.createElement('span'); meta.className='arr-row-meta';
+  meta.textContent=sec.bars+' bars · '+sec.bpm+' BPM · '+g.name+' · '+energyLabel(sec.energy)+' · ≈'+fmtDur(secSeconds(sec));
+  var actions=document.createElement('div'); actions.className='arr-row-actions';
+  var leftBtn=document.createElement('button'); leftBtn.type='button'; leftBtn.className='btn'; leftBtn.textContent='◀'; leftBtn.disabled=idx===0;
+  leftBtn.setAttribute('aria-label','Move '+sec.type+' earlier');
+  leftBtn.addEventListener('click',function(){ if(idx>0){ var tmp=arrangement[idx-1]; arrangement[idx-1]=arrangement[idx]; arrangement[idx]=tmp; renderArrangement(); } });
+  var rightBtn=document.createElement('button'); rightBtn.type='button'; rightBtn.className='btn'; rightBtn.textContent='▶'; rightBtn.disabled=idx===arrangement.length-1;
+  rightBtn.setAttribute('aria-label','Move '+sec.type+' later');
+  rightBtn.addEventListener('click',function(){ if(idx<arrangement.length-1){ var tmp=arrangement[idx+1]; arrangement[idx+1]=arrangement[idx]; arrangement[idx]=tmp; renderArrangement(); } });
+  var delBtn=document.createElement('button'); delBtn.type='button'; delBtn.className='btn'; delBtn.textContent='✕ Remove';
+  delBtn.setAttribute('aria-label','Remove '+sec.type+' section');
+  delBtn.addEventListener('click',function(){ arrangement.splice(idx,1); if(arrPlay.playing)stopArrangement(); renderArrangement(); toast('Section removed'); });
+  actions.appendChild(leftBtn); actions.appendChild(rightBtn); actions.appendChild(delBtn);
+  head.appendChild(num); head.appendChild(title); head.appendChild(meta); head.appendChild(actions);
+  row.appendChild(head);
+  var fields=document.createElement('div'); fields.className='arr-fields';
+  function field(label,control){ var d=document.createElement('div'); var l=document.createElement('label'); l.textContent=label; d.appendChild(l); d.appendChild(control); return d; }
+  fields.appendChild(field('Section',mkArrSelect(ARR_TYPES.map(function(t){return {value:t,label:t};}),sec.type,function(v){ sec.type=v; renderArrangement(); })));
+  fields.appendChild(field('Bars',mkArrSelect(ARR_BAR_OPTIONS.map(function(n){return {value:String(n),label:n+' bars'};}),String(sec.bars),function(v){ sec.bars=parseInt(v,10)||4; renderArrangement(); })));
+  fields.appendChild(field('Groove',mkArrSelect(grooveOptions,sec.groove,function(v){
+   sec.groove=v;
+   if(v==='current')sec.bpm=state.bpm; else { var p=presetById(v); if(p)sec.bpm=p.bpm; }
+   renderArrangement();
+  })));
+  var bpmInput=document.createElement('input'); bpmInput.type='number'; bpmInput.min='60'; bpmInput.max='160'; bpmInput.step='1'; bpmInput.value=sec.bpm;
+  bpmInput.setAttribute('aria-label','Tempo in BPM for this section');
+  bpmInput.addEventListener('change',function(){ var v=parseInt(bpmInput.value,10); if(isNaN(v))v=state.bpm; sec.bpm=Math.max(60,Math.min(160,v)); renderArrangement(); });
+  fields.appendChild(field('Tempo (BPM)',bpmInput));
+  fields.appendChild(field('Energy',mkArrSelect([{value:'full',label:'Full'},{value:'sparse',label:'Sparse'},{value:'drums',label:'Drums only'}],sec.energy,function(v){ sec.energy=v; renderArrangement(); })));
+  row.appendChild(fields);
+  arrListEl.appendChild(row);
+ });
+ if(!arrangement.length){
+  var empty=document.createElement('p'); empty.className='saved-empty'; empty.style.marginTop='0';
+  empty.textContent='No sections yet — add one below to start building your song.';
+  arrListEl.appendChild(empty);
+ }
+ var tot=arrTotals();
+ if(arrTotalsEl)arrTotalsEl.innerHTML='Total: <b>'+tot.bars+' bars</b> · about <b>'+fmtDur(tot.seconds)+'</b> of music'+(tagEnabled?' (producer tag included)':'');
+ if(arrPlay.playing)highlightArrSection(Math.min(arrPlay.secIdx,arrangement.length-1));
+}
+var arrAddBtn=document.getElementById('arrAddBtn');
+if(arrAddBtn)arrAddBtn.addEventListener('click',function(){
+ var typeSel=document.getElementById('arrAddType');
+ var type=typeSel?typeSel.value:'Verse';
+ var energy=type==='Intro'||type==='Outro'?'sparse':(type==='Bridge'?'drums':'full');
+ var bars=(type==='Intro'||type==='Outro'||type==='Bridge')?4:8;
+ arrangement.push(mkSection(type,bars,'current',energy));
+ renderArrangement();
+ toast(type+' section added');
+});
+/* ----- arrangement playback ----- */
+var arrPlay={playing:false,secIdx:0,bar:0,step:0,nextTime:0,timer:null,queue:[]};
+function arrScheduler(){
+ if(!arrPlay.playing)return;
+ var now=audioCtx.currentTime;
+ while(arrPlay.queue.length&&arrPlay.queue[0].time<now-0.02){ var q=arrPlay.queue.shift(); highlightArrSection(q.sec); }
+ if(arrPlay.secIdx>=arrangement.length){
+  if(now>=arrPlay.nextTime+0.2)stopArrangement();
+  return;
+ }
+ while(arrPlay.nextTime<now+0.12&&arrPlay.secIdx<arrangement.length){
+  var sec=arrangement[arrPlay.secIdx];
+  var g=secGrooveData(sec);
+  var sd=60/sec.bpm/4;
+  var swing=parseInt(document.getElementById('swing').value,10)/100;
+  var t=arrPlay.nextTime+(arrPlay.step%2===1?swing*sd:0);
+  var sm=state.mel, sb=state.bassN;
+  state.mel=g.mel; state.bassN=g.bassN;
+  TRACKS.forEach(function(tr){ if(!state.muted[tr.id]&&energyAllows(sec.energy,tr.id)&&g.pat[tr.id]&&g.pat[tr.id][arrPlay.step]) playTrack(audioCtx,filterNode,t,tr.id,arrPlay.step); });
+  state.mel=sm; state.bassN=sb;
+  arrPlay.queue.push({sec:arrPlay.secIdx,time:t});
+  arrPlay.nextTime+=sd; arrPlay.step++;
+  if(arrPlay.step>=16){ arrPlay.step=0; arrPlay.bar++; if(arrPlay.bar>=sec.bars){ arrPlay.bar=0; arrPlay.secIdx++; } }
+ }
+}
+function startArrangement(){
+ if(!arrangement.length){ toast('Add a section first'); return; }
+ ensureCtx();
+ if(state.playing)pause();
+ stopTagPlayback();
+ arrPlay.playing=true; arrPlay.secIdx=0; arrPlay.bar=0; arrPlay.step=0; arrPlay.queue=[];
+ var startT=audioCtx.currentTime+0.06;
+ var tagDur=0;
+ if(tagEnabled){
+  tagDur=getTagDuration();
+  if(tagSource==='custom'&&customTagBlob&&!customTagBuffer){
+   tagAudioUrl=URL.createObjectURL(customTagBlob); tagAudioEl=new Audio(tagAudioUrl); tagAudioEl.volume=Math.max(0,Math.min(1,tagVolume/100));
+   var tp=tagAudioEl.play(); if(tp&&tp.catch)tp.catch(function(){});
+   ensureCustomTagBuffer(function(){});
+  }else{
+   scheduleTag(audioCtx,master,startT,tagGainValue());
+  }
+ }
+ arrPlay.nextTime=startT+tagDur;
+ arrPlay.timer=setInterval(arrScheduler,25);
+ if(arrPlayBtn){ arrPlayBtn.textContent='❚❚ Stop arrangement'; arrPlayBtn.classList.add('playing'); }
+ highlightArrSection(0);
+}
+function stopArrangement(){
+ arrPlay.playing=false;
+ if(arrPlay.timer)clearInterval(arrPlay.timer);
+ arrPlay.timer=null; arrPlay.queue=[];
+ stopTagPlayback();
+ if(arrPlayBtn){ arrPlayBtn.textContent='▶ Play arrangement'; arrPlayBtn.classList.remove('playing'); }
+ highlightArrSection(-1);
+}
+if(arrPlayBtn)arrPlayBtn.addEventListener('click',function(){ arrPlay.playing?stopArrangement():startArrangement(); });
+/* ----- export the full song ----- */
+function songSegments(){
+ return arrangement.map(function(sec){
+  var g=secGrooveData(sec);
+  return {pat:g.pat,mel:g.mel,bassN:g.bassN,bars:sec.bars,bpm:sec.bpm,energy:sec.energy};
+ });
+}
+function startSongExport(format){
+ var isMp3=(format==='mp3');
+ var wavBtn=document.getElementById('arrExportWavBtn');
+ var mp3Btn=document.getElementById('arrExportMp3Btn');
+ var activeBtn=isMp3?mp3Btn:wavBtn;
+ if(!activeBtn||activeBtn.disabled)return;
+ if(!arrangement.length){ toast('Add a section first'); return; }
+ if(isMp3&&!getMp3EncoderCtor()){
+  if(arrExportStatus)arrExportStatus.textContent='MP3 encoder is still loading — wait a moment and try again. WAV full-song export still works.';
+  toast('MP3 encoder loading — try again in a moment');
+  return;
+ }
+ if(tagEnabled&&tagSource==='custom'&&customTagBlob&&!customTagBuffer){
+  if(arrExportStatus)arrExportStatus.textContent='Preparing your producer tag…';
+  ensureCustomTagBuffer(function(){ startSongExport(format); });
+  return;
+ }
+ var segments=songSegments();
+ var tagDur=getTagDuration();
+ var totalSec=tagDur+0.4;
+ segments.forEach(function(sg){ totalSec+=sg.bars*16*(60/sg.bpm/4); });
+ var name=((document.getElementById('beatName').value||'madi-beat').trim().replace(/[^\w\- ]+/g,'').replace(/\s+/g,'-').toLowerCase())||'madi-beat';
+ var ext=isMp3?'mp3':'wav';
+ var label=isMp3?'MP3':'WAV';
+ var fileName=name+'-full-song.'+ext;
+ var tot=arrTotals();
+ var settled=false, fellBack=false, watchdog=null, ticker=null, startedAt=Date.now();
+ if(wavBtn)wavBtn.disabled=true;
+ if(mp3Btn)mp3Btn.disabled=true;
+ if(activeBtn)activeBtn.textContent='Rendering…';
+ if(arrExportStatus)arrExportStatus.textContent='Rendering your full song '+label+' — '+tot.bars+' bars, about '+fmtDur(tot.seconds)+'…';
+ function cleanup(){
+  if(watchdog)clearTimeout(watchdog); if(ticker)clearInterval(ticker);
+  if(wavBtn){wavBtn.disabled=false;wavBtn.textContent='⬇ Export full song WAV';}
+  if(mp3Btn){mp3Btn.disabled=false;mp3Btn.textContent='⬇ Export full song MP3';}
+ }
+ function finish(buf){
+  if(settled)return; settled=true;
+  try{
+   if(isMp3&&arrExportStatus)arrExportStatus.textContent='Encoding your MP3…';
+   var blob=isMp3?bufferToMp3(buf):bufferToWav(buf);
+   cleanup();
+   var url=URL.createObjectURL(blob);
+   var a=document.createElement('a'); a.href=url; a.download=fileName; document.body.appendChild(a); a.click(); a.remove();
+   setTimeout(function(){URL.revokeObjectURL(url);},60000);
+   if(arrExportStatus)arrExportStatus.textContent='Downloaded '+fileName+' — '+arrangement.length+' sections, '+tot.bars+' bars, about '+fmtDur(tot.seconds)+(tagEnabled?', producer tag at the start':'')+(isMp3?'. Smaller file, ready to share or post.':'.');
+   toast('Full song '+label+' downloaded');
+  }catch(e){ cleanup(); if(arrExportStatus)arrExportStatus.textContent=isMp3?'MP3 song export failed in this browser — try WAV instead, or try again.':'Song export failed in this browser — please try again.'; }
+ }
+ function fallback(){
+  if(settled||fellBack)return; fellBack=true;
+  if(ticker)clearInterval(ticker); if(watchdog)clearTimeout(watchdog);
+  if(arrExportStatus)arrExportStatus.textContent='This browser stalled the render — finishing your full song '+label+' another way…';
+  setTimeout(function(){
+   try{ finish(jsRenderPlan(segments)); }
+   catch(e){ if(!settled){ settled=true; cleanup(); if(arrExportStatus)arrExportStatus.textContent='Song export failed in this browser — please try again.'; } }
+  },60);
+ }
+ ticker=setInterval(function(){ if(!settled&&!fellBack&&arrExportStatus)arrExportStatus.textContent='Rendering your full song '+label+'… '+Math.round((Date.now()-startedAt)/1000)+'s'; },1000);
+ var OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+ if(!OAC){ fallback(); return; }
+ var sr=44100; if(audioCtx&&audioCtx.sampleRate)sr=audioCtx.sampleRate;
+ var offCtx;
+ try{
+  offCtx=new OAC(2,Math.ceil(sr*totalSec),sr);
+  var f=offCtx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=900+(state.blend/100)*6800;
+  var gNode=offCtx.createGain(); gNode.gain.value=0.85; f.connect(gNode); gNode.connect(offCtx.destination);
+  var savedBuf=noiseBuf; noiseBuf=createNoise(offCtx);
+  if(tagEnabled)scheduleTag(offCtx,gNode,0.05,tagGainValue());
+  var swing=parseInt(document.getElementById('swing').value,10)/100;
+  var cursor=0.05+tagDur;
+  segments.forEach(function(sg){
+   var sd=60/sg.bpm/4;
+   var sm=state.mel, sb=state.bassN;
+   state.mel=sg.mel; state.bassN=sg.bassN;
+   for(var bar=0;bar<sg.bars;bar++){
+    for(var s=0;s<16;s++){
+     var t=cursor+(bar*16+s)*sd+(s%2===1?swing*sd:0);
+     TRACKS.forEach(function(tr){ if(!state.muted[tr.id]&&energyAllows(sg.energy,tr.id)&&sg.pat[tr.id]&&sg.pat[tr.id][s]) playTrack(offCtx,f,t,tr.id,s); });
+    }
+   }
+   state.mel=sm; state.bassN=sb;
+   cursor+=sg.bars*16*sd;
+  });
+  noiseBuf=savedBuf;
+ }catch(e){ fallback(); return; }
+ watchdog=setTimeout(fallback,Math.min(120000,Math.max(30000,totalSec*800)));
+ try{
+  offCtx.startRendering().then(function(buf){ finish(buf); }).catch(function(){ fallback(); });
+ }catch(e){ fallback(); }
+}
+var arrExportWavBtn=document.getElementById('arrExportWavBtn');
+var arrExportMp3Btn=document.getElementById('arrExportMp3Btn');
+if(arrExportWavBtn)arrExportWavBtn.addEventListener('click',function(){ startSongExport('wav'); });
+if(arrExportMp3Btn)arrExportMp3Btn.addEventListener('click',function(){ startSongExport('mp3'); });
+renderArrangement();
 loadPreset(PRESETS[0]);
 updateTagUI();
 loadCustomTag();
