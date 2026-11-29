@@ -122,10 +122,44 @@ footer{color:var(--muted);font-size:.9rem;margin-top:22px;text-align:center}
   .pads{grid-template-columns:repeat(2,1fr)} .presets{grid-template-columns:1fr 1fr} .grid2{grid-template-columns:1fr} .glossary{grid-template-columns:1fr} .stats{grid-template-columns:repeat(3,1fr)} .blend{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion: reduce){ *{scroll-behavior:auto!important;transition:none!important} }
+/* Passcode gate */
+html:not(.unlocked) #studioApp{display:none}
+html.unlocked #passGate{display:none}
+.gate{min-height:100dvh;display:grid;place-items:center;padding:22px 16px;background:radial-gradient(900px 500px at 20% -10%, color-mix(in srgb,var(--ochre) 18%, transparent), transparent 60%),var(--bg)}
+.gate-card{width:100%;max-width:460px;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:32px 28px;box-shadow:var(--shadow);text-align:left}
+.gate-lock{width:52px;height:52px;border-radius:14px;background:var(--surface2);border:1px solid var(--line);display:grid;place-items:center;color:var(--terra);margin-bottom:18px}
+.gate-card h1{font-size:clamp(1.9rem,6vw,2.5rem);letter-spacing:-.02em}
+.gate-card h1 span{color:var(--terra);display:block;font-size:.52em;letter-spacing:.12em;text-transform:uppercase;font-family:"DM Sans",sans-serif;font-weight:800;margin-top:8px}
+.gate-sub{color:var(--muted);margin:12px 0 0;font-size:1rem}
+.gate-form{margin-top:22px;display:grid;gap:10px}
+.gate-form label{font-weight:700;font-size:.9rem}
+.gate-form input[type="password"]{width:100%;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:12px;padding:12px 14px;min-height:52px;font-size:1.05rem;letter-spacing:.04em}
+.gate-form input[type="password"]:focus{outline:3px solid color-mix(in srgb,var(--terra) 28%, transparent);border-color:var(--terra)}
+.gate-error{margin:0;background:#fdf0ec;border:1px solid #e8a48f;color:#8f2f10;border-radius:10px;padding:10px 12px;font-weight:700;font-size:.92rem}
+@media (prefers-color-scheme: dark){.gate-error{background:#3a1c12;border-color:#7a3a22;color:#ffb99f}}
+.gate-btn{width:100%;margin-top:4px}
+.gate-note{color:var(--muted);font-size:.86rem;margin:14px 0 0;text-align:center}
 </style>
+<script>try{if(localStorage.getItem('madi-beat-studio-unlocked')==='1'){document.documentElement.classList.add('unlocked');}}catch(e){}</script>
 </head>
 <body>
-<div class="wrap">
+<!-- PASSCODE GATE -->
+<div id="passGate" class="gate">
+  <div class="gate-card">
+    <div class="gate-lock" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+    <p class="eyebrow" style="margin-bottom:8px">Sudan · Uganda · South Sudan</p>
+    <h1>Madi Beat Studio <span>Private Access</span></h1>
+    <p class="gate-sub">This studio is private. Enter the passcode to open it and start making beats.</p>
+    <form id="gateForm" class="gate-form" novalidate>
+      <label for="passcodeInput">Passcode</label>
+      <input id="passcodeInput" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter passcode" aria-describedby="gateError" />
+      <p id="gateError" class="gate-error" role="alert" hidden>Incorrect passcode — please check it and try again.</p>
+      <button type="submit" class="btn btn-primary gate-btn">Unlock</button>
+    </form>
+    <p class="gate-note">Once unlocked, this device will remember you.</p>
+  </div>
+</div>
+<div class="wrap" id="studioApp">
   <!-- HERO -->
   <section class="hero">
     <div class="hero-copy">
@@ -506,6 +540,38 @@ document.getElementById('copyBtn').addEventListener('click',function(){
  else{toast('Copy not available in this browser');}
 });
 loadPreset(PRESETS[0]);
+})();
+</script>
+<script>
+(function(){
+"use strict";
+var KEY='madi-beat-studio-unlocked';
+var CORRECT='MADI-2026';
+function isUnlocked(){try{return localStorage.getItem(KEY)==='1';}catch(e){return false;}}
+function showStudio(){
+ document.documentElement.classList.add('unlocked');
+ window.scrollTo(0,0);
+}
+if(isUnlocked()){showStudio();return;}
+var form=document.getElementById('gateForm');
+var input=document.getElementById('passcodeInput');
+var error=document.getElementById('gateError');
+if(input){setTimeout(function(){try{input.focus();}catch(e){}},50);}
+if(input){input.addEventListener('input',function(){if(error)error.hidden=true;});}
+if(form){
+ form.addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var val=input?input.value.trim():'';
+  if(val===CORRECT){
+   try{localStorage.setItem(KEY,'1');}catch(e){}
+   if(error)error.hidden=true;
+   showStudio();
+  }else{
+   if(error)error.hidden=false;
+   if(input){input.select();input.focus();}
+  }
+ });
+}
 })();
 </script>
 </body>
