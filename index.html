@@ -302,21 +302,29 @@ canvas#viz{width:100%;height:54px;display:block;background:#1d150c;border-radius
 .tp-prog-fill{height:100%;width:0%;border-radius:99px;background:var(--tp-accent);transition:width .2s linear}
 .tp-hint{margin:10px 0 0;font-size:.95rem;color:rgba(253,243,224,.8);min-height:1.3em}
 .tp-hint:empty{display:none}
-.tp-lines{flex:1;overflow-y:auto;padding:14px 2px 30vh;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tp-lines{flex:1 1 auto;min-height:0;overflow-y:auto;padding:14px 2px 22vh;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .tp-lines::-webkit-scrollbar{display:none}
 .tp-line{font-size:1.18rem;line-height:1.5;font-weight:500;color:rgba(253,243,224,.38);padding:8px 12px;border-radius:14px;transition:font-size .25s,color .25s,background .25s}
 .tp-line.next{color:rgba(253,243,224,.78);font-size:1.32rem}
 .tp-line.now{color:#fff;font-weight:800;font-size:clamp(1.7rem,6.4vw,2.6rem);line-height:1.28;background:color-mix(in srgb,var(--tp-accent) 34%, transparent)}
 .tp-line.instrumental{font-style:italic}
-.tp-bottom{border-top:1px solid rgba(253,243,224,.16);padding-top:12px}
+.tp-controls{display:flex;gap:10px;flex:0 0 auto;position:relative;z-index:6;background:#17100a}
+.tp-controls-top{margin-bottom:12px}
+.tp-controls .tp-pause-btn,.tp-controls .tp-stop-btn{flex:1 1 0;min-height:54px;font-size:1.02rem;font-weight:800;padding:10px 8px}
+.tp-pause-btn{background:#fdf3e0;border:2px solid #fdf3e0;color:#17100a}
+.tp-pause-btn[aria-pressed="true"]{background:#d9920d;border-color:#d9920d;color:#17100a}
+.tp-bottom{border-top:1px solid rgba(253,243,224,.16);padding-top:12px;flex:0 0 auto;position:relative;z-index:6;background:#17100a}
 .tp-next{margin:0 0 10px;font-size:.95rem;color:rgba(253,243,224,.8)}
 .tp-next b{color:#fff;font-family:"Bricolage Grotesque",sans-serif}
 .tp-actions{display:flex;gap:10px;flex-wrap:wrap}
-.tp-stop{flex:1;font-size:1.08rem;min-height:56px}
-.tp-hide{background:transparent;border-color:rgba(253,243,224,.4);color:#fdf3e0;min-height:56px}
+.tp-actions .tp-pause-btn{flex:1 1 42%;min-height:68px;font-size:1.12rem;font-weight:800}
+.tp-stop{flex:1 1 42%;font-size:1.12rem;min-height:68px;font-weight:800}
+.tp-hide{background:transparent;border-color:rgba(253,243,224,.4);color:#fdf3e0;min-height:48px;flex:1 1 100%}
+.tp-paused-note{margin:10px 0 0;font-size:.98rem;font-weight:700;color:#f5c86e}
+.tp-paused-note[hidden]{display:none}
 .tp-pill{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:61;background:var(--terra);border-color:var(--terra);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .tp-pill[hidden]{display:none}
-@media(max-width:560px){.tp-overlay{padding-left:14px;padding-right:14px}.tp-seg span{display:none}.tp-sec-pill{font-size:1.1rem}.tp-actions .tp-hide{flex:0 0 auto}}
+@media(max-width:560px){.tp-overlay{padding-left:14px;padding-right:14px}.tp-seg span{display:none}.tp-sec-pill{font-size:1.1rem}.tp-controls .tp-pause-btn,.tp-controls .tp-stop-btn{font-size:.95rem;min-height:52px}}
 .toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:18px;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 footer{color:var(--muted);font-size:.9rem;margin-top:22px;text-align:center}
@@ -830,6 +838,10 @@ Till the drums fade away, make we dance, make we turn</textarea>
 <!-- SING-ALONG TELEPROMPTER (shown while recording vocals) -->
 <div id="tpOverlay" class="tp-overlay" hidden role="dialog" aria-label="Sing-along lyrics view">
   <div class="tp-strip" id="tpStrip" aria-hidden="true"></div>
+  <div class="tp-controls tp-controls-top" role="group" aria-label="Recording controls — always visible">
+    <button class="btn tp-pause-btn" type="button" aria-pressed="false">❚❚ Pause beat</button>
+    <button class="btn btn-record tp-stop-btn" type="button">■ Stop recording</button>
+  </div>
   <div class="tp-head-row">
     <span class="tp-sec-pill" id="tpSecPill">Intro</span>
     <span class="tp-meta" id="tpMeta">Section 1 of 1</span>
@@ -841,9 +853,11 @@ Till the drums fade away, make we dance, make we turn</textarea>
   <div class="tp-bottom">
     <p class="tp-next" id="tpNext"></p>
     <div class="tp-actions">
-      <button id="tpStopBtn" class="btn btn-record tp-stop" type="button">■ Stop recording</button>
+      <button class="btn tp-pause-btn" type="button" aria-pressed="false">❚❚ Pause beat</button>
+      <button id="tpStopBtn" class="btn btn-record tp-stop tp-stop-btn" type="button">■ Stop recording</button>
       <button id="tpHideBtn" class="btn tp-hide" type="button">Hide lyrics</button>
     </div>
+    <p class="tp-paused-note" id="tpPausedNote" hidden>Beat paused — your recording is still going. Tap Play beat to bring the music and lyrics back.</p>
   </div>
 </div>
 <button id="tpPill" class="btn tp-pill" type="button" hidden>🎤 Show lyrics</button>
@@ -4026,7 +4040,7 @@ var tpHint=document.getElementById('tpHint');
 var tpLinesEl=document.getElementById('tpLines');
 var tpNextEl=document.getElementById('tpNext');
 var tpPill=document.getElementById('tpPill');
-var tp={active:false,visible:false,mode:'virtual',pendingMode:'arr',startedArr:false,curSec:-1,curLine:-2,timeline:[],total:0,raf:null,startStamp:0,songStartCtx:0,metaStr:''};
+var tp={active:false,visible:false,mode:'virtual',pendingMode:'arr',startedArr:false,curSec:-1,curLine:-2,timeline:[],total:0,raf:null,startStamp:0,songStartCtx:0,metaStr:'',paused:false,frozenPos:0,pausedTagEl:false};
 function tpNow(){ return (window.performance&&performance.now)?performance.now():Date.now(); }
 function tpParseLyrics(){
  var raw=lyricsPadEl?lyricsPadEl.value:'';
@@ -4115,12 +4129,53 @@ function tpUpdateMeta(idx,inSec){
 }
 function tpPosition(){
  if(tp.mode==='arr'){ return audioCtx?(audioCtx.currentTime-tp.songStartCtx):0; }
+ if(tp.paused){ return tp.frozenPos; }
  return (tpNow()-tp.startStamp)/1000;
+}
+/* ----- teleprompter Pause beat / Play beat -----
+   Pausing freezes the beat and the lyrics, never the recording. */
+function tpUpdatePauseUi(){
+ document.querySelectorAll('.tp-pause-btn').forEach(function(b){
+  b.textContent=tp.paused?'▶ Play beat':'❚❚ Pause beat';
+  b.setAttribute('aria-pressed',tp.paused?'true':'false');
+ });
+ var note=document.getElementById('tpPausedNote');
+ if(note)note.hidden=!tp.paused;
+}
+function tpPauseBeat(){
+ if(!tp.active||tp.paused)return;
+ if(tp.mode!=='arr')tp.frozenPos=tpPosition();
+ tp.paused=true;
+ if(typeof tagAudioEl!=='undefined'&&tagAudioEl&&!tagAudioEl.paused){ try{tagAudioEl.pause();tp.pausedTagEl=true;}catch(e){} }
+ if(audioCtx&&audioCtx.state==='running'){ var pr=audioCtx.suspend(); if(pr&&pr.catch)pr.catch(function(){}); }
+ tpUpdatePauseUi();
+}
+function tpResumeBeat(){
+ if(!tp.paused)return;
+ tp.paused=false;
+ if(tp.mode!=='arr'){ tp.startStamp=tpNow()-tp.frozenPos*1000; }
+ if(audioCtx&&audioCtx.state==='suspended'){ var pr=audioCtx.resume(); if(pr&&pr.catch)pr.catch(function(){}); }
+ if(tp.pausedTagEl&&typeof tagAudioEl!=='undefined'&&tagAudioEl){ var pp=tagAudioEl.play(); if(pp&&pp.catch)pp.catch(function(){}); }
+ tp.pausedTagEl=false;
+ if(tpHint)tpHint.textContent='';
+ tpUpdatePauseUi();
+ tp.curLine=-2; /* force a re-highlight + scroll on the next frame */
+}
+function tpUnpauseForExit(){
+ if(!tp.paused)return;
+ tp.paused=false;
+ if(audioCtx&&audioCtx.state==='suspended'){ var pr=audioCtx.resume(); if(pr&&pr.catch)pr.catch(function(){}); }
+ tp.pausedTagEl=false;
+ tpUpdatePauseUi();
 }
 function tpTick(){
  if(!tp.active)return;
  tp.raf=requestAnimationFrame(tpTick);
  if(tpRecTimeEl&&recTimeEl)tpRecTimeEl.textContent=recTimeEl.textContent;
+ if(tp.paused){
+  if(tpHint)tpHint.textContent='Beat paused — recording is still going. Tap Play beat when you are ready.';
+  return;
+ }
  var tl=tp.timeline; if(!tl.length||!tp.total)return;
  var elapsed=tpPosition();
  if(elapsed<0){
@@ -4169,6 +4224,7 @@ function tpShow(){
  tpOverlay.hidden=false;
  if(tpPill)tpPill.hidden=true;
  document.body.style.overflow='hidden';
+ tp.paused=false; tp.frozenPos=0; tp.pausedTagEl=false; tpUpdatePauseUi();
  tp.startedArr=false;
  if(tp.mode==='arr'&&arrangement&&arrangement.length){
   if(state.playing)pause();
@@ -4183,6 +4239,7 @@ function tpShow(){
  tpTick();
 }
 function tpHide(){
+ tpUnpauseForExit();
  if(tp.raf)cancelAnimationFrame(tp.raf);
  tp.raf=null; tp.active=false; tp.visible=false;
  if(tpOverlay)tpOverlay.hidden=true;
@@ -4193,7 +4250,20 @@ function tpHide(){
 }
 /* Show / hide hooks: setRecUi(true/false) brackets every vocal take,
    and a click-time snapshot of the transport decides whether the
-   teleprompter drives the arrangement or runs over the playing loop. */
+   teleprompter drives the arrangement or runs over the playing loop.
+   Recording controls on the teleprompter itself: a Pause beat / Play
+   beat button (top bar and big bottom bar) freezes the music and the
+   scrolling lyrics without stopping the vocal take — it suspends the
+   shared AudioContext (which freezes the loop scheduler, the
+   arrangement scheduler and every scheduled note, because they all
+   run on audioCtx.currentTime) and freezes the teleprompter's own
+   wall clock in virtual mode; the MediaRecorder runs on its own mic
+   stream, so the take keeps recording through the pause. Resuming
+   shifts the virtual start stamp by the paused span so the lyrics
+   pick up exactly where they stopped. The big Stop recording buttons
+   (top and bottom bars) stop the take, which closes the view through
+   setRecUi(false); leaving the view while paused always resumes the
+   context first, so the studio is never left frozen. */
 if(recBtn)recBtn.addEventListener('click',function(){
  tp.pendingMode=state.playing?'virtual':'arr';
 });
@@ -4202,10 +4272,18 @@ setRecUi=function(recording){
  tpOrigSetRecUi(recording);
  if(recording)tpShow(); else tpHide();
 };
-var tpStopBtn=document.getElementById('tpStopBtn');
-if(tpStopBtn)tpStopBtn.addEventListener('click',function(){
- if(mediaRecorder&&mediaRecorder.state==='recording'){ if(recStopBtn)recStopBtn.click(); }
- else { tpHide(); }
+document.querySelectorAll('.tp-stop-btn').forEach(function(btn){
+ btn.addEventListener('click',function(){
+  if(mediaRecorder&&(mediaRecorder.state==='recording'||mediaRecorder.state==='paused')){
+   if(recStopBtn)recStopBtn.click(); else mediaRecorder.stop();
+  }
+  else { tpHide(); }
+ });
+});
+document.querySelectorAll('.tp-pause-btn').forEach(function(btn){
+ btn.addEventListener('click',function(){
+  if(tp.paused)tpResumeBeat(); else tpPauseBeat();
+ });
 });
 var tpHideBtn=document.getElementById('tpHideBtn');
 if(tpHideBtn)tpHideBtn.addEventListener('click',function(){
