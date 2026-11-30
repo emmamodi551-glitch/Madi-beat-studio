@@ -408,7 +408,7 @@ html.unlocked #passGate{display:none}
       <p class="lede">Make your own Madi fusion instrumental — the way the Flyer Studio makes a flyer. Pick a hometown groove, tap the drums, harp and bass into a 16-step loop, play it, then download it as a WAV to sing or rap over.</p>
       <div class="flags"><span class="flag">🥁 Hand &amp; log drums</span><span class="flag">Adungu harp</span><span class="flag">Kalimba &amp; shaker</span><span class="flag">Modern bass &amp; hats</span><span class="flag">Clave &amp; agogo bell</span><span class="flag">Sub bass &amp; lead synth</span><span class="flag">Warm pad &amp; talking drum</span></div>
       <div class="stats">
-        <div class="stat"><b>12</b><span>Starter grooves</span></div>
+        <div class="stat"><b>14</b><span>Starter grooves</span></div>
         <div class="stat"><b>15</b><span>Instruments</span></div>
         <div class="stat"><b>16</b><span>Steps per loop</span></div>
       </div>
@@ -454,10 +454,10 @@ html.unlocked #passGate{display:none}
   <!-- HARMONY -->
   <section class="card" aria-label="Key, scale and chord progression">
     <h2>Harmony — key, scale &amp; chords</h2>
-    <p class="sub">Pick the key, the scale and a chord progression. The adungu and kalimba melodies and the bassline follow your choices — live when you play, and in every WAV and MP3 export, including the beat + vocal mixes. Each chord holds for four steps of the loop.</p>
+    <p class="sub">Pick the key, the scale and a chord progression. The adungu and kalimba melodies and the bassline follow your choices — live when you play, and in every WAV and MP3 export, including the beat + vocal mixes. Each chord holds for four steps of the loop. Pick <strong>Arabic (Hijaz)</strong> and everything moves in its semitone steps — 0 · 1 · 4 · 5 · 7 · 8 · 10 — the half-step squeeze after the root that gives Arabic melodies their flavour, on the sequencer, the on-screen piano and in MIDI too.</p>
     <div class="harmony-controls">
       <div class="control"><label for="keySel">Key</label><select id="keySel"><option value="45">A</option><option value="44">A♭</option><option value="47">B</option><option value="46">B♭</option><option value="48">C</option><option value="49">C♯</option><option value="50">D</option><option value="51">E♭</option><option value="40">E</option><option value="41">F</option><option value="42">F♯</option><option value="43">G</option></select></div>
-      <div class="control"><label for="scaleSel">Scale</label><select id="scaleSel"><option value="pentatonic">Pentatonic</option><option value="major">Major</option><option value="minor">Minor</option></select></div>
+      <div class="control"><label for="scaleSel">Scale</label><select id="scaleSel"><option value="pentatonic">Pentatonic</option><option value="major">Major</option><option value="minor">Minor</option><option value="arabic">Arabic (Hijaz)</option></select></div>
       <div class="control"><label for="progSel">Chord progression</label><select id="progSel"><option value="classic">Classic loop · 1–6–4–5</option><option value="pop">Pop loop · 1–5–6–4</option><option value="rising">Rising loop · 6–4–1–5</option><option value="call">Call &amp; response · 1–4–1–5</option><option value="drive">Driving loop · 1–4–5–5</option><option value="journey">Journey loop · 1–3–4–5</option></select></div>
     </div>
     <div class="chord-strip" id="chordStrip" aria-live="polite"></div>
@@ -583,7 +583,7 @@ html.unlocked #passGate{display:none}
   <!-- ON-SCREEN PIANO -->
   <section class="card" aria-label="On-screen piano">
     <h2>On-screen piano</h2>
-    <p class="sub">Play a melody with your fingers, right on the screen. Every key is a note of the key and scale you picked in Harmony — there are no wrong notes — and the keys play through your effects, just like the beat. Hit <strong>Record melody</strong> and whatever you play lands in the sequencer on the step that is playing when you tap the key, so it loops with your beat and goes into your saves, share links and exports.</p>
+    <p class="sub">Play a melody with your fingers, right on the screen. Every key is a note of the key and scale you picked in Harmony — there are no wrong notes — and the keys play through your effects, just like the beat. Pick the Arabic (Hijaz) scale in Harmony and the piano lays out its semitone steps, half steps and all, so you can play those Arabic-flavoured lines note by note. Hit <strong>Record melody</strong> and whatever you play lands in the sequencer on the step that is playing when you tap the key, so it loops with your beat and goes into your saves, share links and exports.</p>
     <div class="piano-top">
       <div class="segmented" role="group" aria-label="Piano instrument">
         <button type="button" id="pianoInstAdungu" class="active">Adungu Harp</button>
@@ -972,7 +972,13 @@ var PRESETS=[
   mel:[2,4,5,4,2,0,2,4,2,1,2,4,5,4,2,0],bassN:[0,0,0,0,-3,0,0,0,0,0,0,0,2,0,0,0]},
  {id:'dufile',name:'Dufile Groove',origin:'Dufile · Uganda',desc:'Full celebration at Dufile — driving shaker, bright hats and bells, the most modern groove in the kit.',bpm:116,blend:74,key:40,chords:'E — C#m — A — B',
   pat:{kick:A('1000100010001001'),hand:A('0010001000100010'),log:A('1000100100100000'),snare:A('0000100000001000'),shaker:A('1110101111101011'),hat:A('1010101010101010'),adungu:A('1011010110101100'),kalimba:A('0101010101010100'),bass:A('1010100010101000'),clave:A('0010001000100010'),agogo:A('1000100010001000'),subbass:A('1010100010101000'),lead:A('0100010001000100'),pad:A('1000100010001000'),talkdrum:A('0010001000100010')},
-  mel:[4,5,4,2,4,0,2,4,5,4,2,4,0,2,4,2],bassN:[0,0,3,0,0,0,-4,0,0,0,3,0,5,0,0,0]}
+  mel:[4,5,4,2,4,0,2,4,5,4,2,4,0,2,4,2],bassN:[0,0,3,0,0,0,-4,0,0,0,3,0,5,0,0,0]},
+ {id:'hiphop',name:'Hip Hop Bounce',origin:'Boom bap · Hip Hop',desc:'Boom-bap bounce for rap — hard kick, cracking clap on the backbeat, steady hats and a low head-nod bassline under a sparse harp line.',bpm:90,blend:55,key:41,chords:'F — Dm — Bb — C',
+  pat:{kick:A('1000001000100000'),hand:A('0000000000100000'),log:A('1000000000001000'),snare:A('0000100000001000'),shaker:A('1000100010001000'),hat:A('1010101010101010'),adungu:A('1000001000001000'),kalimba:A('0000000000100000'),bass:A('1000001000100000'),clave:A('0000001000000000'),agogo:A('0000000000001000'),subbass:A('1000000000100000'),lead:A('0000000000000000'),pad:A('1000000010000000'),talkdrum:A('0010000000100000')},
+  mel:[0,0,2,0,4,2,0,0,0,0,2,4,2,1,0,0],bassN:[0,0,0,0,-2,0,0,0,-4,0,0,0,3,0,0,0]},
+ {id:'rnb',name:'Velvet R&B',origin:'Smooth · R&B',desc:'Slow and smooth for singing — soft kick, gentle clap, warm pad chords and a slow-rolling bassline with the adungu floating on top.',bpm:82,blend:35,key:45,chords:'A — F#m — D — E',
+  pat:{kick:A('1000000000100000'),hand:A('0000001000000010'),log:A('1000000000000000'),snare:A('0000100000001000'),shaker:A('1000100010001000'),hat:A('0010001000100010'),adungu:A('1001001001001000'),kalimba:A('0001000000010000'),bass:A('1000000010000010'),clave:A('0000000000000000'),agogo:A('0000001000000000'),subbass:A('1000000010000000'),lead:A('0000100000000000'),pad:A('1000100010001000'),talkdrum:A('0000000000100000')},
+  mel:[4,2,1,2,0,1,2,4,2,1,0,1,2,0,0,0],bassN:[0,0,0,0,0,0,0,0,-2,0,0,0,-4,0,0,0]}
 ];
 var state={preset:PRESETS[0],pattern:{},mel:[],bassN:[],muted:{},bpm:92,playing:false,blend:50,scale:'pentatonic',prog:'classic',pack:'classic'};
 /* ---------- Sound packs ----------
@@ -1193,11 +1199,15 @@ function rootMidi(){return parseInt(document.getElementById('keySel').value,10);
    A progression is four chord roots (scale degrees, one per 4 steps).
    Chord qualities/intervals come from the mode: major for the major
    and pentatonic scales, natural minor for the minor scale — which is
-   exactly how the presets' chord names (G–Em–C–D etc.) were built. */
+   exactly how the presets' chord names (G–Em–C–D etc.) were built.
+   The Arabic scale is Hijaz — semitone steps 0 1 4 5 7 8 10, with the
+   half-step squeeze after the root — and it carries its own mode, so
+   chords, pad voicings and the on-screen piano follow it too. */
 var SCALES={
  pentatonic:{name:'Pentatonic',intervals:[0,2,4,7,9]},
  major:{name:'Major',intervals:[0,2,4,5,7,9,11]},
- minor:{name:'Minor',intervals:[0,2,3,5,7,8,10]}
+ minor:{name:'Minor',intervals:[0,2,3,5,7,8,10]},
+ arabic:{name:'Arabic (Hijaz)',intervals:[0,1,4,5,7,8,10]}
 };
 var NOTE_NAMES=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
 var PROGS=[
@@ -1208,15 +1218,15 @@ var PROGS=[
  {id:'drive',name:'Driving loop',degs:[0,3,4,4]},
  {id:'journey',name:'Journey loop',degs:[0,2,3,4]}
 ];
-var MODE_INTERVALS={major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10]};
-var MODE_QUALITIES={major:['maj','min','min','maj','maj','min','dim'],minor:['min','dim','maj','min','min','maj','maj']};
+var MODE_INTERVALS={major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10],arabic:[0,1,4,5,7,8,10]};
+var MODE_QUALITIES={major:['maj','min','min','maj','maj','min','dim'],minor:['min','dim','maj','min','min','maj','maj'],arabic:['maj','maj','dim','min','dim','maj','min']};
 function scaleSemi(deg){
  var iv=(SCALES[state.scale]||SCALES.pentatonic).intervals, len=iv.length;
  var oct=Math.floor(deg/len), idx=deg-oct*len;
  return iv[idx]+12*oct;
 }
 function progById(id){ for(var i=0;i<PROGS.length;i++){ if(PROGS[i].id===id) return PROGS[i]; } return null; }
-function chordModeFor(scaleId){ return scaleId==='minor'?'minor':'major'; }
+function chordModeFor(scaleId){ return scaleId==='minor'?'minor':(scaleId==='arabic'?'arabic':'major'); }
 function semisFor(scaleId,progId){
  var p=progById(progId)||PROGS[0], mode=chordModeFor(scaleId);
  return p.degs.map(function(d){ return MODE_INTERVALS[mode][d]; });
@@ -4093,7 +4103,9 @@ var LYRICS_PLACES={
  laropi:{p:'Laropi ferry',p2:'the Nile bank'},
  pageri:{p:'Pageri',p2:'Opari'},
  nileborder:{p:'the Nile crossing',p2:'the borderlands'},
- dufile:{p:'Dufile',p2:'Adjumani'}
+ dufile:{p:'Dufile',p2:'Adjumani'},
+ hiphop:{p:'the city',p2:'the night streets'},
+ rnb:{p:'the riverside',p2:'the moonlight'}
 };
 var LYRIC_INTROS=[
  ['Oh na na, oh na na — {G} dey play tonight','Emmanuel Modi on the beat, {P} hold me tight'],
