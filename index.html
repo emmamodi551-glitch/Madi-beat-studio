@@ -101,6 +101,21 @@ canvas#viz{width:100%;height:54px;display:block;background:#1d150c;border-radius
 /* Sections & fill performance controls */
 .master-grid{grid-template-columns:1fr 1fr}
 @media(max-width:560px){.master-grid{grid-template-columns:1fr}}
+/* Mastering: presets, meter */
+.mst-head-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.mst-head-row .tag-toggle-row{font-size:1.02rem}
+.mst-presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.mst-chip{border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:999px;padding:9px 16px;font-weight:700;cursor:pointer;min-height:44px}
+.mst-chip:hover{border-color:var(--ochre)}
+.mst-chip.active{background:var(--terra);border-color:var(--terra);color:#fff}
+.meter-row{display:grid;grid-template-columns:52px 1fr 92px;gap:10px;align-items:center;margin-top:10px}
+.meter-row>span{font-size:.82rem;font-weight:700;color:var(--muted)}
+.meter-row output{font-family:"DM Mono",monospace;font-size:.86rem;color:var(--terra);text-align:right}
+.meter-track{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.meter-fill{height:100%;width:0%;background:var(--olive);border-radius:99px;transition:width .12s linear}
+.meter-fill.lvl{background:var(--teal)}
+.meter-fill.hot{background:var(--terra)}
+@media(max-width:560px){.meter-row{grid-template-columns:44px 1fr 84px}}
 .section-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
 .fill-btn.armed{background:var(--terra);color:#fff;border-color:var(--terra)}
 .blend{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:end}
@@ -531,18 +546,86 @@ html.unlocked #passGate{display:none}
     </div>
   </section>
 
-  <!-- MASTER BUS -->
-  <section class="card" aria-label="Master bus — limiter and master reverb">
-    <h2>Master — the studio finish</h2>
-    <p class="sub">The last stage every sound passes through, after the effects above. The <strong>limiter</strong> catches the loudest peaks from all 21 instruments playing together, so the beat can be pushed loud without clipping or distorting. <strong>Master reverb</strong> glues the whole kit into one shared space, the way a finished record sounds. Both play live and are baked into WAV, MP3 and full-song exports; stems get the limiter only, so they stay clean for mixing in BandLab. Your master settings save with your beats and travel in share links.</p>
-    <div class="fx-grid master-grid">
+  <!-- MASTERING -->
+  <section class="card" aria-label="Mastering — EQ, compressor, limiter, loudness and stereo width">
+    <h2>Mastering — the studio finish</h2>
+    <p class="sub">Your own master chain, the last stage every sound passes through after the effects above — no trip to BandLab needed. Pick a <strong>preset</strong> in one tap, then fine-tune: three-band <strong>EQ</strong>, a glue <strong>compressor</strong>, <strong>loudness</strong> aimed at a LUFS target, <strong>stereo width</strong>, the brick-wall <strong>limiter</strong> and a shared <strong>master reverb</strong>. It all plays live, is watched on the loudness meter, and is baked into WAV, MP3, beat + vocal and full-song exports. Stems stay clean and unmastered — limiter protection only — so they still mix freely in a DAW. Your mastering settings save with your beats and travel in share links.</p>
+    <div class="mst-head-row">
+      <div class="tag-toggle-row">
+        <span class="switch"><input type="checkbox" id="mstOnToggle" checked aria-label="Mastering on or off" /><span class="track" aria-hidden="true"></span></span>
+        <span id="mstOnLabel">Mastering is on</span>
+      </div>
+      <p class="fx-status" id="mstPresetName" role="status" style="margin:0">Preset: Custom</p>
+    </div>
+    <div class="mst-presets" role="group" aria-label="Mastering presets">
+      <button type="button" class="mst-chip" data-mst-preset="clean">Clean</button>
+      <button type="button" class="mst-chip" data-mst-preset="loud">Loud / Streaming</button>
+      <button type="button" class="mst-chip" data-mst-preset="warm">Warm</button>
+      <button type="button" class="mst-chip" data-mst-preset="punchy">Punchy</button>
+      <button type="button" class="mst-chip" data-mst-preset="off">Mastering off</button>
+    </div>
+    <div class="fx-grid">
+      <div class="fx-unit">
+        <div class="fx-unit-head">
+          <span class="fx-dot" style="background:var(--ochre)"></span>
+          <h3>EQ</h3>
+          <span class="switch" style="margin-left:auto"><input type="checkbox" id="mstEqToggle" checked aria-label="Mastering EQ on or off" /><span class="track" aria-hidden="true"></span></span>
+        </div>
+        <p class="fx-desc">Shape the whole beat: weight in the lows, presence in the mids, air in the highs.</p>
+        <div class="control"><label for="mstEqLow">Low <output id="mstEqLowOut">0 dB</output></label><input id="mstEqLow" type="range" min="-12" max="12" step="1" value="0" /></div>
+        <div class="control"><label for="mstEqMid">Mid <output id="mstEqMidOut">0 dB</output></label><input id="mstEqMid" type="range" min="-12" max="12" step="1" value="0" /></div>
+        <div class="control"><label for="mstEqHigh">High <output id="mstEqHighOut">0 dB</output></label><input id="mstEqHigh" type="range" min="-12" max="12" step="1" value="0" /></div>
+      </div>
+      <div class="fx-unit">
+        <div class="fx-unit-head">
+          <span class="fx-dot" style="background:var(--snare)"></span>
+          <h3>Compressor</h3>
+          <span class="switch" style="margin-left:auto"><input type="checkbox" id="mstCompToggle" checked aria-label="Mastering compressor on or off" /><span class="track" aria-hidden="true"></span></span>
+        </div>
+        <p class="fx-desc">Glue compression that holds the 21 instruments together and evens out the groove before the limiter.</p>
+        <div class="control"><label for="mstCompAmt">Drive <output id="mstCompAmtOut">30%</output></label><input id="mstCompAmt" type="range" min="0" max="100" step="1" value="30" /></div>
+        <p class="fx-status" id="mstCompStatus">Threshold −13 dB · ratio 3.4:1.</p>
+      </div>
+      <div class="fx-unit">
+        <div class="fx-unit-head">
+          <span class="fx-dot" style="background:var(--olive)"></span>
+          <h3>Loudness meter</h3>
+        </div>
+        <p class="fx-desc">The mastered output, measured live. Streaming services aim near −14 LUFS; keep peaks just under 0 dB.</p>
+        <div class="meter-row"><span>Peak</span><div class="meter-track"><div class="meter-fill" id="mstPeakFill"></div></div><output id="mstPeakOut">— dB</output></div>
+        <div class="meter-row"><span>Level</span><div class="meter-track"><div class="meter-fill lvl" id="mstRmsFill"></div></div><output id="mstRmsOut">— LUFS</output></div>
+        <p class="fx-status" id="mstMeterNote" style="margin-top:10px">Press Play and the meter wakes up.</p>
+        <p class="fx-status" id="mstGrOut">Gain reduction: —</p>
+      </div>
+    </div>
+    <div class="fx-grid master-grid" style="margin-top:14px">
+      <div class="fx-unit">
+        <div class="fx-unit-head">
+          <span class="fx-dot" style="background:var(--bass)"></span>
+          <h3>Loudness</h3>
+        </div>
+        <p class="fx-desc">Pick the loudness target and the chain adds makeup gain into the limiter to reach it — −14 LUFS is the streaming standard.</p>
+        <div class="control"><label for="mstLoud">Target <output id="mstLoudOut">−14 LUFS</output></label><input id="mstLoud" type="range" min="-24" max="-8" step="1" value="-14" /></div>
+        <p class="fx-status" id="mstLoudStatus">Makeup gain +4 dB into the limiter.</p>
+      </div>
+      <div class="fx-unit">
+        <div class="fx-unit-head">
+          <span class="fx-dot" style="background:var(--kalimba)"></span>
+          <h3>Stereo width</h3>
+        </div>
+        <p class="fx-desc">Spread the hats, shakers and pads wide, or pull everything tight and mono-strong for small speakers.</p>
+        <div class="control"><label for="mstWidth">Width <output id="mstWidthOut">50%</output></label><input id="mstWidth" type="range" min="0" max="100" step="1" value="50" /></div>
+        <p class="fx-status" id="mstWidthStatus">50% is the natural stereo image.</p>
+      </div>
+    </div>
+    <div class="fx-grid master-grid" style="margin-top:14px">
       <div class="fx-unit">
         <div class="fx-unit-head">
           <span class="fx-dot" style="background:var(--terra)"></span>
           <h3>Limiter</h3>
           <span class="switch" style="margin-left:auto"><input type="checkbox" id="masterLimToggle" checked aria-label="Master limiter on or off" /><span class="track" aria-hidden="true"></span></span>
         </div>
-        <p class="fx-desc">A brick-wall ceiling on the master bus. Peaks are caught gently — you hear a louder, tighter beat, not a squashed one.</p>
+        <p class="fx-desc">A brick-wall ceiling at the very end of the chain. Peaks are caught gently — you hear a louder, tighter beat, not a squashed one.</p>
         <p class="fx-status" id="masterLimStatus">Limiter on — peaks caught at −2 dB.</p>
       </div>
       <div class="fx-unit">
@@ -555,7 +638,7 @@ html.unlocked #passGate{display:none}
         <div class="control"><label for="masterRevAmt">Amount <output id="masterRevAmtOut">20%</output></label><input id="masterRevAmt" type="range" min="0" max="100" value="20" /></div>
       </div>
     </div>
-    <p class="fx-status" id="masterStatus" role="status" style="margin-top:12px">Master: limiter on · reverb 20%.</p>
+    <p class="fx-status" id="masterStatus" role="status" style="margin-top:12px">Mastering: Custom · EQ 0 / 0 / 0 dB · comp 30% · −14 LUFS · width 50% · limiter on · reverb 20%.</p>
   </section>
 
   <!-- PRODUCER TAG -->
@@ -744,7 +827,7 @@ html.unlocked #passGate{display:none}
   <!-- SAVED BEATS -->
   <section class="card" aria-label="Saved beats">
     <h2>My saved beats</h2>
-    <p class="sub">Save a beat on this device and come back to it later instead of starting over. Each save keeps the groove, tempo, key, scale, chord progression, swing, volume, blend, your sound pack, all sequencer steps, your velocity accents, your effect and master settings, your producer tag settings, your song arrangement and your song lyrics.</p>
+    <p class="sub">Save a beat on this device and come back to it later instead of starting over. Each save keeps the groove, tempo, key, scale, chord progression, swing, volume, blend, your sound pack, all sequencer steps, your velocity accents, your effect and mastering settings, your producer tag settings, your song arrangement and your song lyrics.</p>
     <div class="saved-controls">
       <div>
         <label for="saveBeatName">Beat name</label>
@@ -1218,26 +1301,62 @@ var FX_DEFAULTS={reverbOn:false,reverbAmt:35,reverbRoom:'medium',delayOn:false,d
 var fxState={};
 function resetFxState(){ for(var k in FX_DEFAULTS)fxState[k]=FX_DEFAULTS[k]; }
 resetFxState();
-/* ---------- Master bus state: limiter + master reverb ----------
-   The final stage after the effects. The limiter is a
-   DynamicsCompressor run as a brick-wall ceiling; the master
-   reverb is a short shared room fed from the master gain. Both
-   are wired live by wireMasterBus(), baked into the offline
-   exports by connectMasterStage() (stems get the limiter only),
-   approximated in the backup renderer by applyJsMaster(), and
-   stored with saved beats and share links like the effects. */
-var MASTER_DEFAULTS={limiterOn:true,revOn:true,revAmt:20};
+/* ---------- Mastering state: EQ, compressor, loudness, width,
+   limiter + master reverb ----------
+   The final stage after the effects. The chain runs EQ (low/mid/
+   high) -> glue compressor -> loudness makeup gain -> stereo width
+   -> brick-wall limiter (a DynamicsCompressor run as a ceiling),
+   with the master reverb as a short shared room fed from the master
+   gain. It is wired live by wireMasterBus(), baked into the offline
+   exports by connectMasterStage() (stems stay unmastered and get
+   the limiter only), approximated in the backup renderer by
+   applyJsMaster(), and stored with saved beats and share links. */
+var MASTER_DEFAULTS={limiterOn:true,revOn:true,revAmt:20,
+ preset:'custom',mstOn:true,
+ eqOn:true,eqLow:0,eqMid:0,eqHigh:0,
+ compOn:true,compAmt:30,
+ loud:-14,width:50};
 var masterState={};
 function resetMasterState(){ for(var k in MASTER_DEFAULTS)masterState[k]=MASTER_DEFAULTS[k]; }
 resetMasterState();
-function snapshotMaster(){ return {limiterOn:!!masterState.limiterOn,revOn:!!masterState.revOn,revAmt:masterState.revAmt}; }
+/* Mastering presets: one tap sets the whole chain (EQ, compressor,
+   loudness target, width) and switches mastering + limiter on; the
+   master reverb is left alone so a preset never stomps your room.
+   Moving any mastering slider afterwards marks the preset Custom. */
+var MST_PRESETS={
+ clean:{label:'Clean',eqLow:0,eqMid:0,eqHigh:1,compAmt:20,loud:-16,width:55},
+ loud:{label:'Loud / Streaming',eqLow:2,eqMid:1,eqHigh:3,compAmt:60,loud:-11,width:65},
+ warm:{label:'Warm',eqLow:3,eqMid:1,eqHigh:-2,compAmt:35,loud:-15,width:45},
+ punchy:{label:'Punchy',eqLow:3,eqMid:-1,eqHigh:2,compAmt:70,loud:-12,width:60}
+};
+var MST_PRESET_IDS=['off','clean','loud','warm','punchy','custom'];
+function mstCompThreshold(){ return -(6+masterState.compAmt*0.24); }
+function mstCompRatio(){ return 1.5+masterState.compAmt*0.065; }
+function mstMakeupDb(){ return Math.max(-10,Math.min(14,masterState.loud+18)); }
+function mstSideGain(){ return masterState.width/50; }
+function snapshotMaster(){ return {limiterOn:!!masterState.limiterOn,revOn:!!masterState.revOn,revAmt:masterState.revAmt,
+ preset:masterState.preset,mstOn:!!masterState.mstOn,
+ eqOn:!!masterState.eqOn,eqLow:masterState.eqLow,eqMid:masterState.eqMid,eqHigh:masterState.eqHigh,
+ compOn:!!masterState.compOn,compAmt:masterState.compAmt,
+ loud:masterState.loud,width:masterState.width}; }
 function applyMasterSnapshot(m){
  if(!m||typeof m!=='object')return;
  if(typeof m.limiterOn==='boolean')masterState.limiterOn=m.limiterOn;
  if(typeof m.revOn==='boolean')masterState.revOn=m.revOn;
  if(typeof m.revAmt==='number'&&isFinite(m.revAmt))masterState.revAmt=Math.max(0,Math.min(100,m.revAmt));
+ if(typeof m.mstOn==='boolean')masterState.mstOn=m.mstOn;
+ if(typeof m.preset==='string'&&MST_PRESET_IDS.indexOf(m.preset)>=0)masterState.preset=m.preset;
+ if(typeof m.eqOn==='boolean')masterState.eqOn=m.eqOn;
+ ['eqLow','eqMid','eqHigh'].forEach(function(k){ if(typeof m[k]==='number'&&isFinite(m[k]))masterState[k]=Math.max(-12,Math.min(12,m[k])); });
+ if(typeof m.compOn==='boolean')masterState.compOn=m.compOn;
+ if(typeof m.compAmt==='number'&&isFinite(m.compAmt))masterState.compAmt=Math.max(0,Math.min(100,m.compAmt));
+ if(typeof m.loud==='number'&&isFinite(m.loud))masterState.loud=Math.max(-24,Math.min(-8,m.loud));
+ if(typeof m.width==='number'&&isFinite(m.width))masterState.width=Math.max(0,Math.min(100,m.width));
  updateMasterUI(); wireMasterBus();
 }
+/* Live loudness meter readings, filled by drawViz() from the analyser
+   (which sits after the whole master chain) and read by the meter UI. */
+var meterPeakDb=-60, meterRmsDb=-60;
 var FX_ROOMS={small:{sec:0.9,label:'Small room'},medium:{sec:1.9,label:'Medium hall'},large:{sec:3.4,label:'Large hall'}};
 function fxRoomSec(){ var r=FX_ROOMS[fxState.reverbRoom]; return r?r.sec:1.9; }
 function fxAnyOn(){ return !!(fxState.reverbOn||fxState.delayOn||fxState.filterOn); }
@@ -1289,29 +1408,124 @@ function connectFxChain(ctx,fromNode,toNode){
  }
  return ff;
 }
-/* Route src through the master bus (limiter, then a master-reverb
-   send in parallel) and return the node to connect onward. Used by
-   every offline export; stems pass noReverb so they stay clean for
-   DAW mixing and get the limiter's peak protection only. */
+/* Mid/side stereo width stage: returns {out, sidePos, sideNeg,
+   nodes} so the live chain can move the width in place. side gain
+   1 = natural image, 0 = mono, 2 = double-wide. */
+function buildWidthStage(ctx,input,sideGain){
+ var nodes=[];
+ function G(v){ var g=ctx.createGain(); g.gain.value=v; nodes.push(g); return g; }
+ var split=ctx.createChannelSplitter(2); nodes.push(split);
+ var lToMid=G(0.5), rToMid=G(0.5), mid=G(1);
+ var lToSide=G(0.5), rToSide=G(-0.5), side=G(1);
+ var sidePos=G(sideGain), sideNeg=G(-sideGain);
+ var merge=ctx.createChannelMerger(2); nodes.push(merge);
+ var out=G(1);
+ input.connect(split);
+ split.connect(lToMid,0); split.connect(rToMid,1); lToMid.connect(mid); rToMid.connect(mid);
+ split.connect(lToSide,0); split.connect(rToSide,1); lToSide.connect(side); rToSide.connect(side);
+ side.connect(sidePos); side.connect(sideNeg);
+ mid.connect(merge,0,0); sidePos.connect(merge,0,0);
+ mid.connect(merge,0,1); sideNeg.connect(merge,0,1);
+ merge.connect(out);
+ return {out:out,sidePos:sidePos,sideNeg:sideNeg,nodes:nodes};
+}
+/* Build the mastering processors (EQ -> compressor -> loudness
+   makeup -> width) in ctx, fed from input. Returns the node refs so
+   the live chain can update them in place; when mastering is off
+   every stage sits neutral and the chain is transparent. */
+function buildMasterChain(ctx,input){
+ var nodes=[];
+ function add(n){ nodes.push(n); return n; }
+ var eqLow=add(ctx.createBiquadFilter()); eqLow.type='lowshelf'; eqLow.frequency.value=200; eqLow.Q.value=0.7;
+ var eqMid=add(ctx.createBiquadFilter()); eqMid.type='peaking'; eqMid.frequency.value=1000; eqMid.Q.value=0.9;
+ var eqHigh=add(ctx.createBiquadFilter()); eqHigh.type='highshelf'; eqHigh.frequency.value=4500; eqHigh.Q.value=0.7;
+ var comp=add(ctx.createDynamicsCompressor()); comp.attack.value=0.008; comp.release.value=0.24; comp.knee.value=18;
+ var loudGain=add(ctx.createGain());
+ input.connect(eqLow); eqLow.connect(eqMid); eqMid.connect(eqHigh); eqHigh.connect(comp); comp.connect(loudGain);
+ var width=buildWidthStage(ctx,loudGain,1);
+ width.nodes.forEach(function(n){ nodes.push(n); });
+ var chain={input:input,eqLow:eqLow,eqMid:eqMid,eqHigh:eqHigh,comp:comp,loudGain:loudGain,width:width,out:width.out,nodes:nodes};
+ applyMasterChainParams(chain,null);
+ return chain;
+}
+function applyMasterChainParams(chain,ctx){
+ var on=!!masterState.mstOn, t=ctx?ctx.currentTime:null;
+ function set(param,v){ if(t!==null&&param.setTargetAtTime)param.setTargetAtTime(v,t,0.03); else param.value=v; }
+ set(chain.eqLow.gain,(on&&masterState.eqOn)?masterState.eqLow:0);
+ set(chain.eqMid.gain,(on&&masterState.eqOn)?masterState.eqMid:0);
+ set(chain.eqHigh.gain,(on&&masterState.eqOn)?masterState.eqHigh:0);
+ if(on&&masterState.compOn){ set(chain.comp.threshold,mstCompThreshold()); set(chain.comp.ratio,mstCompRatio()); }
+ else { set(chain.comp.threshold,0); set(chain.comp.ratio,1); }
+ set(chain.loudGain.gain,on?Math.pow(10,mstMakeupDb()/20):1);
+ var sg=on?mstSideGain():1;
+ set(chain.width.sidePos.gain,sg); set(chain.width.sideNeg.gain,-sg);
+}
+/* Route src through the mastering chain and return the node to
+   connect onward. Used by every offline export. Stems pass noReverb:
+   they stay clean and unmastered for DAW mixing and get only the
+   limiter's peak protection — no EQ, compression, loudness, width
+   or reverb. Full mixes get the whole chain plus the master-reverb
+   send in parallel. */
 function connectMasterStage(ctx,src,noReverb){
  var head=src;
+ if(noReverb){
+  if(masterState.limiterOn){
+   var slim=ctx.createDynamicsCompressor();
+   slim.threshold.value=-2; slim.knee.value=0; slim.ratio.value=20; slim.attack.value=0.002; slim.release.value=0.18;
+   src.connect(slim); head=slim;
+  }
+  var sout=ctx.createGain(); sout.gain.value=1; head.connect(sout);
+  return sout;
+ }
+ var chain=buildMasterChain(ctx,src);
+ head=chain.out;
  if(masterState.limiterOn){
   var lim=ctx.createDynamicsCompressor();
   lim.threshold.value=-2; lim.knee.value=0; lim.ratio.value=20; lim.attack.value=0.002; lim.release.value=0.18;
-  src.connect(lim); head=lim;
+  head.connect(lim); head=lim;
  }
  var out=ctx.createGain(); out.gain.value=1; head.connect(out);
- if(!noReverb&&masterState.revOn&&masterState.revAmt>0){
+ if(masterState.revOn&&masterState.revAmt>0){
   var conv=ctx.createConvolver(); conv.buffer=makeImpulse(ctx,1.6);
   var wet=ctx.createGain(); wet.gain.value=(masterState.revAmt/100)*0.55;
   src.connect(conv); conv.connect(wet); wet.connect(out);
  }
  return out;
 }
-/* Backup-renderer version of the master bus: a short comb reverb
-   plus a soft-knee peak limiter applied to the mixed samples. */
+/* Backup-renderer version of the mastering chain, on the mono mix:
+   one-pole EQ shelves, an envelope-follower compressor, loudness
+   makeup gain, then the short comb reverb and soft-knee peak
+   limiter. Stereo width has no meaning on a mono mix, so it is the
+   one stage the backup renderer skips. Stems (noReverb) stay
+   unmastered, exactly like the WebAudio path: limiter only. */
 function applyJsMaster(mix,sr,noReverb){
  var len=mix.length, i, c;
+ if(!noReverb&&masterState.mstOn){
+  if(masterState.eqOn&&(masterState.eqLow||masterState.eqMid||masterState.eqHigh)){
+   var aL=1-Math.exp(-2*Math.PI*240/sr), aH=1-Math.exp(-2*Math.PI*4200/sr);
+   var gL=Math.pow(10,masterState.eqLow/20)-1, gM=Math.pow(10,masterState.eqMid/20)-1, gH=Math.pow(10,masterState.eqHigh/20)-1;
+   var lpL=0, lpM=0, lpH=0;
+   for(i=0;i<len;i++){
+    var x0=mix[i];
+    lpL+=aL*(x0-lpL); lpM+=(1-Math.exp(-2*Math.PI*1000/sr))*(x0-lpM); lpH+=aH*(x0-lpH);
+    mix[i]=x0 + gL*lpL + gM*(lpM-lpL)*0.8 + gH*(x0-lpH);
+   }
+  }
+  if(masterState.compOn&&masterState.compAmt>0){
+   var thr=Math.pow(10,mstCompThreshold()/20), ratio=mstCompRatio();
+   var atk=Math.exp(-1/(0.008*sr)), rel=Math.exp(-1/(0.24*sr)), env=0, gr=1;
+   for(i=0;i<len;i++){
+    var ax=Math.abs(mix[i]);
+    env=ax>env?atk*env+(1-atk)*ax:rel*env+(1-rel)*ax;
+    var target=1;
+    if(env>thr){ var over=20*Math.log10(env/thr); var red=over*(1-1/ratio); target=Math.pow(10,-red/20); }
+    gr+= (target<gr?0.35:0.02)*(target-gr);
+    mix[i]*=gr;
+   }
+  }
+  var mk=Math.pow(10,mstMakeupDb()/20);
+  if(mk!==1){ for(i=0;i<len;i++)mix[i]*=mk; }
+ }
  if(!noReverb&&masterState.revOn&&masterState.revAmt>0){
   var dry=mix.slice(), wetR=(masterState.revAmt/100)*0.5;
   var combs=[1557,1617,1491,1422].map(function(dl){ return {buf:new Float32Array(Math.max(1,Math.round(dl*0.8*(sr/44100)))),idx:0,store:0}; });
@@ -1520,30 +1734,39 @@ function updateLiveFxParams(){
  if(fxLive.delay){ fxLive.delay.delayTime.setTargetAtTime(Math.max(0.02,Math.min(1.2,fxState.delayTime/1000)),t,0.03); fxLive.delayFb.gain.setTargetAtTime(Math.max(0,Math.min(0.82,fxState.delayFb/100)),t,0.03); fxLive.delayWet.gain.setTargetAtTime((fxState.delayMix/100)*0.7,t,0.03); }
  if(fxLive.reverbWet){ fxLive.reverbWet.gain.setTargetAtTime((fxState.reverbAmt/100)*0.85,t,0.03); }
 }
-var masterBus=null, limiterNode=null, masterRevConv=null, masterRevWet=null;
+var masterBus=null, limiterNode=null, masterRevConv=null, masterRevWet=null, liveMasterChain=null;
 function wireMasterBus(){
- /* (Re)build the live master bus: master gain -> limiter (when on)
+ /* (Re)build the live master bus: master gain -> mastering chain
+    (EQ -> compressor -> loudness -> width) -> limiter (when on)
     -> masterBus -> analyser -> out, with the master reverb as a
-    parallel send from the master gain into the same bus. Called on
-    context creation and whenever a master control changes. */
+    parallel send from the master gain into the limiter input.
+    Called on context creation and whenever a mastering toggle or
+    preset changes; slider moves update the chain in place via
+    updateLiveMasterParams(). */
  if(!audioCtx||!master||!masterBus)return;
  try{master.disconnect();}catch(e){}
+ if(liveMasterChain){ liveMasterChain.nodes.forEach(function(n){ try{n.disconnect();}catch(e){} }); liveMasterChain=null; }
  if(limiterNode){ try{limiterNode.disconnect();}catch(e){} limiterNode=null; }
  if(masterRevConv){ try{masterRevConv.disconnect();}catch(e){} masterRevConv=null; }
  if(masterRevWet){ try{masterRevWet.disconnect();}catch(e){} masterRevWet=null; }
- var head=masterBus;
+ liveMasterChain=buildMasterChain(audioCtx,master);
+ var head=liveMasterChain.out;
  if(masterState.limiterOn){
   limiterNode=audioCtx.createDynamicsCompressor();
   limiterNode.threshold.value=-2; limiterNode.knee.value=0; limiterNode.ratio.value=20; limiterNode.attack.value=0.002; limiterNode.release.value=0.18;
-  master.connect(limiterNode); limiterNode.connect(masterBus); head=limiterNode;
+  head.connect(limiterNode); limiterNode.connect(masterBus);
  }else{
-  master.connect(masterBus);
+  head.connect(masterBus);
  }
  if(masterState.revOn&&masterState.revAmt>0){
   masterRevConv=audioCtx.createConvolver(); masterRevConv.buffer=makeImpulse(audioCtx,1.6);
   masterRevWet=audioCtx.createGain(); masterRevWet.gain.value=(masterState.revAmt/100)*0.55;
-  master.connect(masterRevConv); masterRevConv.connect(masterRevWet); masterRevWet.connect(limiterNode||masterBus);
+  master.connect(masterRevConv); masterRevConv.connect(masterRevWet); masterRevWet.connect(limiterNode||head);
  }
+}
+function updateLiveMasterParams(){
+ if(!audioCtx||!liveMasterChain)return;
+ applyMasterChainParams(liveMasterChain,audioCtx);
 }
 function ensureCtx(){
  if(audioCtx){if(audioCtx.state==='suspended')audioCtx.resume();return;}
@@ -2029,6 +2252,12 @@ function drawViz(){
    c.strokeStyle='#e8a33a';c.lineWidth=2;c.beginPath();
    for(var i=0;i<data.length;i+=8){var x=i/data.length*w,y=(data[i]/255)*h; i===0?c.moveTo(x,y):c.lineTo(x,y);}
    c.stroke();
+   /* Loudness meter feed: peak + RMS (shown as approx. LUFS) of the
+      mastered output the analyser is watching. */
+   var pk=0,sum=0,cnt=0;
+   for(var j=0;j<data.length;j+=4){var v=(data[j]-128)/128,av=Math.abs(v); if(av>pk)pk=av; sum+=v*v; cnt++;}
+   meterPeakDb=pk>0.0001?Math.max(-60,20*Math.log(pk)/Math.LN10):-60;
+   meterRmsDb=cnt>0?Math.max(-60,20*Math.log(Math.sqrt(sum/cnt))/Math.LN10-3):-60;
   } else { c.strokeStyle='#5a4632';c.beginPath();c.moveTo(0,h/2);c.lineTo(w,h/2);c.stroke(); }
  }
  frame();
@@ -2220,25 +2449,124 @@ function fxNamesList(){
  if(fxState.filterOn)names.push('Filter');
  return names;
 }
-/* ---------- Master bus controls ---------- */
+/* ---------- Mastering controls ---------- */
 var masterLimToggleEl=document.getElementById('masterLimToggle');
 var masterRevToggleEl=document.getElementById('masterRevToggle');
 var masterRevAmtEl=document.getElementById('masterRevAmt');
 var masterRevAmtOutEl=document.getElementById('masterRevAmtOut');
 var masterLimStatusEl=document.getElementById('masterLimStatus');
 var masterStatusEl=document.getElementById('masterStatus');
+var mstOnToggleEl=document.getElementById('mstOnToggle');
+var mstOnLabelEl=document.getElementById('mstOnLabel');
+var mstPresetNameEl=document.getElementById('mstPresetName');
+var mstEqToggleEl=document.getElementById('mstEqToggle');
+var mstEqLowEl=document.getElementById('mstEqLow'), mstEqMidEl=document.getElementById('mstEqMid'), mstEqHighEl=document.getElementById('mstEqHigh');
+var mstEqLowOutEl=document.getElementById('mstEqLowOut'), mstEqMidOutEl=document.getElementById('mstEqMidOut'), mstEqHighOutEl=document.getElementById('mstEqHighOut');
+var mstCompToggleEl=document.getElementById('mstCompToggle');
+var mstCompAmtEl=document.getElementById('mstCompAmt'), mstCompAmtOutEl=document.getElementById('mstCompAmtOut'), mstCompStatusEl=document.getElementById('mstCompStatus');
+var mstLoudEl=document.getElementById('mstLoud'), mstLoudOutEl=document.getElementById('mstLoudOut'), mstLoudStatusEl=document.getElementById('mstLoudStatus');
+var mstWidthEl=document.getElementById('mstWidth'), mstWidthOutEl=document.getElementById('mstWidthOut'), mstWidthStatusEl=document.getElementById('mstWidthStatus');
+function mstDbLabel(v){ return (v>0?'+':'')+v+' dB'; }
+function mstPresetLabel(){
+ if(masterState.preset==='off')return 'Off';
+ if(masterState.preset==='custom')return 'Custom';
+ var p=MST_PRESETS[masterState.preset]; return p?p.label:'Custom';
+}
 function updateMasterUI(){
  if(masterLimToggleEl)masterLimToggleEl.checked=!!masterState.limiterOn;
  if(masterRevToggleEl)masterRevToggleEl.checked=!!masterState.revOn;
  if(masterRevAmtEl)masterRevAmtEl.value=masterState.revAmt;
  if(masterRevAmtOutEl)masterRevAmtOutEl.textContent=masterState.revAmt+'%';
  if(masterLimStatusEl)masterLimStatusEl.textContent=masterState.limiterOn?'Limiter on — peaks caught at −2 dB.':'Limiter off — peaks can clip on the loudest grooves.';
- if(masterStatusEl)masterStatusEl.textContent='Master: limiter '+(masterState.limiterOn?'on':'off')+' · reverb '+(masterState.revOn?(masterState.revAmt+'%'):'off')+'.';
+ if(mstOnToggleEl)mstOnToggleEl.checked=!!masterState.mstOn;
+ if(mstOnLabelEl)mstOnLabelEl.textContent=masterState.mstOn?'Mastering is on':'Mastering is off — chain bypassed';
+ if(mstPresetNameEl)mstPresetNameEl.textContent='Preset: '+mstPresetLabel();
+ document.querySelectorAll('.mst-chip').forEach(function(ch){ ch.classList.toggle('active',ch.dataset.mstPreset===masterState.preset); });
+ if(mstEqToggleEl)mstEqToggleEl.checked=!!masterState.eqOn;
+ if(mstEqLowEl)mstEqLowEl.value=masterState.eqLow;
+ if(mstEqMidEl)mstEqMidEl.value=masterState.eqMid;
+ if(mstEqHighEl)mstEqHighEl.value=masterState.eqHigh;
+ if(mstEqLowOutEl)mstEqLowOutEl.textContent=mstDbLabel(masterState.eqLow);
+ if(mstEqMidOutEl)mstEqMidOutEl.textContent=mstDbLabel(masterState.eqMid);
+ if(mstEqHighOutEl)mstEqHighOutEl.textContent=mstDbLabel(masterState.eqHigh);
+ if(mstCompToggleEl)mstCompToggleEl.checked=!!masterState.compOn;
+ if(mstCompAmtEl)mstCompAmtEl.value=masterState.compAmt;
+ if(mstCompAmtOutEl)mstCompAmtOutEl.textContent=masterState.compAmt+'%';
+ if(mstCompStatusEl)mstCompStatusEl.textContent=masterState.compOn?('Threshold '+Math.round(mstCompThreshold())+' dB · ratio '+mstCompRatio().toFixed(1)+':1.'):'Compressor off — dynamics pass through untouched.';
+ if(mstLoudEl)mstLoudEl.value=masterState.loud;
+ if(mstLoudOutEl)mstLoudOutEl.textContent='−'+Math.abs(masterState.loud)+' LUFS';
+ if(mstLoudStatusEl)mstLoudStatusEl.textContent='Makeup gain '+(mstMakeupDb()>0?'+':'')+mstMakeupDb()+' dB into the limiter.'+(masterState.loud===-14?' The streaming standard.':masterState.loud>-14?' Hotter than streaming — services will turn it down.':' Quieter and more dynamic than streaming.');
+ if(mstWidthEl)mstWidthEl.value=masterState.width;
+ if(mstWidthOutEl)mstWidthOutEl.textContent=masterState.width+'%';
+ if(mstWidthStatusEl)mstWidthStatusEl.textContent=masterState.width===50?'50% is the natural stereo image.':masterState.width<50?'Narrower — tighter, more mono-strong.':'Wider — hats, shakers and pads spread out.';
+ if(masterStatusEl)masterStatusEl.textContent=!masterState.mstOn
+  ? 'Mastering off — limiter '+(masterState.limiterOn?'on':'off')+' · reverb '+(masterState.revOn?(masterState.revAmt+'%'):'off')+'.'
+  : 'Mastering: '+mstPresetLabel()+' · EQ '+masterState.eqLow+' / '+masterState.eqMid+' / '+masterState.eqHigh+' dB · comp '+(masterState.compOn?masterState.compAmt+'%':'off')+' · −'+Math.abs(masterState.loud)+' LUFS · width '+masterState.width+'% · limiter '+(masterState.limiterOn?'on':'off')+' · reverb '+(masterState.revOn?(masterState.revAmt+'%'):'off')+'.';
 }
-if(masterLimToggleEl)masterLimToggleEl.addEventListener('change',function(){ masterState.limiterOn=masterLimToggleEl.checked; updateMasterUI(); wireMasterBus(); toast(masterState.limiterOn?'Master limiter on':'Master limiter off'); });
+function mstMarkCustom(){
+ if(masterState.preset!=='off'&&masterState.preset!=='custom'){ masterState.preset='custom'; }
+ if(!masterState.mstOn&&masterState.preset==='off')masterState.preset='custom';
+}
+function applyMstPreset(id){
+ if(id==='off'){
+  masterState.preset='off'; masterState.mstOn=false;
+  updateMasterUI(); updateLiveMasterParams();
+  toast('Mastering off — limiter and reverb still yours to use');
+  return;
+ }
+ var p=MST_PRESETS[id]; if(!p)return;
+ masterState.preset=id; masterState.mstOn=true; masterState.limiterOn=true;
+ masterState.eqOn=true; masterState.eqLow=p.eqLow; masterState.eqMid=p.eqMid; masterState.eqHigh=p.eqHigh;
+ masterState.compOn=true; masterState.compAmt=p.compAmt;
+ masterState.loud=p.loud; masterState.width=p.width;
+ updateMasterUI(); wireMasterBus();
+ toast('Mastering preset: '+p.label);
+}
+document.querySelectorAll('.mst-chip').forEach(function(ch){
+ ch.addEventListener('click',function(){ applyMstPreset(ch.dataset.mstPreset); });
+});
+if(mstOnToggleEl)mstOnToggleEl.addEventListener('change',function(){
+ masterState.mstOn=mstOnToggleEl.checked;
+ if(masterState.mstOn&&masterState.preset==='off')masterState.preset='custom';
+ if(!masterState.mstOn)masterState.preset='off';
+ updateMasterUI(); updateLiveMasterParams();
+ toast(masterState.mstOn?'Mastering on':'Mastering off');
+});
+if(masterLimToggleEl)masterLimToggleEl.addEventListener('change',function(){ masterState.limiterOn=masterLimToggleEl.checked; mstMarkCustom(); updateMasterUI(); wireMasterBus(); toast(masterState.limiterOn?'Master limiter on':'Master limiter off'); });
 if(masterRevToggleEl)masterRevToggleEl.addEventListener('change',function(){ masterState.revOn=masterRevToggleEl.checked; updateMasterUI(); wireMasterBus(); toast(masterState.revOn?'Master reverb on':'Master reverb off'); });
 if(masterRevAmtEl)masterRevAmtEl.addEventListener('input',function(){ masterState.revAmt=parseInt(masterRevAmtEl.value,10)||0; if(masterRevWet&&audioCtx)masterRevWet.gain.setTargetAtTime((masterState.revAmt/100)*0.55,audioCtx.currentTime,0.03); updateMasterUI(); });
+if(mstEqToggleEl)mstEqToggleEl.addEventListener('change',function(){ masterState.eqOn=mstEqToggleEl.checked; mstMarkCustom(); updateMasterUI(); updateLiveMasterParams(); toast(masterState.eqOn?'Mastering EQ on':'Mastering EQ off'); });
+function mstEqInput(key,el){ if(!el)return; el.addEventListener('input',function(){ masterState[key]=parseInt(el.value,10)||0; mstMarkCustom(); if(!masterState.mstOn){masterState.mstOn=true;} updateMasterUI(); updateLiveMasterParams(); }); }
+mstEqInput('eqLow',mstEqLowEl); mstEqInput('eqMid',mstEqMidEl); mstEqInput('eqHigh',mstEqHighEl);
+if(mstCompToggleEl)mstCompToggleEl.addEventListener('change',function(){ masterState.compOn=mstCompToggleEl.checked; mstMarkCustom(); updateMasterUI(); updateLiveMasterParams(); toast(masterState.compOn?'Mastering compressor on':'Mastering compressor off'); });
+if(mstCompAmtEl)mstCompAmtEl.addEventListener('input',function(){ masterState.compAmt=parseInt(mstCompAmtEl.value,10)||0; mstMarkCustom(); if(!masterState.mstOn){masterState.mstOn=true;} updateMasterUI(); updateLiveMasterParams(); });
+if(mstLoudEl)mstLoudEl.addEventListener('input',function(){ masterState.loud=parseInt(mstLoudEl.value,10)||-14; mstMarkCustom(); if(!masterState.mstOn){masterState.mstOn=true;} updateMasterUI(); updateLiveMasterParams(); });
+if(mstWidthEl)mstWidthEl.addEventListener('input',function(){ masterState.width=parseInt(mstWidthEl.value,10)||0; mstMarkCustom(); if(!masterState.mstOn){masterState.mstOn=true;} updateMasterUI(); updateLiveMasterParams(); });
 updateMasterUI();
+/* ---------- Loudness meter readout ---------- */
+var mstPeakFillEl=document.getElementById('mstPeakFill'), mstRmsFillEl=document.getElementById('mstRmsFill');
+var mstPeakOutEl2=document.getElementById('mstPeakOut'), mstRmsOutEl=document.getElementById('mstRmsOut');
+var mstMeterNoteEl=document.getElementById('mstMeterNote'), mstGrOutEl=document.getElementById('mstGrOut');
+function meterPct(db){ return Math.max(0,Math.min(100,(db+60)/60*100)); }
+setInterval(function(){
+ if(!state.playing){ meterPeakDb=Math.max(-60,meterPeakDb-4); meterRmsDb=Math.max(-60,meterRmsDb-4); }
+ if(mstPeakFillEl){ mstPeakFillEl.style.width=meterPct(meterPeakDb)+'%'; mstPeakFillEl.classList.toggle('hot',meterPeakDb>-3); }
+ if(mstRmsFillEl){ mstRmsFillEl.style.width=meterPct(meterRmsDb)+'%'; mstRmsFillEl.classList.toggle('hot',meterRmsDb>-6); }
+ if(mstPeakOutEl2)mstPeakOutEl2.textContent=meterPeakDb<=-59.9?'— dB':(meterPeakDb.toFixed(1)+' dB');
+ if(mstRmsOutEl)mstRmsOutEl.textContent=meterRmsDb<=-59.9?'— LUFS':('≈ '+meterRmsDb.toFixed(1)+' LUFS');
+ if(mstMeterNoteEl){
+  if(!state.playing)mstMeterNoteEl.textContent='Press Play and the meter wakes up.';
+  else if(meterPeakDb>-1)mstMeterNoteEl.textContent='Peaks are kissing 0 dB — the limiter is working hard. Ease the loudness target or EQ down.';
+  else if(Math.abs(meterRmsDb-masterState.loud)<=1.5)mstMeterNoteEl.textContent='Right on your −'+Math.abs(masterState.loud)+' LUFS target. This is a finished master level.';
+  else if(meterRmsDb<masterState.loud-1.5)mstMeterNoteEl.textContent='Under your −'+Math.abs(masterState.loud)+' LUFS target — a quiet or sparse passage, or room to push the loudness up.';
+  else mstMeterNoteEl.textContent='Over your −'+Math.abs(masterState.loud)+' LUFS target on this passage — loud sections sit hot, quiet ones breathe.';
+ }
+ if(mstGrOutEl){
+  var grC=(liveMasterChain&&typeof liveMasterChain.comp.reduction==='number')?liveMasterChain.comp.reduction:0;
+  var grL=(limiterNode&&typeof limiterNode.reduction==='number')?limiterNode.reduction:0;
+  mstGrOutEl.textContent=state.playing?('Gain reduction: compressor '+grC.toFixed(1)+' dB · limiter '+grL.toFixed(1)+' dB.'):'Gain reduction: —';
+ }
+},140);
 document.getElementById('clearBtn').addEventListener('click',function(){TRACKS.forEach(function(t){state.pattern[t.id]=new Array(16).fill(0);});renderSeq();toast('Cleared — tap steps to build from silence');});
 document.getElementById('demoBtn').addEventListener('click',function(){loadPreset(PRESETS[0]);toast('Moyo Roots restored');});
 document.getElementById('generateBtn').addEventListener('click',function(){
@@ -2630,7 +2958,7 @@ function startStemExport(format){
   if(idx>=tracks.length){
    cleanup();
    if(doneCount){
-    status.textContent='Downloaded '+doneCount+' stem'+(doneCount===1?'':'s')+' ('+ext.toUpperCase()+') — one numbered file per instrument (01, 02, 03… in kit order, so they sort neatly in BandLab and FL Studio Mobile), '+bars+' bars each at '+state.bpm+' BPM, all starting at the same point and sample-aligned.'+(fxAnyOn()?' Effects included on each stem: '+fxNamesList().join(', ')+'.':'')+' The master limiter protected each stem; the master reverb stays off stems so you can add your own space in the DAW. Line them all up at bar 1 and mix each one separately.'+(failed.length?' Could not render: '+failed.join(', ')+'.':'');
+    status.textContent='Downloaded '+doneCount+' stem'+(doneCount===1?'':'s')+' ('+ext.toUpperCase()+') — one numbered file per instrument (01, 02, 03… in kit order, so they sort neatly in BandLab and FL Studio Mobile), '+bars+' bars each at '+state.bpm+' BPM, all starting at the same point and sample-aligned.'+(fxAnyOn()?' Effects included on each stem: '+fxNamesList().join(', ')+'.':'')+' The master limiter protected each stem; mastering and the master reverb stay off stems so you can add your own finish and space in the DAW. Line them all up at bar 1 and mix each one separately.'+(failed.length?' Could not render: '+failed.join(', ')+'.':'');
     toast('Stems downloaded');
    }else{
     status.textContent='Stem export failed in this browser — please try again.';
@@ -3559,7 +3887,7 @@ function encodeBeatForShare(beat){
   sw:beat.swing, vo:beat.vol, bl:beat.blend, pk:beat.pack, pat:pat, mel:beat.mel, bn:beat.bassN,
   mu:TRACKS.map(function(t){return beat.muted[t.id]?1:0;}).join(''),
   vr:beat.variation||'full', hu:(typeof beat.humanize==='number'?beat.humanize:35), bc:beat.bassCounter?1:0,
-  vl:beat.vel||{}, mx:[(beat.master&&beat.master.limiterOn)?1:0,(beat.master&&beat.master.revOn)?1:0,(beat.master&&typeof beat.master.revAmt==='number')?beat.master.revAmt:20], sc:beat.section||'A', fa:(beat.fillAuto===false)?0:1,
+  vl:beat.vel||{}, mx:[(beat.master&&beat.master.limiterOn)?1:0,(beat.master&&beat.master.revOn)?1:0,(beat.master&&typeof beat.master.revAmt==='number')?beat.master.revAmt:20,(beat.master&&beat.master.mstOn===false)?0:1,(beat.master&&typeof beat.master.eqLow==='number')?beat.master.eqLow:0,(beat.master&&typeof beat.master.eqMid==='number')?beat.master.eqMid:0,(beat.master&&typeof beat.master.eqHigh==='number')?beat.master.eqHigh:0,(beat.master&&beat.master.compOn===false)?0:1,(beat.master&&typeof beat.master.compAmt==='number')?beat.master.compAmt:30,(beat.master&&typeof beat.master.loud==='number')?beat.master.loud:-14,(beat.master&&typeof beat.master.width==='number')?beat.master.width:50,Math.max(0,MST_PRESET_IDS.indexOf((beat.master&&beat.master.preset)||'custom')),(beat.master&&beat.master.eqOn===false)?0:1], sc:beat.section||'A', fa:(beat.fillAuto===false)?0:1,
   te:beat.tagEnabled?1:0, tv:beat.tagVolume, ts:beat.tagSource,
   fx:[(beat.fx&&beat.fx.reverbOn)?1:0,(beat.fx&&beat.fx.reverbAmt!=null)?beat.fx.reverbAmt:35,(beat.fx&&beat.fx.reverbRoom)||'medium',(beat.fx&&beat.fx.delayOn)?1:0,(beat.fx&&beat.fx.delayTime!=null)?beat.fx.delayTime:280,(beat.fx&&beat.fx.delayFb!=null)?beat.fx.delayFb:35,(beat.fx&&beat.fx.delayMix!=null)?beat.fx.delayMix:25,(beat.fx&&beat.fx.filterOn)?1:0,(beat.fx&&beat.fx.filterCutoff!=null)?beat.fx.filterCutoff:6500,(beat.fx&&beat.fx.filterReso!=null)?beat.fx.filterReso:4.1],
   arr:(beat.arrangement||[]).map(function(s){return [s.type,s.bars,s.groove,s.bpm,s.energy];}),
@@ -3601,7 +3929,7 @@ function decodeSharedBeat(str){
   pack:(typeof p.pk==='string'&&PACK_INFO[p.pk])?p.pk:'classic',
   variation:(typeof p.vr==='string'&&VARIATION_NAMES[p.vr])?p.vr:'full', humanize:shareClamp(p.hu,0,60,35), bassCounter:!!p.bc,
   vel:(p.vl&&typeof p.vl==='object')?p.vl:undefined,
-  master:(Array.isArray(p.mx)&&p.mx.length>=3)?{limiterOn:!!p.mx[0],revOn:!!p.mx[1],revAmt:shareClamp(p.mx[2],0,100,20)}:undefined,
+  master:(Array.isArray(p.mx)&&p.mx.length>=3)?{limiterOn:!!p.mx[0],revOn:!!p.mx[1],revAmt:shareClamp(p.mx[2],0,100,20),mstOn:p.mx.length>=4?!!p.mx[3]:true,eqLow:shareClamp(p.mx[4],-12,12,0),eqMid:shareClamp(p.mx[5],-12,12,0),eqHigh:shareClamp(p.mx[6],-12,12,0),compOn:p.mx.length>=8?!!p.mx[7]:true,compAmt:shareClamp(p.mx[8],0,100,30),loud:shareClamp(p.mx[9],-24,-8,-14),width:shareClamp(p.mx[10],0,100,50),preset:(p.mx.length>=12&&MST_PRESET_IDS[p.mx[11]])?MST_PRESET_IDS[p.mx[11]]:'custom',eqOn:p.mx.length>=13?!!p.mx[12]:true}:undefined,
   section:(p.sc==='B'||p.sc==='drop')?p.sc:'A', fillAuto:p.fa!==0,
   pattern:pattern,
   mel:shareNumList(p.mel),
