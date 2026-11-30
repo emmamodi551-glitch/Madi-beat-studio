@@ -242,6 +242,13 @@ canvas#viz{width:100%;height:54px;display:block;background:#1d150c;border-radius
 .arr-totals{font-family:"DM Mono",monospace;font-weight:500;margin:16px 0 0;font-size:.98rem}
 .arr-totals b{color:var(--terra)}
 .arr-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+/* Competitive arrangement preset */
+.arr-preset{display:grid;grid-template-columns:1fr auto;gap:4px 18px;align-items:center;border:1.5px solid var(--terra);background:var(--surface2);border-radius:16px;padding:16px 18px;margin:0 0 16px}
+.arr-preset h3{font-size:1.28rem;margin:0 0 4px}
+.arr-preset p{margin:0;color:var(--muted);font-size:.94rem}
+.arr-preset .btn{white-space:nowrap}
+.arr-preset-status{grid-column:1/-1;margin:8px 0 0!important;color:var(--ink)!important;font-size:.92rem;font-weight:600;min-height:1.2em}
+@media(max-width:560px){.arr-preset{grid-template-columns:1fr}.arr-preset .btn{width:100%}}
 @media(max-width:900px){.arr-fields{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.arr-timeline{flex-wrap:wrap}.arr-seg{flex:1 1 38%}.arr-fields{grid-template-columns:1fr 1fr}.arr-add select{min-width:0;flex:1}.arr-add .btn{flex:1}}
 /* Vocal recording */
@@ -580,7 +587,15 @@ html.unlocked #passGate{display:none}
   <!-- SONG ARRANGEMENT -->
   <section class="card" aria-label="Song arrangement">
     <h2>Song arrangement</h2>
-    <p class="sub">Build the whole song here instead of stitching loops together later. Each section has its own length in bars, its own groove, tempo and energy — full, sparse, or drums only. Reorder sections with the arrow buttons, and save the arrangement with your beat in My saved beats above.</p>
+    <p class="sub">Build the whole song here instead of stitching loops together later. Each section has its own length in bars, its own groove, tempo and energy — full, sparse, or drums only. Reorder sections with the arrow buttons, and save the arrangement with your beat in My saved beats above. In a hurry? Load the Competitive arrangement below — a full contest-ready song in one tap.</p>
+    <div class="arr-preset">
+      <div>
+        <h3>🏆 Competitive arrangement</h3>
+        <p>One tap loads a full song built to compete: <strong>Intro → Chorus → Verse → Chorus → Verse → Chorus → Verse → Chorus → Outro</strong> — 88 bars at 100 BPM, about <strong>3:31</strong> of music, well past 2:17. The Intro opens sparse on Opari Sunrise, your own beat carries every 16-bar verse at full energy, the Dufile Groove lifts every chorus, and the Outro strips back to drums only — so the song builds and breathes instead of looping flat. It replaces the arrangement below; your sequencer beat itself is untouched, and you can still edit, reorder or remove any section afterwards.</p>
+      </div>
+      <button id="arrCompetitiveBtn" class="btn btn-primary" type="button">Load Competitive arrangement</button>
+      <p class="arr-preset-status" id="arrCompetitiveStatus" role="status"></p>
+    </div>
     <div class="arr-timeline" id="arrTimeline" aria-label="Arrangement timeline"></div>
     <div class="arr-list" id="arrList"></div>
     <div class="arr-add">
@@ -3514,6 +3529,47 @@ if(arrAddBtn)arrAddBtn.addEventListener('click',function(){
  arrangement.push(mkSection(type,bars,'current',energy));
  renderArrangement();
  toast(type+' section added');
+});
+/* ----- Competitive arrangement preset -----
+   One tap loads Emmanuel's competition structure — Intro, Chorus,
+   Verse, Chorus, Verse, Chorus, Verse, Chorus, Outro — 88 bars in
+   total. Every section is set to 100 BPM, so the song runs about
+   3:31 of music (88 bars × 2.4s), comfortably past 2:17. The Intro
+   opens sparse on Opari Sunrise, the verses run the beat currently
+   on the sequencer at full energy, every chorus switches to the
+   Dufile Groove at full energy for the lift, and the Outro strips
+   the sequencer beat back to drums only. Only the arrangement is
+   replaced — the sequencer pattern itself is never touched — and
+   the result flows into Play arrangement, the full-song WAV/MP3
+   exports, saved beats and share links like any other arrangement. */
+function competitiveArrangement(){
+ return [
+  mkSection('Intro',4,'opari','sparse'),
+  mkSection('Chorus',8,'dufile','full'),
+  mkSection('Verse',16,'current','full'),
+  mkSection('Chorus',8,'dufile','full'),
+  mkSection('Verse',16,'current','full'),
+  mkSection('Chorus',8,'dufile','full'),
+  mkSection('Verse',16,'current','full'),
+  mkSection('Chorus',8,'dufile','full'),
+  mkSection('Outro',4,'current','drums')
+ ];
+}
+var arrCompetitiveBtn=document.getElementById('arrCompetitiveBtn');
+var arrCompetitiveStatus=document.getElementById('arrCompetitiveStatus');
+if(arrCompetitiveBtn)arrCompetitiveBtn.addEventListener('click',function(){
+ if(arrPlay.playing)stopArrangement();
+ /* Set the studio tempo to 100 BPM first, so every section the
+    preset creates (mkSection reads state.bpm) runs at 100 BPM. */
+ state.bpm=100;
+ var bpmEl=document.getElementById('bpm'); if(bpmEl)bpmEl.value=100;
+ var bpmOutEl=document.getElementById('bpmOut'); if(bpmOutEl)bpmOutEl.textContent='100 BPM';
+ arrangement=competitiveArrangement();
+ renderArrangement();
+ var tot=arrTotals(), musicSecs=0;
+ arrangement.forEach(function(s){ musicSecs+=secSeconds(s); });
+ if(arrCompetitiveStatus)arrCompetitiveStatus.textContent='Competitive arrangement loaded — 9 sections, '+tot.bars+' bars, about '+fmtDur(musicSecs)+' of music at 100 BPM, well past 2:17. Press Play arrangement below to hear the whole song, or export it as a full-song WAV or MP3.';
+ toast('Competitive arrangement loaded — 88 bars, about 3:31');
 });
 /* ----- arrangement playback ----- */
 var arrPlay={playing:false,secIdx:0,bar:0,step:0,nextTime:0,timer:null,queue:[]};
