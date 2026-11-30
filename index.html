@@ -322,6 +322,20 @@ canvas#viz{width:100%;height:54px;display:block;background:#1d150c;border-radius
 .tp-hide{background:transparent;border-color:rgba(253,243,224,.4);color:#fdf3e0;min-height:48px;flex:1 1 100%}
 .tp-paused-note{margin:10px 0 0;font-size:.98rem;font-weight:700;color:#f5c86e}
 .tp-paused-note[hidden]{display:none}
+/* Teleprompter "Take saved" confirmation (after Stop on the teleprompter) */
+.tp-overlay.tp-saved-mode .tp-rec-ui{display:none!important}
+.tp-saved{margin:auto 0;text-align:center;padding:30px 20px;border:1.5px solid rgba(253,243,224,.25);border-radius:20px;background:rgba(253,243,224,.06)}
+.tp-saved[hidden]{display:none}
+.tp-saved-badge{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;background:#5f6f2a;color:#fff;display:grid;place-items:center;font-size:2rem;font-weight:800;line-height:1}
+.tp-saved h2{font-size:2.1rem;color:#fff}
+.tp-saved-name{font-family:"Bricolage Grotesque",sans-serif;font-size:1.4rem;font-weight:700;color:#f5c86e;margin:10px 0 0;overflow-wrap:anywhere;min-height:1.2em}
+.tp-saved-note{color:rgba(253,243,224,.88);margin:10px auto 0;max-width:46ch;font-size:1rem}
+.tp-saved-actions{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
+.tp-saved-btn,.tp-done-btn{flex:1 1 42%;min-height:64px;font-size:1.14rem;font-weight:800;padding:12px 10px}
+.tp-done-btn{background:#fdf3e0;border:2px solid #fdf3e0;color:#17100a}
+.tp-saved-btn:disabled{opacity:.5;cursor:default}
+.tp-saved-sub{color:rgba(253,243,224,.65);font-size:.88rem;margin:14px 0 0}
+@media(max-width:560px){.tp-saved-actions .tp-saved-btn,.tp-saved-actions .tp-done-btn{flex:1 1 100%}}
 .tp-pill{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:61;background:var(--terra);border-color:var(--terra);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .tp-pill[hidden]{display:none}
 @media(max-width:560px){.tp-overlay{padding-left:14px;padding-right:14px}.tp-seg span{display:none}.tp-sec-pill{font-size:1.1rem}.tp-controls .tp-pause-btn,.tp-controls .tp-stop-btn{font-size:.95rem;min-height:52px}}
@@ -837,20 +851,20 @@ Till the drums fade away, make we dance, make we turn</textarea>
 </div>
 <!-- SING-ALONG TELEPROMPTER (shown while recording vocals) -->
 <div id="tpOverlay" class="tp-overlay" hidden role="dialog" aria-label="Sing-along lyrics view">
-  <div class="tp-strip" id="tpStrip" aria-hidden="true"></div>
-  <div class="tp-controls tp-controls-top" role="group" aria-label="Recording controls — always visible">
+  <div class="tp-strip tp-rec-ui" id="tpStrip" aria-hidden="true"></div>
+  <div class="tp-controls tp-controls-top tp-rec-ui" role="group" aria-label="Recording controls — always visible">
     <button class="btn tp-pause-btn" type="button" aria-pressed="false">❚❚ Pause beat</button>
     <button class="btn btn-record tp-stop-btn" type="button">■ Stop recording</button>
   </div>
-  <div class="tp-head-row">
+  <div class="tp-head-row tp-rec-ui">
     <span class="tp-sec-pill" id="tpSecPill">Intro</span>
     <span class="tp-meta" id="tpMeta">Section 1 of 1</span>
     <span class="tp-rec"><span class="rec-dot" aria-hidden="true"></span>REC&nbsp;<span id="tpRecTime">0:00</span></span>
   </div>
-  <div class="tp-prog" aria-hidden="true"><div class="tp-prog-fill" id="tpProgFill"></div></div>
-  <p class="tp-hint" id="tpHint"></p>
-  <div class="tp-lines" id="tpLines"></div>
-  <div class="tp-bottom">
+  <div class="tp-prog tp-rec-ui" aria-hidden="true"><div class="tp-prog-fill" id="tpProgFill"></div></div>
+  <p class="tp-hint tp-rec-ui" id="tpHint"></p>
+  <div class="tp-lines tp-rec-ui" id="tpLines"></div>
+  <div class="tp-bottom tp-rec-ui">
     <p class="tp-next" id="tpNext"></p>
     <div class="tp-actions">
       <button class="btn tp-pause-btn" type="button" aria-pressed="false">❚❚ Pause beat</button>
@@ -858,6 +872,17 @@ Till the drums fade away, make we dance, make we turn</textarea>
       <button id="tpHideBtn" class="btn tp-hide" type="button">Hide lyrics</button>
     </div>
     <p class="tp-paused-note" id="tpPausedNote" hidden>Beat paused — your recording is still going. Tap Play beat to bring the music and lyrics back.</p>
+  </div>
+  <div id="tpSavedPanel" class="tp-saved" hidden role="status" aria-live="polite">
+    <div class="tp-saved-badge" id="tpSavedBadge" aria-hidden="true">✓</div>
+    <h2 id="tpSavedTitle">Take saved</h2>
+    <p class="tp-saved-name" id="tpSavedName"></p>
+    <p class="tp-saved-note" id="tpSavedNote">It is safe in your takes list — play it, rename it, delete it or download it there.</p>
+    <div class="tp-saved-actions">
+      <button id="tpRerecordBtn" class="btn btn-record tp-saved-btn" type="button">● Re-record</button>
+      <button id="tpDoneBtn" class="btn tp-done-btn" type="button">Done</button>
+    </div>
+    <p class="tp-saved-sub">Re-record starts a brand-new take from the top — the saved take is never overwritten.</p>
   </div>
 </div>
 <button id="tpPill" class="btn tp-pill" type="button" hidden>🎤 Show lyrics</button>
@@ -3346,7 +3371,7 @@ function finishRecording(){
  stopRecTracks();
  if(recTimerInt){clearInterval(recTimerInt);recTimerInt=null;}
  setRecUi(false);
- if(!blob.size){if(recStatus)recStatus.textContent='That take came out empty — try recording again.';return;}
+ if(!blob.size){if(recStatus)recStatus.textContent='That take came out empty — try recording again.';tpTakeEmpty();return;}
  var rec={
   id:'vocal-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),
   name:'Vocal take '+(vocalCache.length+1),
@@ -3359,8 +3384,10 @@ function finishRecording(){
   vocalCache.unshift(rec); renderVocals();
   if(mixVocalSelect)mixVocalSelect.value=rec.id;
   if(recStatus)recStatus.textContent='“'+rec.name+'” saved on this device — play it back below, or export it mixed with the beat.';
+  tpTakeSaved(rec.name);
   toast('Vocal take saved on this device');
  }).catch(function(){
+  tpTakeSaveFailed();
   if(recStatus)recStatus.textContent='The take recorded, but this browser would not store it, so it cannot be kept. Try another browser if you need takes to persist.';
   toast('Recorded, but storage failed in this browser');
  });
@@ -4040,6 +4067,16 @@ var tpHint=document.getElementById('tpHint');
 var tpLinesEl=document.getElementById('tpLines');
 var tpNextEl=document.getElementById('tpNext');
 var tpPill=document.getElementById('tpPill');
+var tpSavedPanel=document.getElementById('tpSavedPanel');
+var tpSavedBadge=document.getElementById('tpSavedBadge');
+var tpSavedTitle=document.getElementById('tpSavedTitle');
+var tpSavedName=document.getElementById('tpSavedName');
+var tpSavedNote=document.getElementById('tpSavedNote');
+var tpRerecordBtn=document.getElementById('tpRerecordBtn');
+var tpDoneBtn=document.getElementById('tpDoneBtn');
+/* True while a teleprompter-initiated stop is being saved: the overlay
+   stays open and shows the "Take saved" panel instead of closing. */
+var tpAwaitSave=false;
 var tp={active:false,visible:false,mode:'virtual',pendingMode:'arr',startedArr:false,curSec:-1,curLine:-2,timeline:[],total:0,raf:null,startStamp:0,songStartCtx:0,metaStr:'',paused:false,frozenPos:0,pausedTagEl:false};
 function tpNow(){ return (window.performance&&performance.now)?performance.now():Date.now(); }
 function tpParseLyrics(){
@@ -4207,8 +4244,66 @@ function tpTick(){
  if(tpProgFill)tpProgFill.style.width=Math.min(100,(acc+inSec)/tp.total*100)+'%';
  tpUpdateMeta(idx,inSec);
 }
+/* ----- teleprompter "Take saved" confirmation -----
+   Pressing Stop recording on the teleprompter sets tpAwaitSave, so
+   when the take finishes the overlay stays open on a confirmation
+   panel instead of closing. finishRecording() calls tpTakeSaved /
+   tpTakeEmpty / tpTakeSaveFailed once the take is stored (each new
+   take is stored under its own fresh id, so re-recording never
+   overwrites an earlier take). Re-record closes the panel, stops
+   the beat and presses the studio Record button again, so a fresh
+   take starts with the teleprompter and the beat from the top;
+   Done simply closes the teleprompter. */
+function tpSavedMode(on){
+ if(!tpOverlay)return;
+ tpOverlay.classList.toggle('tp-saved-mode',!!on);
+ if(tpSavedPanel)tpSavedPanel.hidden=!on;
+}
+function tpShowSaving(){
+ if(!tpSavedPanel)return;
+ tpSavedMode(true);
+ if(tpSavedBadge)tpSavedBadge.textContent='…';
+ if(tpSavedTitle)tpSavedTitle.textContent='Saving your take…';
+ if(tpSavedName)tpSavedName.textContent='';
+ if(tpSavedNote)tpSavedNote.textContent='Keep this screen open for a second while the take is stored on this device.';
+ if(tpRerecordBtn)tpRerecordBtn.disabled=true;
+}
+function tpTakeSaved(name){
+ if(!tpAwaitSave)return;
+ tpAwaitSave=false;
+ if(!tp.active||!tpSavedPanel)return;
+ tpSavedMode(true);
+ if(tpSavedBadge)tpSavedBadge.textContent='✓';
+ if(tpSavedTitle)tpSavedTitle.textContent='Take saved';
+ if(tpSavedName)tpSavedName.textContent='“'+name+'”';
+ if(tpSavedNote)tpSavedNote.textContent='It is safe in your takes list below — play it, rename it, delete it or download it there. Re-recording starts a fresh take and never overwrites this one.';
+ if(tpRerecordBtn)tpRerecordBtn.disabled=false;
+}
+function tpTakeEmpty(){
+ if(!tpAwaitSave)return;
+ tpAwaitSave=false;
+ if(!tp.active||!tpSavedPanel)return;
+ tpSavedMode(true);
+ if(tpSavedBadge)tpSavedBadge.textContent='!';
+ if(tpSavedTitle)tpSavedTitle.textContent='That take came out empty';
+ if(tpSavedName)tpSavedName.textContent='';
+ if(tpSavedNote)tpSavedNote.textContent='Nothing was saved that time. Tap Re-record to try again from the top, or Done to close.';
+ if(tpRerecordBtn)tpRerecordBtn.disabled=false;
+}
+function tpTakeSaveFailed(){
+ if(!tpAwaitSave)return;
+ tpAwaitSave=false;
+ if(!tp.active||!tpSavedPanel)return;
+ tpSavedMode(true);
+ if(tpSavedBadge)tpSavedBadge.textContent='!';
+ if(tpSavedTitle)tpSavedTitle.textContent='Take recorded, but not saved';
+ if(tpSavedName)tpSavedName.textContent='';
+ if(tpSavedNote)tpSavedNote.textContent='This browser would not store the take, so it cannot be kept here. Tap Done to close, or Re-record to try again.';
+ if(tpRerecordBtn)tpRerecordBtn.disabled=false;
+}
 function tpShow(){
  if(!tpOverlay)return;
+ tpAwaitSave=false; tpSavedMode(false);
  tpBuildTimeline();
  tp.active=true; tp.visible=true; tp.curSec=-1; tp.curLine=-2; tp.metaStr='';
  tp.mode=tp.pendingMode;
@@ -4240,6 +4335,8 @@ function tpShow(){
 }
 function tpHide(){
  tpUnpauseForExit();
+ tpAwaitSave=false; tpSavedMode(false);
+ if(tpRerecordBtn)tpRerecordBtn.disabled=false;
  if(tp.raf)cancelAnimationFrame(tp.raf);
  tp.raf=null; tp.active=false; tp.visible=false;
  if(tpOverlay)tpOverlay.hidden=true;
@@ -4261,24 +4358,43 @@ function tpHide(){
    stream, so the take keeps recording through the pause. Resuming
    shifts the virtual start stamp by the paused span so the lyrics
    pick up exactly where they stopped. The big Stop recording buttons
-   (top and bottom bars) stop the take, which closes the view through
-   setRecUi(false); leaving the view while paused always resumes the
-   context first, so the studio is never left frozen. */
+   (top and bottom bars) stop the take; because the stop came from
+   the teleprompter, the view then stays open on a "Take saved"
+   confirmation with Re-record (a fresh take from the top, the saved
+   take kept safe) and Done (close the view) buttons, instead of
+   closing straight away through setRecUi(false). Stopping from the
+   studio's own Stop button still closes the view at once. Leaving
+   the view while paused always resumes the context first, so the
+   studio is never left frozen. */
 if(recBtn)recBtn.addEventListener('click',function(){
  tp.pendingMode=state.playing?'virtual':'arr';
 });
 var tpOrigSetRecUi=setRecUi;
 setRecUi=function(recording){
  tpOrigSetRecUi(recording);
- if(recording)tpShow(); else tpHide();
+ if(recording)tpShow();
+ else if(tpAwaitSave)tpShowSaving();
+ else tpHide();
 };
 document.querySelectorAll('.tp-stop-btn').forEach(function(btn){
  btn.addEventListener('click',function(){
   if(mediaRecorder&&(mediaRecorder.state==='recording'||mediaRecorder.state==='paused')){
+   tpAwaitSave=true;
    if(recStopBtn)recStopBtn.click(); else mediaRecorder.stop();
   }
   else { tpHide(); }
  });
+});
+if(tpDoneBtn)tpDoneBtn.addEventListener('click',function(){
+ tpHide();
+ var vl=document.getElementById('vocalList');
+ if(vl&&vl.children.length){ setTimeout(function(){ try{vl.scrollIntoView({behavior:'smooth',block:'nearest'});}catch(e){} },60); }
+});
+if(tpRerecordBtn)tpRerecordBtn.addEventListener('click',function(){
+ tpHide();
+ if(typeof arrPlay!=='undefined'&&arrPlay.playing)stopArrangement();
+ if(state.playing)pause();
+ if(recBtn)recBtn.click();
 });
 document.querySelectorAll('.tp-pause-btn').forEach(function(btn){
  btn.addEventListener('click',function(){
