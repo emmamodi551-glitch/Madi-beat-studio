@@ -251,6 +251,19 @@ canvas#viz{width:100%;height:54px;display:block;background:#1d150c;border-radius
 @media(max-width:560px){.arr-preset{grid-template-columns:1fr}.arr-preset .btn{width:100%}}
 @media(max-width:900px){.arr-fields{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.arr-timeline{flex-wrap:wrap}.arr-seg{flex:1 1 38%}.arr-fields{grid-template-columns:1fr 1fr}.arr-add select{min-width:0;flex:1}.arr-add .btn{flex:1}}
+/* Song lyrics pad */
+.lyrics-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.lyrics-toolbar span{font-weight:700;font-size:.9rem;color:var(--muted);margin-right:2px}
+.lyrics-toolbar .btn{min-height:40px;padding:8px 14px;font-size:.92rem}
+.lyrics-pad{width:100%;min-height:360px;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:14px;padding:16px 18px;font-family:"DM Sans",system-ui,sans-serif;font-size:1.03rem;line-height:1.75;resize:vertical;white-space:pre-wrap}
+.lyrics-pad:focus{outline:3px solid color-mix(in srgb,var(--terra) 28%, transparent);border-color:var(--terra)}
+.lyrics-pad::placeholder{color:var(--muted)}
+.lyrics-meta{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-top:10px}
+.lyrics-count{font-family:"DM Mono",monospace;font-size:.86rem;color:var(--muted)}
+.lyrics-saved-note{font-size:.86rem;color:var(--muted);margin:0}
+.lyrics-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.lyrics-status{color:var(--muted);font-size:.9rem;margin:10px 0 0}
+@media(max-width:560px){.lyrics-pad{min-height:320px;padding:14px}.lyrics-actions .btn{flex:1 1 42%}}
 /* Vocal recording */
 .btn-record{background:var(--terra);border-color:var(--terra);color:#fff}
 .btn-record:disabled{opacity:.55;cursor:default}
@@ -553,7 +566,7 @@ html.unlocked #passGate{display:none}
   <!-- SAVED BEATS -->
   <section class="card" aria-label="Saved beats">
     <h2>My saved beats</h2>
-    <p class="sub">Save a beat on this device and come back to it later instead of starting over. Each save keeps the groove, tempo, key, scale, chord progression, swing, volume, blend, your sound pack, all sequencer steps, your effect settings, your producer tag settings and your song arrangement.</p>
+    <p class="sub">Save a beat on this device and come back to it later instead of starting over. Each save keeps the groove, tempo, key, scale, chord progression, swing, volume, blend, your sound pack, all sequencer steps, your effect settings, your producer tag settings, your song arrangement and your song lyrics.</p>
     <div class="saved-controls">
       <div>
         <label for="saveBeatName">Beat name</label>
@@ -568,7 +581,7 @@ html.unlocked #passGate{display:none}
   <!-- SHARE BEAT -->
   <section class="card" aria-label="Share this beat">
     <h2>Share this beat</h2>
-    <p class="sub">Turn the beat on the sequencer right now into a link. Anyone who opens it lands in this studio with your exact beat loaded — the groove, tempo, key, scale, chords, swing, volume and blend, your sound pack, every sequencer step, the melody and bass notes, the mutes, your effect settings, your producer tag settings and your song arrangement. They still need the passcode to get in.</p>
+    <p class="sub">Turn the beat on the sequencer right now into a link. Anyone who opens it lands in this studio with your exact beat loaded — the groove, tempo, key, scale, chords, swing, volume and blend, your sound pack, every sequencer step, the melody and bass notes, the mutes, your effect settings, your producer tag settings, your song arrangement and your song lyrics. They still need the passcode to get in.</p>
     <button id="shareBeatBtn" class="btn btn-primary" type="button">Share this beat</button>
     <div id="shareLinkBox" hidden style="margin-top:16px">
       <label for="shareLinkField" style="font-weight:700;font-size:.9rem">Your beat link</label>
@@ -612,6 +625,70 @@ html.unlocked #passGate{display:none}
       <button id="arrExportMp3Btn" class="btn btn-dark" type="button">⬇ Export full song MP3</button>
     </div>
     <p id="arrExportStatus" style="color:var(--muted);font-size:.9rem;margin:10px 0 0" role="status">Play arrangement runs every section in order at its own tempo. The full-song exports do the same in one file — with your producer tag at the start if it's on.</p>
+  </section>
+
+  <!-- SONG LYRICS -->
+  <section class="card" aria-label="Song lyrics">
+    <h2>Song lyrics</h2>
+    <p class="sub">Write the words for the beat on the sequencer right now — Afro-style Madi-English, your story, your voice. Use the label buttons to drop in a Verse, Chorus or Bridge heading where your cursor is, then write under it. Your lyrics save with the beat in <strong>My saved beats</strong>, travel inside <strong>share links</strong>, and you can download them as a text file or copy them in one tap to paste anywhere.</p>
+    <div class="lyrics-toolbar" role="group" aria-label="Insert a section label">
+      <span>Insert label:</span>
+      <button type="button" class="btn" data-lyric-label="Intro">[Intro]</button>
+      <button type="button" class="btn" data-lyric-label="Verse">[Verse]</button>
+      <button type="button" class="btn" data-lyric-label="Chorus">[Chorus]</button>
+      <button type="button" class="btn" data-lyric-label="Bridge">[Bridge]</button>
+      <button type="button" class="btn" data-lyric-label="Hook">[Hook]</button>
+      <button type="button" class="btn" data-lyric-label="Outro">[Outro]</button>
+    </div>
+    <label for="lyricsPad" style="font-weight:700;font-size:.9rem;display:block;margin-bottom:6px">Lyrics pad — for this beat</label>
+    <textarea id="lyricsPad" class="lyrics-pad" maxlength="12000" spellcheck="true" placeholder="Start writing your lyrics here…">[Intro]
+Oh na na, oh na na — Madi to the world
+Emmanuel Modi on the beat, make we dance, make we turn
+
+[Verse 1]
+From Moyo town to Nimule road, I dey carry my story
+Adungu dey sing in the morning, log drum dey call me glory
+Mama say make I no forget where I come from at all
+River Nile dey flow steady, but my roots stand tall
+
+[Chorus]
+We go shine, we go shine, Madi shine oh
+Uganda, Sudan, South Sudan — one line oh
+Put your hands up, make we dance, no wahala
+One love, one people, we go rise together
+
+[Verse 2]
+Adjumani to Opari, every village know the sound
+Shaker dey move, kalimba dey sweet, joy dey go round
+No matter the border, na the same blood we share
+If you hear the drum calling, put your hands in the air
+
+[Bridge]
+Call: Who dey here? — Response: Na we dey here!
+Call: Make we sing am! — Response: Sing am loud and clear!
+Small small we dey build, till the whole world hear
+Madi fusion for the future, our time is near
+
+[Chorus]
+We go shine, we go shine, Madi shine oh
+Uganda, Sudan, South Sudan — one line oh
+Put your hands up, make we dance, no wahala
+One love, one people, we go rise together
+
+[Outro]
+Oh na na, oh na na — Madi to the world
+Till the drums fade away, make we dance, make we turn</textarea>
+    <div class="lyrics-meta">
+      <span class="lyrics-count" id="lyricsCount" aria-live="polite">0 words · 0 lines</span>
+      <p class="lyrics-saved-note">Tip: label each part — Verse, Chorus, Bridge — so you know where you are when you record.</p>
+    </div>
+    <div class="lyrics-actions">
+      <button id="lyricsCopyBtn" class="btn btn-dark" type="button">Copy lyrics</button>
+      <button id="lyricsDownloadBtn" class="btn btn-primary" type="button">⬇ Download lyrics (.txt)</button>
+      <button id="lyricsStarterBtn" class="btn" type="button">Restore starter lines</button>
+      <button id="lyricsClearBtn" class="btn btn-ghost" type="button">Clear pad</button>
+    </div>
+    <p class="lyrics-status" id="lyricsStatus" role="status">Starter lines are loaded to get you going — change any word to make them yours. Edit them, then Save Beat above and they are kept with that beat.</p>
   </section>
 
   <!-- VOCAL RECORDING -->
@@ -2717,6 +2794,7 @@ function renderSavedBeats(){
   if(beat.pack&&beat.pack!=='classic'&&PACK_INFO[beat.pack])parts.push('Pack: '+PACK_INFO[beat.pack].name);
   if(beat.fx&&(beat.fx.reverbOn||beat.fx.delayOn||beat.fx.filterOn)){var fxn=[];if(beat.fx.reverbOn)fxn.push('Reverb');if(beat.fx.delayOn)fxn.push('Delay');if(beat.fx.filterOn)fxn.push('Filter');parts.push('FX: '+fxn.join(' + '));}
   if(Array.isArray(beat.arrangement)&&beat.arrangement.length){var ab=0;beat.arrangement.forEach(function(s){ab+=(parseInt(s.bars,10)||0);});parts.push('Song · '+beat.arrangement.length+' sections · '+ab+' bars');}
+  if(typeof beat.lyrics==='string'&&beat.lyrics.trim())parts.push('Lyrics ✓');
   var when=formatSavedDate(beat.savedAt); if(when)parts.push(when);
   meta.textContent=parts.join(' · ');
   main.appendChild(title); main.appendChild(meta);
@@ -2768,6 +2846,7 @@ function applyBeatData(beat){
  }
  if(beat.fx)applyFxSnapshot(beat.fx);
  if(Array.isArray(beat.arrangement)&&beat.arrangement.length){ arrangement=sanitizeArrangement(beat.arrangement); renderArrangement(); }
+ if(typeof beat.lyrics==='string'){ var lpEl=document.getElementById('lyricsPad'); if(lpEl){ lpEl.value=beat.lyrics; if(typeof updateLyricsCount==='function')updateLyricsCount(); var lsEl=document.getElementById('lyricsStatus'); if(lsEl)lsEl.textContent='Lyrics loaded with this beat — edit them here, then Save Beat to keep your changes with it.'; } }
  updateTheoryUI();
  var beatNameEl=document.getElementById('beatName'); if(beatNameEl)beatNameEl.value=beat.name||'';
  var saveNameEl=document.getElementById('saveBeatName'); if(saveNameEl)saveNameEl.value=beat.name||'';
@@ -2819,7 +2898,8 @@ function snapshotBeat(name){
   tagVolume:tagVolume,
   tagSource:tagSource,
   fx:snapshotFx(),
-  arrangement:serializeArrangement()
+  arrangement:serializeArrangement(),
+  lyrics:(function(){ var el=document.getElementById('lyricsPad'); return el?el.value:''; })()
  };
 }
 var saveBeatBtn=document.getElementById('saveBeatBtn');
@@ -2867,7 +2947,8 @@ function encodeBeatForShare(beat){
   mu:TRACKS.map(function(t){return beat.muted[t.id]?1:0;}).join(''),
   te:beat.tagEnabled?1:0, tv:beat.tagVolume, ts:beat.tagSource,
   fx:[(beat.fx&&beat.fx.reverbOn)?1:0,(beat.fx&&beat.fx.reverbAmt!=null)?beat.fx.reverbAmt:35,(beat.fx&&beat.fx.reverbRoom)||'medium',(beat.fx&&beat.fx.delayOn)?1:0,(beat.fx&&beat.fx.delayTime!=null)?beat.fx.delayTime:280,(beat.fx&&beat.fx.delayFb!=null)?beat.fx.delayFb:35,(beat.fx&&beat.fx.delayMix!=null)?beat.fx.delayMix:25,(beat.fx&&beat.fx.filterOn)?1:0,(beat.fx&&beat.fx.filterCutoff!=null)?beat.fx.filterCutoff:6500,(beat.fx&&beat.fx.filterReso!=null)?beat.fx.filterReso:4.1],
-  arr:(beat.arrangement||[]).map(function(s){return [s.type,s.bars,s.groove,s.bpm,s.energy];})
+  arr:(beat.arrangement||[]).map(function(s){return [s.type,s.bars,s.groove,s.bpm,s.energy];}),
+  ly:(typeof beat.lyrics==='string'?beat.lyrics.slice(0,12000):'')
  };
  return b64urlEncode(JSON.stringify(payload));
 }
@@ -2911,7 +2992,8 @@ function decodeSharedBeat(str){
   tagVolume:shareClamp(p.tv,0,100,75),
   tagSource:(p.ts==='custom')?'custom':'builtin',
   fx:(Array.isArray(p.fx)&&p.fx.length>=10)?{reverbOn:!!p.fx[0],reverbAmt:p.fx[1],reverbRoom:p.fx[2],delayOn:!!p.fx[3],delayTime:p.fx[4],delayFb:p.fx[5],delayMix:p.fx[6],filterOn:!!p.fx[7],filterCutoff:p.fx[8],filterReso:p.fx[9]}:null,
-  arrangement:arrangement
+  arrangement:arrangement,
+  lyrics:(typeof p.ly==='string'?p.ly.slice(0,12000):undefined)
  };
 }
 function buildShareLink(){
@@ -3738,6 +3820,136 @@ var arrExportWavBtn=document.getElementById('arrExportWavBtn');
 var arrExportMp3Btn=document.getElementById('arrExportMp3Btn');
 if(arrExportWavBtn)arrExportWavBtn.addEventListener('click',function(){ startSongExport('wav'); });
 if(arrExportMp3Btn)arrExportMp3Btn.addEventListener('click',function(){ startSongExport('mp3'); });
+/* ---------- Song lyrics pad ----------
+   The pad is a plain textarea — its value is the single source of
+   truth. snapshotBeat reads it, applyBeatData writes it, and the
+   share-link payload carries it as `ly`, so lyrics save and travel
+   exactly like every other beat setting. Old saved beats and old
+   share links have no lyrics field and load with the pad untouched
+   (decode defaults to '' only when a link explicitly carries it;
+   applyBeatData only overwrites the pad when lyrics is a string —
+   shared links always set it, saved beats saved before this feature
+   leave the current pad alone because their lyrics is undefined... 
+   note: beats saved from now on always store a string, including ''). */
+var LYRICS_STARTER=[
+'[Intro]',
+'Oh na na, oh na na — Madi to the world',
+'Emmanuel Modi on the beat, make we dance, make we turn',
+'',
+'[Verse 1]',
+'From Moyo town to Nimule road, I dey carry my story',
+'Adungu dey sing in the morning, log drum dey call me glory',
+'Mama say make I no forget where I come from at all',
+'River Nile dey flow steady, but my roots stand tall',
+'',
+'[Chorus]',
+'We go shine, we go shine, Madi shine oh',
+'Uganda, Sudan, South Sudan — one line oh',
+'Put your hands up, make we dance, no wahala',
+'One love, one people, we go rise together',
+'',
+'[Verse 2]',
+'Adjumani to Opari, every village know the sound',
+'Shaker dey move, kalimba dey sweet, joy dey go round',
+'No matter the border, na the same blood we share',
+'If you hear the drum calling, put your hands in the air',
+'',
+'[Bridge]',
+'Call: Who dey here? — Response: Na we dey here!',
+'Call: Make we sing am! — Response: Sing am loud and clear!',
+'Small small we dey build, till the whole world hear',
+'Madi fusion for the future, our time is near',
+'',
+'[Chorus]',
+'We go shine, we go shine, Madi shine oh',
+'Uganda, Sudan, South Sudan — one line oh',
+'Put your hands up, make we dance, no wahala',
+'One love, one people, we go rise together',
+'',
+'[Outro]',
+'Oh na na, oh na na — Madi to the world',
+'Till the drums fade away, make we dance, make we turn'
+].join('\n');
+var lyricsPadEl=document.getElementById('lyricsPad');
+var lyricsCountEl=document.getElementById('lyricsCount');
+var lyricsStatusEl=document.getElementById('lyricsStatus');
+function updateLyricsCount(){
+ if(!lyricsPadEl||!lyricsCountEl)return;
+ var txt=lyricsPadEl.value||'';
+ var words=txt.trim()?txt.trim().split(/\s+/).length:0;
+ var lines=txt?txt.split('\n').length:0;
+ lyricsCountEl.textContent=words+' word'+(words===1?'':'s')+' · '+lines+' line'+(lines===1?'':'s');
+}
+if(lyricsPadEl)lyricsPadEl.addEventListener('input',updateLyricsCount);
+document.querySelectorAll('[data-lyric-label]').forEach(function(btn){
+ btn.addEventListener('click',function(){
+  if(!lyricsPadEl)return;
+  var label='['+btn.dataset.lyricLabel+']';
+  /* Verse/Chorus get numbered-free plain headings; user can add a number */
+  var start=(typeof lyricsPadEl.selectionStart==='number')?lyricsPadEl.selectionStart:lyricsPadEl.value.length;
+  var end=(typeof lyricsPadEl.selectionEnd==='number')?lyricsPadEl.selectionEnd:start;
+  var before=lyricsPadEl.value.slice(0,start);
+  var after=lyricsPadEl.value.slice(end);
+  var prefix=(before&&!/\n\s*$/.test(before))?'\n\n':((before&&!/\n\n$/.test(before)&&before.slice(-1)==='\n')?'\n':'');
+  var insert=prefix+label+'\n';
+  lyricsPadEl.value=before+insert+after;
+  var pos=(before+insert).length;
+  lyricsPadEl.focus();
+  try{lyricsPadEl.setSelectionRange(pos,pos);}catch(e){}
+  updateLyricsCount();
+  if(lyricsStatusEl)lyricsStatusEl.textContent=label+' label added — write your lines under it.';
+ });
+});
+var lyricsCopyBtn=document.getElementById('lyricsCopyBtn');
+if(lyricsCopyBtn)lyricsCopyBtn.addEventListener('click',function(){
+ var txt=lyricsPadEl?lyricsPadEl.value.trim():'';
+ if(!txt){ toast('The lyrics pad is empty — write something first'); return; }
+ var title=currentBeatName();
+ var full=title+' — lyrics\nMadi Beat Studio · '+state.bpm+' BPM · Key '+keyLabel(document.getElementById('keySel').value)+' · '+scaleLabel(state.scale)+' · '+currentChordString()+'\n\n'+txt;
+ function done(){ toast('Lyrics copied — paste them anywhere'); if(lyricsStatusEl)lyricsStatusEl.textContent='Lyrics copied to your clipboard.'; }
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(full).then(done).catch(function(){ if(lyricsPadEl){lyricsPadEl.focus();lyricsPadEl.select();} toast('Copy was blocked — lyrics are selected, copy them by hand'); });
+ }else if(lyricsPadEl){ lyricsPadEl.focus(); lyricsPadEl.select(); toast('Lyrics are selected — copy them by hand'); }
+});
+var lyricsDownloadBtn=document.getElementById('lyricsDownloadBtn');
+if(lyricsDownloadBtn)lyricsDownloadBtn.addEventListener('click',function(){
+ var txt=lyricsPadEl?lyricsPadEl.value.trim():'';
+ if(!txt){ toast('The lyrics pad is empty — write something first'); return; }
+ var title=currentBeatName();
+ var fileBase=(title||'madi-beat').replace(/[^\w\- ]+/g,'').replace(/\s+/g,'-').toLowerCase()||'madi-beat';
+ var content=title+' — Song Lyrics\nMadi Beat Studio\nTempo: '+state.bpm+' BPM · Key: '+keyLabel(document.getElementById('keySel').value)+' · Scale: '+scaleLabel(state.scale)+'\nChords: '+currentChordString()+' · Groove: '+(state.preset?state.preset.name:'')+'\nProducer: Emmanuel Modi, CEO, Madi Beat Studio\n\n'+txt+'\n';
+ var blob=new Blob([content],{type:'text/plain;charset=utf-8'});
+ var url=URL.createObjectURL(blob);
+ var a=document.createElement('a'); a.href=url; a.download=fileBase+'-lyrics.txt'; document.body.appendChild(a); a.click(); a.remove();
+ setTimeout(function(){URL.revokeObjectURL(url);},60000);
+ if(lyricsStatusEl)lyricsStatusEl.textContent='Downloaded '+fileBase+'-lyrics.txt — your lyrics as a text file.';
+ toast('Lyrics downloaded as .txt');
+});
+var lyricsStarterBtn=document.getElementById('lyricsStarterBtn');
+if(lyricsStarterBtn)lyricsStarterBtn.addEventListener('click',function(){
+ if(!lyricsPadEl)return;
+ if(!lyricsPadEl.value.trim()){
+  lyricsPadEl.value=LYRICS_STARTER;
+  if(lyricsStatusEl)lyricsStatusEl.textContent='Starter lines restored — change any word to make them yours.';
+ }else{
+  lyricsPadEl.value=lyricsPadEl.value.replace(/\s+$/,'')+'\n\n'+LYRICS_STARTER;
+  if(lyricsStatusEl)lyricsStatusEl.textContent='Starter lines added at the end of your lyrics — keep what you love, delete the rest.';
+  lyricsPadEl.scrollTop=lyricsPadEl.scrollHeight;
+ }
+ updateLyricsCount();
+ toast('Starter Madi-English lines added');
+});
+var lyricsClearBtn=document.getElementById('lyricsClearBtn');
+if(lyricsClearBtn)lyricsClearBtn.addEventListener('click',function(){
+ if(!lyricsPadEl)return;
+ if(!lyricsPadEl.value.trim()){ toast('The lyrics pad is already empty'); return; }
+ lyricsPadEl.value='';
+ updateLyricsCount();
+ lyricsPadEl.focus();
+ if(lyricsStatusEl)lyricsStatusEl.textContent='Pad cleared — a blank page for a new song. Tap Restore starter lines if you want the Madi-English starters back.';
+ toast('Lyrics pad cleared');
+});
+updateLyricsCount();
 renderArrangement();
 loadPreset(PRESETS[0]);
 updateTagUI();
