@@ -408,7 +408,7 @@ html.unlocked #passGate{display:none}
       <p class="lede">Make your own Madi fusion instrumental — the way the Flyer Studio makes a flyer. Pick a hometown groove, tap the drums, harp and bass into a 16-step loop, play it, then download it as a WAV to sing or rap over.</p>
       <div class="flags"><span class="flag">🥁 Hand &amp; log drums</span><span class="flag">Adungu harp</span><span class="flag">Kalimba &amp; shaker</span><span class="flag">Modern bass &amp; hats</span><span class="flag">Clave &amp; agogo bell</span><span class="flag">Sub bass &amp; lead synth</span><span class="flag">Warm pad &amp; talking drum</span></div>
       <div class="stats">
-        <div class="stat"><b>14</b><span>Starter grooves</span></div>
+        <div class="stat"><b>18</b><span>Starter grooves</span></div>
         <div class="stat"><b>15</b><span>Instruments</span></div>
         <div class="stat"><b>16</b><span>Steps per loop</span></div>
       </div>
@@ -978,7 +978,19 @@ var PRESETS=[
   mel:[0,0,2,0,4,2,0,0,0,0,2,4,2,1,0,0],bassN:[0,0,0,0,-2,0,0,0,-4,0,0,0,3,0,0,0]},
  {id:'rnb',name:'Velvet R&B',origin:'Smooth · R&B',desc:'Slow and smooth for singing — soft kick, gentle clap, warm pad chords and a slow-rolling bassline with the adungu floating on top.',bpm:82,blend:35,key:45,chords:'A — F#m — D — E',
   pat:{kick:A('1000000000100000'),hand:A('0000001000000010'),log:A('1000000000000000'),snare:A('0000100000001000'),shaker:A('1000100010001000'),hat:A('0010001000100010'),adungu:A('1001001001001000'),kalimba:A('0001000000010000'),bass:A('1000000010000010'),clave:A('0000000000000000'),agogo:A('0000001000000000'),subbass:A('1000000010000000'),lead:A('0000100000000000'),pad:A('1000100010001000'),talkdrum:A('0000000000100000')},
-  mel:[4,2,1,2,0,1,2,4,2,1,0,1,2,0,0,0],bassN:[0,0,0,0,0,0,0,0,-2,0,0,0,-4,0,0,0]}
+  mel:[4,2,1,2,0,1,2,4,2,1,0,1,2,0,0,0],bassN:[0,0,0,0,0,0,0,0,-2,0,0,0,-4,0,0,0]},
+ {id:'awilo',name:'Awilo Groove',origin:'Kinshasa · Congo — Soukous',desc:'Congolese soukous / ndombolo fire — a driving kick, a shaker that never sleeps, and bright lead and kalimba lines trading calls over a bouncing bassline. An original groove in the style that filled dancefloors, built for pure party energy.',bpm:124,blend:78,key:48,chords:'C — Am — F — G',
+  pat:{kick:A('1000101010001010'),hand:A('0010001000100010'),log:A('1001001010010000'),snare:A('0000100100001001'),shaker:A('1111111111111111'),hat:A('1011101010111011'),adungu:A('1010101110101011'),kalimba:A('0101010001010100'),bass:A('1001011010010010'),clave:A('1001001000101000'),agogo:A('1000100110001001'),subbass:A('1000100010001000'),lead:A('0010101001010010'),pad:A('1000000010000000'),talkdrum:A('0001000100010001')},
+  mel:[0,2,4,5,4,2,5,4,2,4,5,4,2,1,2,0],bassN:[0,0,7,0,0,5,0,0,0,0,7,0,5,0,3,0]},
+ {id:'reggae',name:'Reggae One Drop',origin:'Kingston · Jamaica — Reggae',desc:'Reggae one-drop feel — kick and clap land together on the third beat, offbeat skank stabs from the harp and pad, and a deep, slow-rolling bassline underneath. Laid-back and heavy.',bpm:74,blend:30,key:43,chords:'G — Em — C — D',
+  pat:{kick:A('1000000010000000'),hand:A('0000100010001000'),log:A('1000000000100000'),snare:A('0000000010000001'),shaker:A('1010101010101010'),hat:A('1000100010001010'),adungu:A('0010001000100010'),kalimba:A('0000100100001000'),bass:A('1000001010100010'),clave:A('0000100000001000'),agogo:A('0000000010000001'),subbass:A('1000000010000000'),lead:A('0000001000000010'),pad:A('1010000010100000'),talkdrum:A('0001000000010000')},
+  mel:[4,2,1,2,0,1,2,4,2,1,0,1,2,0,0,0],bassN:[0,0,0,3,0,0,0,0,-2,0,0,0,-4,0,2,0]},
+ {id:'dancehall',name:'Dancehall Riddim',origin:'Kingston · Jamaica — Dancehall',desc:'Digital dancehall drive — a hard 3+3+2 kick, a cracking clap and a bouncing riddim melody with the bass locked to the kick. Bright, modern and built for the dancefloor.',bpm:106,blend:85,key:40,chords:'E — C#m — A — B',
+  pat:{kick:A('1001001010010010'),hand:A('0010010000100100'),log:A('1000001010000010'),snare:A('0000100100001000'),shaker:A('1111111011111110'),hat:A('1010001010100010'),adungu:A('1001011010010110'),kalimba:A('0010000100100001'),bass:A('1001000010010010'),clave:A('1001000000101000'),agogo:A('0000100010001000'),subbass:A('1000001010000000'),lead:A('0100100001001000'),pad:A('0000100000001000'),talkdrum:A('0000010000000100')},
+  mel:[4,4,2,4,5,4,2,0,4,5,4,2,1,2,4,0],bassN:[0,0,3,0,0,0,-4,0,0,0,3,0,0,0,5,0]},
+ {id:'pop',name:'Pop Shine',origin:'Pop · Radio-ready',desc:'Bright, catchy pop — four-on-the-floor kick, snappy clap, offbeat hats and a hook-first harp and kalimba melody over a simple driving bassline. Made to stick in your head.',bpm:112,blend:70,key:45,chords:'A — F#m — D — E',
+  pat:{kick:A('1000100010001000'),hand:A('0010001000100010'),log:A('1000000110010000'),snare:A('0000100000001001'),shaker:A('1010101010101010'),hat:A('0010001000100011'),adungu:A('1010100110101010'),kalimba:A('0001001000010010'),bass:A('1010101010101010'),clave:A('0000100000001000'),agogo:A('1000000010000010'),subbass:A('1000000010000000'),lead:A('0000101000001010'),pad:A('1000100010001000'),talkdrum:A('0000010000000100')},
+  mel:[4,5,4,2,4,5,4,2,0,2,4,5,4,2,1,0],bassN:[0,0,0,0,0,0,0,0,-4,0,0,0,-2,0,3,0]}
 ];
 var state={preset:PRESETS[0],pattern:{},mel:[],bassN:[],muted:{},bpm:92,playing:false,blend:50,scale:'pentatonic',prog:'classic',pack:'classic'};
 /* ---------- Sound packs ----------
@@ -4105,7 +4117,11 @@ var LYRICS_PLACES={
  nileborder:{p:'the Nile crossing',p2:'the borderlands'},
  dufile:{p:'Dufile',p2:'Adjumani'},
  hiphop:{p:'the city',p2:'the night streets'},
- rnb:{p:'the riverside',p2:'the moonlight'}
+ rnb:{p:'the riverside',p2:'the moonlight'},
+ awilo:{p:'Kinshasa',p2:'the Congo River'},
+ reggae:{p:'Kingston',p2:'the island shore'},
+ dancehall:{p:'Kingston',p2:'the riddim yard'},
+ pop:{p:'the city',p2:'the main stage'}
 };
 var LYRIC_INTROS=[
  ['Oh na na, oh na na — {G} dey play tonight','Emmanuel Modi on the beat, {P} hold me tight'],
