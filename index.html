@@ -263,6 +263,17 @@ canvas#viz{width:100%;height:54px;display:block;background:#1d150c;border-radius
 .lyrics-saved-note{font-size:.86rem;color:var(--muted);margin:0}
 .lyrics-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .lyrics-status{color:var(--muted);font-size:.9rem;margin:10px 0 0}
+/* Lyrics generator */
+.lyrics-gen{border:1.5px solid var(--ochre);background:var(--surface2);border-radius:16px;padding:16px 18px;margin-bottom:16px}
+.lyrics-gen h3{font-size:1.22rem;margin:0 0 4px}
+.lyrics-gen p{margin:0;color:var(--muted);font-size:.94rem}
+.lyrics-gen-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.lyrics-gen-confirm{margin-top:14px;border:1.5px solid var(--terra);background:var(--surface);border-radius:14px;padding:14px 16px}
+.lyrics-gen-confirm[hidden]{display:none}
+.lyrics-gen-confirm p{color:var(--ink);margin:0}
+.lyrics-gen-confirm-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.lyrics-gen-status{color:var(--muted);font-size:.9rem;margin:10px 0 0;min-height:1.2em}
+@media(max-width:560px){.lyrics-gen-actions .btn,.lyrics-gen-confirm-actions .btn{flex:1 1 42%}}
 @media(max-width:560px){.lyrics-pad{min-height:320px;padding:14px}.lyrics-actions .btn{flex:1 1 42%}}
 /* Vocal recording */
 .btn-record{background:var(--terra);border-color:var(--terra);color:#fff}
@@ -685,6 +696,22 @@ html.unlocked #passGate{display:none}
   <section class="card" aria-label="Song lyrics">
     <h2>Song lyrics</h2>
     <p class="sub">Write the words for the beat on the sequencer right now — Afro-style Madi-English, your story, your voice. Use the label buttons to drop in a Verse, Chorus or Bridge heading where your cursor is, then write under it. Your lyrics save with the beat in <strong>My saved beats</strong>, travel inside <strong>share links</strong>, and you can download them as a text file or copy them in one tap to paste anywhere.</p>
+    <div class="lyrics-gen">
+      <h3>Lyrics generator</h3>
+      <p>Tap <strong>Generate lyrics</strong> and the studio writes a full Afrobeat set for the beat on the sequencer right now — Intro, Verse 1, Chorus, Verse 2, Bridge, Outro — built from this groove's homeland and place names, its tempo feel and the current key, with call-and-response and a repeating hook you can sing straight off the teleprompter. Every tap writes a different set. Writing by hand stays the default: if the pad holds lyrics you wrote yourself, you will be asked before anything is replaced.</p>
+      <div class="lyrics-gen-actions">
+        <button id="lyricsGenBtn" class="btn btn-primary" type="button">Generate lyrics</button>
+        <button id="lyricsRegenBtn" class="btn" type="button">↻ Regenerate — a different set</button>
+      </div>
+      <div class="lyrics-gen-confirm" id="lyricsGenConfirm" hidden>
+        <p><strong>Your pad has lyrics you wrote yourself.</strong> A fresh generated set is ready — keep yours, or replace them with the generated ones?</p>
+        <div class="lyrics-gen-confirm-actions">
+          <button id="lyricsKeepMineBtn" class="btn btn-dark" type="button">Keep mine</button>
+          <button id="lyricsReplaceBtn" class="btn btn-primary" type="button">Replace with generated</button>
+        </div>
+      </div>
+      <p class="lyrics-gen-status" id="lyricsGenStatus" role="status"></p>
+    </div>
     <div class="lyrics-toolbar" role="group" aria-label="Insert a section label">
       <span>Insert label:</span>
       <button type="button" class="btn" data-lyric-label="Intro">[Intro]</button>
@@ -4041,6 +4068,188 @@ if(lyricsClearBtn)lyricsClearBtn.addEventListener('click',function(){
  lyricsPadEl.focus();
  if(lyricsStatusEl)lyricsStatusEl.textContent='Pad cleared — a blank page for a new song. Tap Restore starter lines if you want the Madi-English starters back.';
  toast('Lyrics pad cleared');
+});
+/* ---------- Lyrics generator ----------
+   Writes a full Afrobeat / Afropop set — Intro, Verse 1, Chorus,
+   Verse 2, Bridge, Outro — for the groove on the sequencer right
+   now: its place names and homeland, the live tempo feel and the
+   current key. Lines are short, repetitive and call-and-response
+   with a repeating hook, so they sing straight off the teleprompter.
+   Manual writing stays the default: the generator only replaces the
+   pad without asking when the pad is empty, still holds the
+   untouched starter lines, or still holds the last set the
+   generator itself wrote. Anything the user typed — or any edit
+   they made to a generated set — counts as their own lyrics and
+   triggers the Keep mine / Replace with generated choice first. */
+var LYRICS_PLACES={
+ moyo:{p:'Moyo',p2:'Metu hills'},
+ nimule:{p:'Nimule',p2:'the Juba road'},
+ adjumani:{p:'Adjumani',p2:'Dufile'},
+ opari:{p:'Opari',p2:'Pageri'},
+ juba:{p:'Juba',p2:'Nimule'},
+ sudan:{p:'the borderlands',p2:'the Nile'},
+ kajokeji:{p:'Kajo-Keji',p2:'the market ground'},
+ metu:{p:'Metu hills',p2:'Moyo'},
+ laropi:{p:'Laropi ferry',p2:'the Nile bank'},
+ pageri:{p:'Pageri',p2:'Opari'},
+ nileborder:{p:'the Nile crossing',p2:'the borderlands'},
+ dufile:{p:'Dufile',p2:'Adjumani'}
+};
+var LYRIC_INTROS=[
+ ['Oh na na, oh na na — {G} dey play tonight','Emmanuel Modi on the beat, {P} hold me tight'],
+ ['Eh-eh, eh-eh — hear the log drum call','From {P} to the world, Madi standing tall'],
+ ['Ayo! Ayo! — make una gather round','{G} don land, na our hometown sound'],
+ ['Small small the adungu dey open the way','{P} sunrise, we dey start the day'],
+ ['Oya oya, oya oya — feel the bassline roll','{G} for the body, {G} for the soul']
+];
+var LYRIC_VERSE_STORY=[
+ 'From {P} town I dey carry my story',
+ 'Mama say make I no forget where I come from at all',
+ 'River Nile dey flow steady, but my roots stand tall',
+ 'Adungu dey sing for the morning, log drum dey call me glory',
+ 'Papa plant the seed for ground, now the fruit dey show',
+ 'Every border wey dem draw no fit cut our flow',
+ 'Key of {K} dey sweet for my ear, make the melody glow',
+ 'Grandmama stories for the fireside still dey guide my road',
+ 'We waka far, we waka wide, but home dey for my chest',
+ '{P2} dey call my name when the sun go rest',
+ 'Hustle for the morning, prayer for the night',
+ 'Small small we dey climb, till we reach the light'
+];
+var LYRIC_VERSE_PARTY=[
+ '{P} to {P2}, every village know the sound',
+ 'Shaker dey move, kalimba dey sweet, joy dey go round',
+ 'No matter the border, na the same blood we share',
+ 'If you hear the drum calling, put your hands in the air',
+ 'Sister dey dance am, brother dey jump, everybody dey smile',
+ 'No wahala for here oh, only joy dey allowed',
+ 'The agogo bell dey ring ring, make the children run come',
+ 'We dey dance till the moon tire, we no dey go home',
+ 'Bass dey hug the ground, hat dey shine for the sky',
+ '{G} dey carry us go, make we fly, make we fly',
+ 'Turn by turn we dey show dem how the thing go',
+ 'From the first drum hit, everybody don know'
+];
+var LYRIC_CHORUS=[
+ ['We go shine, we go shine, Madi shine oh','From {P} to the border, one bloodline oh','Put your hands up, make we dance, no wahala','One love, one people, we go rise together'],
+ ['Madi oh, Madi oh — hear the people sing oh','{G} dey play, make the whole place ring oh','Dance oh, dance oh — no dey stand dey look oh','Na our time be this, make we write the book oh'],
+ ['E dey sweet me, e dey sweet me for body','{P} sound dey sweet me for body','Call am, call am — Madi fusion for body','We no go stop oh, till the morning, for body'],
+ ['Carry go, carry go — {G} carry go','From {P2} to {P}, make the rhythm flow','Hands for the air, feet for the floor oh','Madi to the world, we dey give dem more oh'],
+ ['One family, one family — na so we be oh','Uganda, Sudan, South Sudan — na one we be oh','Sing am loud, sing am proud, make dem hear oh','{P} dey for my heart, my people dear oh']
+];
+var LYRIC_BRIDGE_CALLS=[
+ 'Call: Who dey here? — Response: Na we dey here!',
+ 'Call: Make we sing am! — Response: Sing am loud and clear!',
+ 'Call: Where you from? — Response: {P} na my home!',
+ 'Call: Who get the sound? — Response: Madi get the sound!',
+ 'Call: Make we dance am! — Response: Dance am, no delay!',
+ 'Call: One love! — Response: One love, every day!'
+];
+var LYRIC_BRIDGE_CLOSE=[
+ 'Small small we dey build, till the whole world hear',
+ 'Madi fusion for the future, our time is near'
+];
+var LYRIC_OUTROS=[
+ ['Oh na na, oh na na — Madi to the world','Till the drums fade away, make we dance, make we turn'],
+ ['{G} dey cool down, the fire still dey glow','{P} I go come back, na my home I know'],
+ ['Emmanuel Modi on the beat — sign am, seal am','Madi fusion forever, make una feel am']
+];
+var lyricsGenText='';     /* last set the generator itself wrote */
+var lyricsGenHook=-1;     /* chorus hook used last time, so Regenerate changes it */
+var lyricsGenCount=0;
+var lyricsPending=null;   /* generated set waiting on the Keep mine / Replace choice */
+var lyricsGenStatusEl=document.getElementById('lyricsGenStatus');
+var lyricsGenConfirmEl=document.getElementById('lyricsGenConfirm');
+function lyricsRng(seed){ var t=(seed>>>0)||1; return function(){ t+=0x6D2B79F5; var r=Math.imul(t^t>>>15,1|t); r^=r+Math.imul(r^r>>>7,61|r); return ((r^r>>>14)>>>0)/4294967296; }; }
+function lyricsPickN(rng,arr,n){ var pool=arr.slice(),out=[]; while(out.length<n&&pool.length){ out.push(pool.splice(Math.floor(rng()*pool.length),1)[0]); } return out; }
+function lyricsFill(line,ctx){ return line.replace(/\{P2\}/g,ctx.p2).replace(/\{P\}/g,ctx.p).replace(/\{G\}/g,ctx.groove).replace(/\{K\}/g,ctx.key); }
+function lyricsFillAll(lines,ctx){ return lines.map(function(l){ return lyricsFill(l,ctx); }); }
+function buildGeneratedLyrics(){
+ var preset=state.preset||PRESETS[0];
+ var pl=LYRICS_PLACES[preset.id]||{p:'Moyo',p2:'the Nile'};
+ var keyName='G';
+ try{ keyName=keyLabel(document.getElementById('keySel').value); }catch(e){}
+ var ctx={p:pl.p,p2:pl.p2,groove:preset.name,key:keyName};
+ lyricsGenCount++;
+ var rng=lyricsRng((Date.now()%2147483646)+Math.floor(Math.random()*1000003)+lyricsGenCount*7919);
+ var slow=state.bpm<=95, fast=state.bpm>=113;
+ var introIdx;
+ if(slow) introIdx=[0,3][Math.floor(rng()*2)];
+ else if(fast) introIdx=[2,4][Math.floor(rng()*2)];
+ else introIdx=Math.floor(rng()*LYRIC_INTROS.length);
+ var hookIdx=Math.floor(rng()*LYRIC_CHORUS.length);
+ if(LYRIC_CHORUS.length>1&&hookIdx===lyricsGenHook)hookIdx=(hookIdx+1)%LYRIC_CHORUS.length;
+ lyricsGenHook=hookIdx;
+ var chorus=lyricsFillAll(LYRIC_CHORUS[hookIdx],ctx);
+ var out=[];
+ out.push('[Intro]');
+ out=out.concat(lyricsFillAll(LYRIC_INTROS[introIdx],ctx));
+ out.push('');
+ out.push('[Verse 1]');
+ out=out.concat(lyricsFillAll(lyricsPickN(rng,LYRIC_VERSE_STORY,4),ctx));
+ out.push('');
+ out.push('[Chorus]');
+ out=out.concat(chorus);
+ out.push('');
+ out.push('[Verse 2]');
+ out=out.concat(lyricsFillAll(lyricsPickN(rng,LYRIC_VERSE_PARTY,4),ctx));
+ out.push('');
+ out.push('[Bridge]');
+ out=out.concat(lyricsFillAll(lyricsPickN(rng,LYRIC_BRIDGE_CALLS,2),ctx));
+ out.push(lyricsFill(lyricsPickN(rng,LYRIC_BRIDGE_CLOSE,1)[0],ctx));
+ out.push('');
+ out.push('[Chorus]');
+ out=out.concat(chorus);
+ out.push('');
+ out.push('[Outro]');
+ out=out.concat(lyricsFillAll(lyricsPickN(rng,LYRIC_OUTROS,1)[0],ctx));
+ return {text:out.join('\n'),groove:preset.name,origin:preset.origin,bpm:state.bpm,key:keyName,feel:slow?'slow and story-deep':(fast?'fast and party-ready':'steady and grooving')};
+}
+function lyricsPadIsOwn(){
+ if(!lyricsPadEl)return false;
+ var v=lyricsPadEl.value;
+ if(!v||!v.trim())return false;
+ if(v===LYRICS_STARTER)return false;
+ if(lyricsGenText&&v===lyricsGenText)return false;
+ return true;
+}
+function applyGeneratedLyrics(gen){
+ if(!lyricsPadEl||!gen)return;
+ lyricsPadEl.value=gen.text;
+ lyricsGenText=gen.text;
+ lyricsPending=null;
+ if(lyricsGenConfirmEl)lyricsGenConfirmEl.hidden=true;
+ updateLyricsCount();
+ var msg='Generated for '+gen.groove+' ('+gen.origin+') — '+gen.bpm+' BPM, '+gen.feel+', key of '+gen.key+'. Sing them as they are, or edit any line to make them yours — once you edit, they count as your own lyrics.';
+ if(lyricsGenStatusEl)lyricsGenStatusEl.textContent=msg;
+ if(lyricsStatusEl)lyricsStatusEl.textContent=msg+' Save the beat to keep them with it.';
+ toast('New lyrics generated for '+gen.groove);
+}
+function requestGeneratedLyrics(){
+ if(!lyricsPadEl)return;
+ var gen=buildGeneratedLyrics();
+ if(lyricsPadIsOwn()){
+  lyricsPending=gen;
+  if(lyricsGenConfirmEl){ lyricsGenConfirmEl.hidden=false; try{lyricsGenConfirmEl.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){} }
+  if(lyricsGenStatusEl)lyricsGenStatusEl.textContent='Your own lyrics are in the pad — a new set for '+gen.groove+' is ready. Choose Keep mine or Replace with generated.';
+ }else{
+  applyGeneratedLyrics(gen);
+ }
+}
+var lyricsGenBtn=document.getElementById('lyricsGenBtn');
+if(lyricsGenBtn)lyricsGenBtn.addEventListener('click',requestGeneratedLyrics);
+var lyricsRegenBtn=document.getElementById('lyricsRegenBtn');
+if(lyricsRegenBtn)lyricsRegenBtn.addEventListener('click',requestGeneratedLyrics);
+var lyricsKeepMineBtn=document.getElementById('lyricsKeepMineBtn');
+if(lyricsKeepMineBtn)lyricsKeepMineBtn.addEventListener('click',function(){
+ lyricsPending=null;
+ if(lyricsGenConfirmEl)lyricsGenConfirmEl.hidden=true;
+ if(lyricsGenStatusEl)lyricsGenStatusEl.textContent='Kept your lyrics — the generated set was not used. Your words stay in the pad, untouched.';
+ toast('Your lyrics kept');
+});
+var lyricsReplaceBtn=document.getElementById('lyricsReplaceBtn');
+if(lyricsReplaceBtn)lyricsReplaceBtn.addEventListener('click',function(){
+ if(lyricsPending)applyGeneratedLyrics(lyricsPending);
 });
 /* ---------- Sing-along teleprompter ----------
    Pressing Record in the vocal section opens a full-screen lyrics
