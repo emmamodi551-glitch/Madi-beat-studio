@@ -84,6 +84,25 @@ canvas#viz{width:100%;height:54px;display:block;background:#1d150c;border-radius
 .preset b{font-family:"Bricolage Grotesque";font-size:1.12rem;line-height:1.1}
 .preset span.desc{font-size:.86rem;color:var(--muted);line-height:1.4}
 .preset span.meta{margin-top:auto;font-family:"DM Mono",monospace;font-size:.78rem;color:var(--muted)}
+/* Groove filters & favorites */
+.groove-filters{margin-bottom:10px}
+.groove-count{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.preset-wrap{position:relative;display:flex}
+.preset-wrap .preset{flex:1;width:100%}
+.fav-star{position:absolute;top:8px;right:8px;width:38px;height:38px;min-height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:1.15rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;z-index:2}
+.fav-star:hover{border-color:var(--ochre);color:var(--ochre)}
+.fav-star.on{color:#e8a33a;border-color:#e8a33a;background:color-mix(in srgb,#e8a33a 14%, var(--surface))}
+/* Velocity accents on steps */
+.step.on.vel-soft{opacity:.5}
+.step.on.vel-hard{box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+.step.on.vel-hard.now{box-shadow:inset 0 0 0 2px rgba(255,255,255,.55), inset 0 0 0 4px var(--ink), 0 0 0 2px var(--surface)}
+.accent-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.accent-row .fx-status{margin:0}
+/* Sections & fill performance controls */
+.master-grid{grid-template-columns:1fr 1fr}
+@media(max-width:560px){.master-grid{grid-template-columns:1fr}}
+.section-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.fill-btn.armed{background:var(--terra);color:#fff;border-color:var(--terra)}
 .blend{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:end}
 .segmented{display:flex;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px;flex-wrap:wrap}
 .segmented button{border:0;background:transparent;border-radius:999px;padding:9px 16px;font-weight:700;cursor:pointer;color:var(--muted);min-height:44px}
@@ -452,7 +471,7 @@ html.unlocked #passGate{display:none}
     <div class="midi-block">
       <p class="midi-status" id="midiStatus" role="status">MIDI controller: checking this browser…</p>
       <p class="midi-last" id="midiLast" aria-live="polite"></p>
-      <p class="midi-help">Plug a MIDI keyboard or controller into this device and play the studio live: the low keys (below C3) are the drums and percussion, the middle keys play the adungu harp at the pitch you press, the high keys (C5 and up) play the kalimba, and the very top keys (C6 and up) play the lead synth. How hard you hit the melodic keys sets how loud they sound.</p>
+      <p class="midi-help">Plug a MIDI keyboard or controller into this device and play the studio live — your <strong>Glarry GDP-105</strong> connects straight in, and its name shows above when it is connected. The low keys (below C3) are the drums and percussion, the middle keys play the adungu harp at the pitch you press, the high keys (C5 and up) play the kalimba, and the very top keys (C6 and up) play the lead synth. How hard you hit any key — drums included — sets how loud it sounds.</p>
     </div>
     <canvas id="viz" width="900" height="54" aria-hidden="true"></canvas>
   </section>
@@ -512,6 +531,33 @@ html.unlocked #passGate{display:none}
     </div>
   </section>
 
+  <!-- MASTER BUS -->
+  <section class="card" aria-label="Master bus — limiter and master reverb">
+    <h2>Master — the studio finish</h2>
+    <p class="sub">The last stage every sound passes through, after the effects above. The <strong>limiter</strong> catches the loudest peaks from all 21 instruments playing together, so the beat can be pushed loud without clipping or distorting. <strong>Master reverb</strong> glues the whole kit into one shared space, the way a finished record sounds. Both play live and are baked into WAV, MP3 and full-song exports; stems get the limiter only, so they stay clean for mixing in BandLab. Your master settings save with your beats and travel in share links.</p>
+    <div class="fx-grid master-grid">
+      <div class="fx-unit">
+        <div class="fx-unit-head">
+          <span class="fx-dot" style="background:var(--terra)"></span>
+          <h3>Limiter</h3>
+          <span class="switch" style="margin-left:auto"><input type="checkbox" id="masterLimToggle" checked aria-label="Master limiter on or off" /><span class="track" aria-hidden="true"></span></span>
+        </div>
+        <p class="fx-desc">A brick-wall ceiling on the master bus. Peaks are caught gently — you hear a louder, tighter beat, not a squashed one.</p>
+        <p class="fx-status" id="masterLimStatus">Limiter on — peaks caught at −2 dB.</p>
+      </div>
+      <div class="fx-unit">
+        <div class="fx-unit-head">
+          <span class="fx-dot" style="background:var(--teal)"></span>
+          <h3>Master reverb</h3>
+          <span class="switch" style="margin-left:auto"><input type="checkbox" id="masterRevToggle" checked aria-label="Master reverb on or off" /><span class="track" aria-hidden="true"></span></span>
+        </div>
+        <p class="fx-desc">One shared room for the whole beat, separate from the Effects reverb — keep it low and everything sits together.</p>
+        <div class="control"><label for="masterRevAmt">Amount <output id="masterRevAmtOut">20%</output></label><input id="masterRevAmt" type="range" min="0" max="100" value="20" /></div>
+      </div>
+    </div>
+    <p class="fx-status" id="masterStatus" role="status" style="margin-top:12px">Master: limiter on · reverb 20%.</p>
+  </section>
+
   <!-- PRODUCER TAG -->
   <section class="card" aria-label="Producer tag">
     <h2>Producer tag</h2>
@@ -542,7 +588,17 @@ html.unlocked #passGate{display:none}
   <!-- PRESETS -->
   <section class="card">
     <h2>Start from a groove</h2>
-    <p class="sub">Each preset is a starting point, not a finished song. Load one, then change any step to make it yours.</p>
+    <p class="sub">Each preset is a starting point, not a finished song. Load one, then change any step to make it yours. Tap the <strong>★</strong> on a groove to make it a favourite — favourites are saved on this device and jump to the front of the grid.</p>
+    <div class="segmented groove-filters" role="group" aria-label="Filter grooves" id="grooveFilters">
+      <button type="button" data-gfilter="all" class="active">All</button>
+      <button type="button" data-gfilter="fav">★ Favorites</button>
+      <button type="button" data-gfilter="roots">Ma’di Roots</button>
+      <button type="button" data-gfilter="modern">Modern Blend</button>
+      <button type="button" data-gfilter="fusion">Fusion Blend</button>
+      <button type="button" data-gfilter="slow">Slow &lt;95 BPM</button>
+      <button type="button" data-gfilter="dance">Dance 115+ BPM</button>
+    </div>
+    <p class="groove-count" id="grooveCount" role="status"></p>
     <div class="presets" id="presets"></div>
   </section>
 
@@ -597,10 +653,36 @@ html.unlocked #passGate{display:none}
     <p class="fx-status" id="feelStatus" role="status" style="margin-top:12px">Full Dance · human pocket 35% · bass as authored.</p>
   </section>
 
+  <!-- SECTIONS & FILL -->
+  <section class="card" aria-label="Sections A, B and Drop, with a one-bar fill">
+    <h2>Sections — A, B &amp; Drop</h2>
+    <p class="sub">Turn the loop into a performance. <strong>Section A</strong> plays your beat the way you built it. <strong>Section B</strong> is the alternate take — the pocket version, with the kick pulled back and room for a voice. <strong>Drop</strong> strips it to the bones: log drum, bell, o’di, sub and air. Switch while the beat plays and the change lands cleanly on the next bar — with <strong>fill before change</strong> on, a one-bar drum fill plays at the end of the bar first, the way a live drummer leads you into the next section. Hit <strong>Play fill</strong> any time to throw a fill at the end of the current bar without changing section.</p>
+    <div class="segmented" role="group" aria-label="Live section" id="sectionGroup">
+      <button type="button" data-section="A" class="active">Section A · Full</button>
+      <button type="button" data-section="B">Section B · Pocket</button>
+      <button type="button" data-section="drop">Drop · Stripped</button>
+    </div>
+    <div class="section-actions">
+      <button id="fillBtn" class="btn btn-dark fill-btn" type="button">🥁 Play fill — end of this bar</button>
+      <div class="tag-toggle-row">
+        <span class="switch"><input type="checkbox" id="fillAutoToggle" checked aria-label="Play a fill before section changes" /><span class="track" aria-hidden="true"></span></span>
+        <span id="fillAutoLabel">Fill before section changes</span>
+      </div>
+    </div>
+    <p class="fx-status" id="sectionStatus" role="status" style="margin-top:12px">Section A — your beat as built.</p>
+  </section>
+
   <!-- SEQUENCER -->
   <section class="card" aria-label="Step sequencer">
     <h2>The sequencer</h2>
     <p class="sub">Tap a square to turn that sound on or off on that beat. <strong>M</strong> mutes a whole instrument. The moving outline is where the loop is playing.</p>
+    <div class="accent-row">
+      <div class="segmented" role="group" aria-label="Step edit mode" id="accentModeGroup">
+        <button type="button" data-accentmode="steps" class="active">Edit steps</button>
+        <button type="button" data-accentmode="accents">Edit accents</button>
+      </div>
+      <p class="fx-status" id="accentStatus">Tap steps to turn sounds on and off.</p>
+    </div>
     <div id="sequencer"></div>
     <div class="seq-actions">
       <button id="generateBtn" class="btn btn-dark" type="button">✨ Generate a new beat</button>
@@ -662,7 +744,7 @@ html.unlocked #passGate{display:none}
   <!-- SAVED BEATS -->
   <section class="card" aria-label="Saved beats">
     <h2>My saved beats</h2>
-    <p class="sub">Save a beat on this device and come back to it later instead of starting over. Each save keeps the groove, tempo, key, scale, chord progression, swing, volume, blend, your sound pack, all sequencer steps, your effect settings, your producer tag settings, your song arrangement and your song lyrics.</p>
+    <p class="sub">Save a beat on this device and come back to it later instead of starting over. Each save keeps the groove, tempo, key, scale, chord progression, swing, volume, blend, your sound pack, all sequencer steps, your velocity accents, your effect and master settings, your producer tag settings, your song arrangement and your song lyrics.</p>
     <div class="saved-controls">
       <div>
         <label for="saveBeatName">Beat name</label>
@@ -856,7 +938,7 @@ Till the drums fade away, make we dance, make we turn</textarea>
       <p style="color:var(--muted);font-size:.86rem;margin:10px 0 0">Same lengths for all three — 2, 4, 8, 16 or 32 bars. MP3 at 128 kbps will be a fraction of the WAV size. The MIDI file carries the same beat as notes instead of audio — drums on the drum channel, adungu, kalimba, bass, sub bass, lead synth and warm pad as pitched notes and chords in your key and scale at your tempo — so you can open it in BandLab or any DAW and swap in your own sounds. Muted instruments are left out, just like the audio exports.</p>
       <div style="border-top:1px solid var(--line);margin-top:16px;padding-top:14px">
         <p style="font-weight:700;font-size:.98rem;margin:0 0 4px">Export stems</p>
-        <p style="color:var(--muted);font-size:.86rem;margin:0 0 10px">Every instrument as its own separate file at the length picked above — the drums, adungu, kalimba, bass and the rest — so you can line them all up at the start of a BandLab project and mix each one on its own track. Muted instruments and instruments with no steps on are skipped, and the producer tag stays out of the stems so your mix stays clean.</p>
+        <p style="color:var(--muted);font-size:.86rem;margin:0 0 10px">Every instrument as its own separate file at the length picked above — the drums, adungu, kalimba, bass and the rest — so you can line them all up at the start of a BandLab or FL Studio Mobile project and mix each one on its own track. Files are numbered in kit order (01, 02, 03…) so they sort neatly, all start at exactly the same point, and each carries your velocity accents plus the master limiter's protection. Muted instruments and instruments with no steps on are skipped, and the producer tag stays out of the stems so your mix stays clean.</p>
         <div style="display:flex;flex-wrap:wrap;gap:10px">
           <button id="stemWavBtn" class="btn" type="button">⬇ Stems WAV</button>
           <button id="stemMp3Btn" class="btn btn-dark" type="button">⬇ Stems MP3</button>
@@ -1075,6 +1157,18 @@ PRESETS.push(
   mel:[0,2,4,5,4,2,4,2,0,2,4,2,1,2,4,0],bassN:[0,0,0,12,0,7,0,0,0,0,-4,0,5,0,7,0]}
 );
 var state={preset:PRESETS[0],pattern:{},mel:[],bassN:[],muted:{},bpm:92,playing:false,blend:50,scale:'pentatonic',prog:'classic',pack:'classic'};
+/* ---------- Velocity accents ----------
+   Every step of every instrument carries a velocity multiplier:
+   0.55 soft, 1 normal, 1.4 hard. It is layered over the pattern —
+   turning a step off never loses its accent — and it flows into live
+   playback, the WAV/MP3 exports, the stems, the MIDI note
+   velocities, saved beats and share links. */
+state.vel={};
+function resetVel(){ state.vel={}; TRACKS.forEach(function(t){ var row=[]; for(var i=0;i<16;i++)row.push(1); state.vel[t.id]=row; }); }
+resetVel();
+function velOf(track,step){ var row=state.vel?state.vel[track]:null; var v=row?row[((step%16)+16)%16]:1; return (typeof v==='number'&&isFinite(v)&&v>0)?v:1; }
+function snapshotVel(){ var out={}; TRACKS.forEach(function(t){ var row=(state.vel&&state.vel[t.id])||[]; if(row.some(function(v){return v!==1;}))out[t.id]=row.slice(0,16); }); return out; }
+function applyVelSnapshot(vel){ resetVel(); if(!vel||typeof vel!=='object')return; TRACKS.forEach(function(t){ var row=vel[t.id]; if(Array.isArray(row)){ for(var i=0;i<16;i++){ var v=Number(row[i]); if(isFinite(v))state.vel[t.id][i]=Math.max(0.3,Math.min(1.6,v)); } } }); }
 /* ---------- Sound packs ----------
    A pack re-voices the whole kit at once. pk() hands every voice in
    playTrack and in the backup renderer a set of multipliers — pitch,
@@ -1124,11 +1218,32 @@ var FX_DEFAULTS={reverbOn:false,reverbAmt:35,reverbRoom:'medium',delayOn:false,d
 var fxState={};
 function resetFxState(){ for(var k in FX_DEFAULTS)fxState[k]=FX_DEFAULTS[k]; }
 resetFxState();
+/* ---------- Master bus state: limiter + master reverb ----------
+   The final stage after the effects. The limiter is a
+   DynamicsCompressor run as a brick-wall ceiling; the master
+   reverb is a short shared room fed from the master gain. Both
+   are wired live by wireMasterBus(), baked into the offline
+   exports by connectMasterStage() (stems get the limiter only),
+   approximated in the backup renderer by applyJsMaster(), and
+   stored with saved beats and share links like the effects. */
+var MASTER_DEFAULTS={limiterOn:true,revOn:true,revAmt:20};
+var masterState={};
+function resetMasterState(){ for(var k in MASTER_DEFAULTS)masterState[k]=MASTER_DEFAULTS[k]; }
+resetMasterState();
+function snapshotMaster(){ return {limiterOn:!!masterState.limiterOn,revOn:!!masterState.revOn,revAmt:masterState.revAmt}; }
+function applyMasterSnapshot(m){
+ if(!m||typeof m!=='object')return;
+ if(typeof m.limiterOn==='boolean')masterState.limiterOn=m.limiterOn;
+ if(typeof m.revOn==='boolean')masterState.revOn=m.revOn;
+ if(typeof m.revAmt==='number'&&isFinite(m.revAmt))masterState.revAmt=Math.max(0,Math.min(100,m.revAmt));
+ updateMasterUI(); wireMasterBus();
+}
 var FX_ROOMS={small:{sec:0.9,label:'Small room'},medium:{sec:1.9,label:'Medium hall'},large:{sec:3.4,label:'Large hall'}};
 function fxRoomSec(){ var r=FX_ROOMS[fxState.reverbRoom]; return r?r.sec:1.9; }
 function fxAnyOn(){ return !!(fxState.reverbOn||fxState.delayOn||fxState.filterOn); }
 function fxTailSeconds(){
  var tail=0;
+ if(masterState.revOn&&masterState.revAmt>0)tail=Math.max(tail,1.6);
  if(fxState.reverbOn&&fxState.reverbAmt>0)tail=Math.max(tail,fxRoomSec());
  if(fxState.delayOn&&fxState.delayMix>0){
   var reps=fxState.delayFb>0?Math.min(10,Math.ceil(Math.log(0.02)/Math.log(Math.max(0.05,fxState.delayFb/100)))):1;
@@ -1174,10 +1289,47 @@ function connectFxChain(ctx,fromNode,toNode){
  }
  return ff;
 }
+/* Route src through the master bus (limiter, then a master-reverb
+   send in parallel) and return the node to connect onward. Used by
+   every offline export; stems pass noReverb so they stay clean for
+   DAW mixing and get the limiter's peak protection only. */
+function connectMasterStage(ctx,src,noReverb){
+ var head=src;
+ if(masterState.limiterOn){
+  var lim=ctx.createDynamicsCompressor();
+  lim.threshold.value=-2; lim.knee.value=0; lim.ratio.value=20; lim.attack.value=0.002; lim.release.value=0.18;
+  src.connect(lim); head=lim;
+ }
+ var out=ctx.createGain(); out.gain.value=1; head.connect(out);
+ if(!noReverb&&masterState.revOn&&masterState.revAmt>0){
+  var conv=ctx.createConvolver(); conv.buffer=makeImpulse(ctx,1.6);
+  var wet=ctx.createGain(); wet.gain.value=(masterState.revAmt/100)*0.55;
+  src.connect(conv); conv.connect(wet); wet.connect(out);
+ }
+ return out;
+}
+/* Backup-renderer version of the master bus: a short comb reverb
+   plus a soft-knee peak limiter applied to the mixed samples. */
+function applyJsMaster(mix,sr,noReverb){
+ var len=mix.length, i, c;
+ if(!noReverb&&masterState.revOn&&masterState.revAmt>0){
+  var dry=mix.slice(), wetR=(masterState.revAmt/100)*0.5;
+  var combs=[1557,1617,1491,1422].map(function(dl){ return {buf:new Float32Array(Math.max(1,Math.round(dl*0.8*(sr/44100)))),idx:0,store:0}; });
+  for(i=0;i<len;i++){
+   var inp=dry[i], sum=0;
+   for(c=0;c<combs.length;c++){ var cb=combs[c], yv=cb.buf[cb.idx]; cb.store=0.8*yv+0.2*cb.store; cb.buf[cb.idx]=inp+cb.store*0.76; cb.idx=(cb.idx+1)%cb.buf.length; sum+=yv; }
+   mix[i]+=sum*0.25*wetR;
+  }
+ }
+ if(masterState.limiterOn){
+  for(i=0;i<len;i++){ var x=mix[i], a=Math.abs(x); if(a>0.92){ var s=0.92+(a-0.92)*0.25; if(s>0.995)s=0.995; mix[i]=x<0?-s:s; } }
+ }
+}
 TRACKS.forEach(function(t){state.muted[t.id]=false;});
 function loadPreset(p){
  state.preset=p; state.pattern={};
  TRACKS.forEach(function(t){state.pattern[t.id]=p.pat[t.id].slice();});
+ resetVel();
  state.mel=p.mel.slice(); state.bassN=p.bassN.slice(); state.bpm=p.bpm;
  document.getElementById('bpm').value=p.bpm; document.getElementById('bpmOut').textContent=p.bpm+' BPM';
  document.getElementById('keySel').value=String(p.key);
@@ -1192,15 +1344,93 @@ function loadPreset(p){
 }
 function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2600);}
 /* ---------- Build UI ---------- */
+/* ---------- Groove favorites & quick filters ----------
+   Favorites live on this device only (localStorage), are shown
+   first in the grid, and can be listed on their own with the
+   ★ Favorites pill. The vibe pills sort the 21 grooves the way a
+   producer thinks: Ma'di Roots (the homeland storytelling kit),
+   Modern Blend (club and radio energy), Fusion Blend (Ma'di
+   crossed with other worlds), plus tempo bands. */
+var FAV_GROOVES_KEY='madi-beat-studio-fav-grooves-v1';
+var favGrooves=[];
+try{ var _favRaw=localStorage.getItem(FAV_GROOVES_KEY); if(_favRaw){ var _favParsed=JSON.parse(_favRaw); if(Array.isArray(_favParsed))favGrooves=_favParsed.filter(function(id){return typeof id==='string';}); } }catch(e){}
+function isFavGroove(id){ return favGrooves.indexOf(id)>=0; }
+function saveFavGrooves(){ try{ localStorage.setItem(FAV_GROOVES_KEY,JSON.stringify(favGrooves)); }catch(e){} }
+function toggleFavGroove(id){
+ if(isFavGroove(id)){ favGrooves=favGrooves.filter(function(x){return x!==id;}); }
+ else{ favGrooves.push(id); }
+ saveFavGrooves(); renderGrooves();
+}
+var GROOVE_CATS={
+ roots:['moyo','opari','pageri','metu','sudan','nileborder','laropi','nimule'],
+ modern:['juba','dufile','adjumani','awilo','dancehall','pop'],
+ fusion:['kajokeji','hiphop','rnb','reggae','juba-piano','nimule-lofi','awilo-highlife']
+};
+var grooveFilter='all';
+function grooveMatchesFilter(p){
+ if(grooveFilter==='all')return true;
+ if(grooveFilter==='fav')return isFavGroove(p.id);
+ if(grooveFilter==='slow')return p.bpm<95;
+ if(grooveFilter==='dance')return p.bpm>=115;
+ var cat=GROOVE_CATS[grooveFilter];
+ return cat?cat.indexOf(p.id)>=0:true;
+}
 var presetsEl=document.getElementById('presets');
-PRESETS.forEach(function(p){
- var b=document.createElement('button');b.type='button';b.className='preset';b.dataset.id=p.id;
- b.innerHTML='<span class="origin"></span><b></b><span class="desc"></span><span class="meta"></span>';
- b.querySelector('.origin').textContent=p.origin; b.querySelector('b').textContent=p.name; b.querySelector('.desc').textContent=p.desc; b.querySelector('.meta').textContent=p.bpm+' BPM · '+p.chords+' · '+((p.blend<34)?'Roots blend':(p.blend>66?'Modern blend':'Fusion blend'));
- b.addEventListener('click',function(){loadPreset(p);toast(p.name+' loaded — press Play');ensureCtx();});
- presetsEl.appendChild(b);
+var grooveCountEl=document.getElementById('grooveCount');
+function renderGrooves(){
+ if(!presetsEl)return;
+ presetsEl.innerHTML='';
+ var ordered=PRESETS.slice().sort(function(a,b){ return (isFavGroove(b.id)?1:0)-(isFavGroove(a.id)?1:0); });
+ var shown=0;
+ ordered.forEach(function(p){
+  if(!grooveMatchesFilter(p))return;
+  shown++;
+  var wrap=document.createElement('div'); wrap.className='preset-wrap';
+  var b=document.createElement('button');b.type='button';b.className='preset'+(state.preset&&state.preset.id===p.id?' active':'');b.dataset.id=p.id;
+  b.innerHTML='<span class="origin"></span><b></b><span class="desc"></span><span class="meta"></span>';
+  b.querySelector('.origin').textContent=p.origin; b.querySelector('b').textContent=p.name; b.querySelector('.desc').textContent=p.desc; b.querySelector('.meta').textContent=p.bpm+' BPM · '+p.chords+' · '+((p.blend<34)?'Roots blend':(p.blend>66?'Modern blend':'Fusion blend'));
+  b.addEventListener('click',function(){loadPreset(p);toast(p.name+' loaded — press Play');ensureCtx();});
+  var star=document.createElement('button');star.type='button';star.className='fav-star'+(isFavGroove(p.id)?' on':'');star.textContent=isFavGroove(p.id)?'★':'☆';
+  star.title=isFavGroove(p.id)?('Remove '+p.name+' from favorites'):('Make '+p.name+' a favorite');
+  star.setAttribute('aria-label',star.title); star.setAttribute('aria-pressed',isFavGroove(p.id)?'true':'false');
+  star.addEventListener('click',function(ev){ ev.stopPropagation(); var wasFav=isFavGroove(p.id); toggleFavGroove(p.id); toast(wasFav?(p.name+' removed from favorites'):(p.name+' starred — it jumps to the front of the grid')); });
+  wrap.appendChild(b); wrap.appendChild(star);
+  presetsEl.appendChild(wrap);
+ });
+ if(grooveCountEl){
+  if(grooveFilter==='fav'&&shown===0)grooveCountEl.textContent='No favourites yet — tap the ☆ on any groove to star it, and it will wait for you here.';
+  else grooveCountEl.textContent='Showing '+shown+' of '+PRESETS.length+' grooves'+(favGrooves.length?(' · '+favGrooves.length+' favourite'+(favGrooves.length===1?'':'s')+' first'):'')+'.';
+ }
+}
+document.querySelectorAll('[data-gfilter]').forEach(function(btn){
+ btn.addEventListener('click',function(){
+  grooveFilter=btn.dataset.gfilter||'all';
+  document.querySelectorAll('[data-gfilter]').forEach(function(x){x.classList.toggle('active',x===btn);});
+  renderGrooves();
+ });
 });
+renderGrooves();
 var seqEl=document.getElementById('sequencer');
+/* Accent edit mode: tapping a lit step cycles its velocity
+   soft → normal → hard instead of switching it off. */
+var accentMode=false;
+var VEL_LEVELS=[0.55,1,1.4];
+var VEL_NAMES={'0.55':'Soft','1':'Normal','1.4':'Hard'};
+function velClassOf(v){ return v<0.8?' vel-soft':(v>1.2?' vel-hard':''); }
+function paintStepVel(btn,track,step){
+ var v=velOf(track,step);
+ btn.classList.toggle('vel-soft',v<0.8);
+ btn.classList.toggle('vel-hard',v>1.2);
+ btn.title='Velocity: '+(VEL_NAMES[String(v)]||'Normal');
+}
+var accentStatusEl=document.getElementById('accentStatus');
+document.querySelectorAll('[data-accentmode]').forEach(function(b){
+ b.addEventListener('click',function(){
+  accentMode=(b.dataset.accentmode==='accents');
+  document.querySelectorAll('[data-accentmode]').forEach(function(x){x.classList.toggle('active',x===b);});
+  if(accentStatusEl)accentStatusEl.textContent=accentMode?'Accent mode: tap a lit step to cycle Soft → Normal → Hard. Tap a dark step to switch it on at normal.':'Tap steps to turn sounds on and off.';
+ });
+});
 function renderSeq(){
  seqEl.innerHTML='';
  var head=document.createElement('div');head.className='seq-head';
@@ -1217,9 +1447,21 @@ function renderSeq(){
   lab.appendChild(m); row.appendChild(lab);
   for(var s=0;s<16;s++){
    (function(track,step){
-    var btn=document.createElement('button');btn.type='button';btn.className='step'+(state.pattern[track.id][step]?' on':'')+(step%4===0?' beat-start':'');btn.dataset.track=track.id;btn.dataset.step=step;
+    var btn=document.createElement('button');btn.type='button';btn.className='step'+(state.pattern[track.id][step]?' on':'')+(step%4===0?' beat-start':'')+(state.pattern[track.id][step]?velClassOf(velOf(track.id,step)):'');btn.dataset.track=track.id;btn.dataset.step=step;
     btn.setAttribute('aria-label',track.name+' step '+(step+1));
-    btn.addEventListener('click',function(){state.pattern[track.id][step]=state.pattern[track.id][step]?0:1;btn.classList.toggle('on',!!state.pattern[track.id][step]);if(state.pattern[track.id][step]){ensureCtx();playTrack(audioCtx,filterNode, audioCtx.currentTime+0.01, track.id, step);} });
+    paintStepVel(btn,track.id,step);
+    btn.addEventListener('click',function(){
+     if(accentMode&&state.pattern[track.id][step]){
+      var cur=velOf(track.id,step); var idx=VEL_LEVELS.indexOf(cur); if(idx<0)idx=1;
+      var nv=VEL_LEVELS[(idx+1)%VEL_LEVELS.length];
+      if(!state.vel[track.id])state.vel[track.id]=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
+      state.vel[track.id][step]=nv; paintStepVel(btn,track.id,step);
+      ensureCtx(); playTrack(audioCtx,filterNode,audioCtx.currentTime+0.01,track.id,step,nv);
+      if(accentStatusEl)accentStatusEl.textContent=track.name+' step '+(step+1)+': '+(VEL_NAMES[String(nv)]||'Normal')+' hit.';
+      return;
+     }
+     state.pattern[track.id][step]=state.pattern[track.id][step]?0:1;btn.classList.toggle('on',!!state.pattern[track.id][step]);paintStepVel(btn,track.id,step);if(state.pattern[track.id][step]){ensureCtx();playTrack(audioCtx,filterNode, audioCtx.currentTime+0.01, track.id, step, velOf(track.id,step));}
+    });
     row.appendChild(btn);
    })(t,s);
   }
@@ -1278,13 +1520,40 @@ function updateLiveFxParams(){
  if(fxLive.delay){ fxLive.delay.delayTime.setTargetAtTime(Math.max(0.02,Math.min(1.2,fxState.delayTime/1000)),t,0.03); fxLive.delayFb.gain.setTargetAtTime(Math.max(0,Math.min(0.82,fxState.delayFb/100)),t,0.03); fxLive.delayWet.gain.setTargetAtTime((fxState.delayMix/100)*0.7,t,0.03); }
  if(fxLive.reverbWet){ fxLive.reverbWet.gain.setTargetAtTime((fxState.reverbAmt/100)*0.85,t,0.03); }
 }
+var masterBus=null, limiterNode=null, masterRevConv=null, masterRevWet=null;
+function wireMasterBus(){
+ /* (Re)build the live master bus: master gain -> limiter (when on)
+    -> masterBus -> analyser -> out, with the master reverb as a
+    parallel send from the master gain into the same bus. Called on
+    context creation and whenever a master control changes. */
+ if(!audioCtx||!master||!masterBus)return;
+ try{master.disconnect();}catch(e){}
+ if(limiterNode){ try{limiterNode.disconnect();}catch(e){} limiterNode=null; }
+ if(masterRevConv){ try{masterRevConv.disconnect();}catch(e){} masterRevConv=null; }
+ if(masterRevWet){ try{masterRevWet.disconnect();}catch(e){} masterRevWet=null; }
+ var head=masterBus;
+ if(masterState.limiterOn){
+  limiterNode=audioCtx.createDynamicsCompressor();
+  limiterNode.threshold.value=-2; limiterNode.knee.value=0; limiterNode.ratio.value=20; limiterNode.attack.value=0.002; limiterNode.release.value=0.18;
+  master.connect(limiterNode); limiterNode.connect(masterBus); head=limiterNode;
+ }else{
+  master.connect(masterBus);
+ }
+ if(masterState.revOn&&masterState.revAmt>0){
+  masterRevConv=audioCtx.createConvolver(); masterRevConv.buffer=makeImpulse(audioCtx,1.6);
+  masterRevWet=audioCtx.createGain(); masterRevWet.gain.value=(masterState.revAmt/100)*0.55;
+  master.connect(masterRevConv); masterRevConv.connect(masterRevWet); masterRevWet.connect(limiterNode||masterBus);
+ }
+}
 function ensureCtx(){
  if(audioCtx){if(audioCtx.state==='suspended')audioCtx.resume();return;}
  var AC=window.AudioContext||window.webkitAudioContext; audioCtx=new AC();
  filterNode=audioCtx.createBiquadFilter();filterNode.type='lowpass';filterNode.frequency.value=4200;filterNode.Q.value=0.4;
  master=audioCtx.createGain();master.gain.value=(document.getElementById('vol').value/100)*0.9;
  analyser=audioCtx.createAnalyser();analyser.fftSize=2048;
- master.connect(analyser);analyser.connect(audioCtx.destination);
+ masterBus=audioCtx.createGain(); masterBus.gain.value=1;
+ masterBus.connect(analyser);analyser.connect(audioCtx.destination);
+ wireMasterBus();
  buildLiveFx();
  noiseBuf=audioCtx.createBuffer(1,audioCtx.sampleRate*1,audioCtx.sampleRate);
  var d=noiseBuf.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
@@ -1420,9 +1689,10 @@ function padTone(ctx,dest,t,f,peak,dur){
  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
  o.connect(g); g.connect(dest); o.start(t); o.stop(t+dur+0.1);
 }
-function playTrack(ctx,dest,t,track,step){
+function playTrack(ctx,dest,t,track,step,vel){
  if(!ctx)return;
  var out=dest;
+ if(vel!=null&&vel!==1&&isFinite(vel)&&vel>0){ var vg=ctx.createGain(); vg.gain.value=vel; vg.connect(dest); out=vg; }
  var P=pk(track);
  if(track==='kick'){tone(ctx,out,t,'sine',155*P.fMul,46*P.fMul,0.28*P.decMul,0.95*P.peakMul);noise(ctx,out,t,0.03,'lowpass',900*P.noiseMul,0.18*P.peakMul,0.03);}
  else if(track==='hand'){tone(ctx,out,t,'triangle',195*P.fMul,135*P.fMul,0.16*P.decMul,0.5*P.peakMul);noise(ctx,out,t,0.09,'bandpass',950*P.noiseMul,0.28*P.peakMul,0.09*P.decMul);}
@@ -1737,11 +2007,13 @@ function scheduler(){
  while(nextTime < audioCtx.currentTime + 0.12){
   var swing=parseInt(document.getElementById('swing').value,10)/100;
   var t=nextTime + (curStep%2===1 ? swing*stepDur() : 0);
-  TRACKS.forEach(function(tr){ if(!state.muted[tr.id] && state.pattern[tr.id][curStep] && variationAllows(tr.id,curStep)) playTrack(audioCtx,filterNode,t+humanOffset(tr.id,curStep,curStep),tr.id,curStep); });
+  if(curStep===0)perfApplyPending();
+  TRACKS.forEach(function(tr){ if(!state.muted[tr.id] && state.pattern[tr.id][curStep] && variationAllows(tr.id,curStep) && sectionAllows(tr.id,curStep)) playTrack(audioCtx,filterNode,t+humanOffset(tr.id,curStep,curStep),tr.id,curStep,velOf(tr.id,curStep)); });
+  perfFillHits(curStep,t);
   if((state.humanize||0)>=20 && curStep%2===1 && state.pattern.shaker && !state.pattern.shaker[curStep] && !state.muted.shaker && variationAllows('shaker',curStep) && ((curStep*7+3)%5===0)) noise(audioCtx,filterNode,t+0.012,'highpass',6200,0.05,0.05);
   if(metroOn && curStep%4===0) playClick(t,curStep===0);
   drawQueue.push({step:curStep,time:t});
-  nextTime+=stepDur(); curStep=(curStep+1)%16;
+  nextTime+=stepDur(); curStep=(curStep+1)%16; if(curStep===0)perfBarTick();
  }
 }
 function drawViz(){
@@ -1769,7 +2041,7 @@ function highlight(step){
 var playBtn=document.getElementById('playBtn');
 function start(){
  ensureCtx(); if(arrPlay&&arrPlay.playing)stopArrangement();
- if(state.playing)return; state.playing=true; curStep=0; drawQueue=[];
+ if(state.playing)return; state.playing=true; curStep=0; drawQueue=[]; perfReset();
  var startT=audioCtx.currentTime+0.06;
  var tagDur=0;
  if(tagEnabled){
@@ -1948,6 +2220,25 @@ function fxNamesList(){
  if(fxState.filterOn)names.push('Filter');
  return names;
 }
+/* ---------- Master bus controls ---------- */
+var masterLimToggleEl=document.getElementById('masterLimToggle');
+var masterRevToggleEl=document.getElementById('masterRevToggle');
+var masterRevAmtEl=document.getElementById('masterRevAmt');
+var masterRevAmtOutEl=document.getElementById('masterRevAmtOut');
+var masterLimStatusEl=document.getElementById('masterLimStatus');
+var masterStatusEl=document.getElementById('masterStatus');
+function updateMasterUI(){
+ if(masterLimToggleEl)masterLimToggleEl.checked=!!masterState.limiterOn;
+ if(masterRevToggleEl)masterRevToggleEl.checked=!!masterState.revOn;
+ if(masterRevAmtEl)masterRevAmtEl.value=masterState.revAmt;
+ if(masterRevAmtOutEl)masterRevAmtOutEl.textContent=masterState.revAmt+'%';
+ if(masterLimStatusEl)masterLimStatusEl.textContent=masterState.limiterOn?'Limiter on — peaks caught at −2 dB.':'Limiter off — peaks can clip on the loudest grooves.';
+ if(masterStatusEl)masterStatusEl.textContent='Master: limiter '+(masterState.limiterOn?'on':'off')+' · reverb '+(masterState.revOn?(masterState.revAmt+'%'):'off')+'.';
+}
+if(masterLimToggleEl)masterLimToggleEl.addEventListener('change',function(){ masterState.limiterOn=masterLimToggleEl.checked; updateMasterUI(); wireMasterBus(); toast(masterState.limiterOn?'Master limiter on':'Master limiter off'); });
+if(masterRevToggleEl)masterRevToggleEl.addEventListener('change',function(){ masterState.revOn=masterRevToggleEl.checked; updateMasterUI(); wireMasterBus(); toast(masterState.revOn?'Master reverb on':'Master reverb off'); });
+if(masterRevAmtEl)masterRevAmtEl.addEventListener('input',function(){ masterState.revAmt=parseInt(masterRevAmtEl.value,10)||0; if(masterRevWet&&audioCtx)masterRevWet.gain.setTargetAtTime((masterState.revAmt/100)*0.55,audioCtx.currentTime,0.03); updateMasterUI(); });
+updateMasterUI();
 document.getElementById('clearBtn').addEventListener('click',function(){TRACKS.forEach(function(t){state.pattern[t.id]=new Array(16).fill(0);});renderSeq();toast('Cleared — tap steps to build from silence');});
 document.getElementById('demoBtn').addEventListener('click',function(){loadPreset(PRESETS[0]);toast('Moyo Roots restored');});
 document.getElementById('generateBtn').addEventListener('click',function(){
@@ -2124,8 +2415,9 @@ function jsRenderPlan(segments,noTag){
    mix[start+i]+=y*jsEnv(i/sr,peak,dec);
   }
  }
- function playJS(track,step,t,sg){
+ function playJS(track,step,t,sg,vel){
   var P=pk(track);
+  if(vel!=null&&vel!==1&&isFinite(vel)&&vel>0){ P={fMul:P.fMul,decMul:P.decMul,noiseMul:P.noiseMul,peakMul:P.peakMul*vel}; }
   if(track==='kick'){addTone(t,'sine',155*P.fMul,46*P.fMul,0.28*P.decMul,0.95*P.peakMul);addNoise(t,'lowpass',900*P.noiseMul,0.03,0.18*P.peakMul,0.03);}
   else if(track==='hand'){addTone(t,'triangle',195*P.fMul,135*P.fMul,0.16*P.decMul,0.5*P.peakMul);addNoise(t,'bandpass',950*P.noiseMul,0.09,0.28*P.peakMul,0.09*P.decMul);}
   else if(track==='log'){addTone(t,'sine',118*P.fMul,88*P.fMul,0.32*P.decMul,0.7*P.peakMul);addTone(t,'sine',236*P.fMul,176*P.fMul,0.18*P.decMul,0.22*P.peakMul);}
@@ -2172,7 +2464,7 @@ function jsRenderPlan(segments,noTag){
   for(var bar=0;bar<sg.bars;bar++){
    for(var s=0;s<16;s++){
     var t=cursor+(bar*16+s)*sd+(s%2===1? swing*sd:0);
-    TRACKS.forEach(function(tr){ if(!state.muted[tr.id] && (!sg.onlyTrack||tr.id===sg.onlyTrack) && energyAllows(sg.energy,tr.id) && (sg.onlyTrack||variationAllows(tr.id,s)) && sg.pat[tr.id] && sg.pat[tr.id][s]) playJS(tr.id,s,t+humanOffset(tr.id,s,bar*16+s),sg); });
+    TRACKS.forEach(function(tr){ if(!state.muted[tr.id] && (!sg.onlyTrack||tr.id===sg.onlyTrack) && energyAllows(sg.energy,tr.id) && (sg.onlyTrack||variationAllows(tr.id,s)) && sg.pat[tr.id] && sg.pat[tr.id][s]) playJS(tr.id,s,t+humanOffset(tr.id,s,bar*16+s),sg,(sg.pat===state.pattern?velOf(tr.id,s):undefined)); });
    }
   }
   cursor+=sg.bars*16*sd;
@@ -2185,6 +2477,9 @@ function jsRenderPlan(segments,noTag){
  for(var i2=0;i2<len;i2++){ flp+=fa*(mix[i2]-flp); mix[i2]=flp*0.85; }
  /* then the effects — filter, delay and reverb — like the main chain */
  if(fxAnyOn())applyJsFx(mix,sr);
+ /* and finally the master bus — limiter plus master reverb
+    (stems, rendered with noTag, get the limiter only) */
+ applyJsMaster(mix,sr,noTag);
  for(var i3=0;i3<len;i3++){ if(mix[i3]>1)mix[i3]=1; else if(mix[i3]<-1)mix[i3]=-1; }
  return {length:len,sampleRate:sr,numberOfChannels:2,getChannelData:function(){return mix;}};
 }
@@ -2254,7 +2549,7 @@ function startBeatExport(format){
  try{
   offCtx=new OAC(2,Math.ceil(sr*dur),sr);
   var f=offCtx.createBiquadFilter();f.type='lowpass';f.frequency.value=900+(state.blend/100)*6800;
-  var g=offCtx.createGain();g.gain.value=0.85; connectFxChain(offCtx,f,g); g.connect(offCtx.destination);
+  var g=offCtx.createGain();g.gain.value=0.85; connectFxChain(offCtx,f,g); connectMasterStage(offCtx,g).connect(offCtx.destination);
   /* need noise buffer inside offline ctx for playTrack noise() fallback — set global temporarily */
   var savedBuf=noiseBuf; noiseBuf=createNoise(offCtx);
   if(tagEnabled)scheduleTag(offCtx,g,0.05,tagGainValue());
@@ -2263,7 +2558,7 @@ function startBeatExport(format){
   for(var bar=0;bar<bars;bar++){
    for(var s=0;s<16;s++){
     var t=0.05+tagDur+(bar*16+s)*stepDur()+(s%2===1? swing*stepDur():0);
-    TRACKS.forEach(function(tr){ if(!state.muted[tr.id] && state.pattern[tr.id][s] && variationAllows(tr.id,s)) playTrack(offCtx,f,t+humanOffset(tr.id,s,bar*16+s),tr.id,s); });
+    TRACKS.forEach(function(tr){ if(!state.muted[tr.id] && state.pattern[tr.id][s] && variationAllows(tr.id,s)) playTrack(offCtx,f,t+humanOffset(tr.id,s,bar*16+s),tr.id,s,velOf(tr.id,s)); });
    }
   }
   noiseBuf=savedBuf;
@@ -2296,14 +2591,14 @@ function renderStemBuffer(trackId,bars,done){
  try{
   offCtx=new OAC(2,Math.ceil(sr*dur),sr);
   var f=offCtx.createBiquadFilter();f.type='lowpass';f.frequency.value=900+(state.blend/100)*6800;
-  var g=offCtx.createGain();g.gain.value=0.85; connectFxChain(offCtx,f,g); g.connect(offCtx.destination);
+  var g=offCtx.createGain();g.gain.value=0.85; connectFxChain(offCtx,f,g); connectMasterStage(offCtx,g,true).connect(offCtx.destination);
   var savedBuf=noiseBuf; noiseBuf=createNoise(offCtx);
   var swing=parseInt(document.getElementById('swing').value,10)/100;
   for(var bar=0;bar<bars;bar++){
    for(var s=0;s<16;s++){
     if(state.pattern[trackId]&&state.pattern[trackId][s]){
      var t=0.05+(bar*16+s)*sd+(s%2===1? swing*sd:0);
-     playTrack(offCtx,f,t,trackId,s);
+     playTrack(offCtx,f,t,trackId,s,velOf(trackId,s));
     }
    }
   }
@@ -2335,7 +2630,7 @@ function startStemExport(format){
   if(idx>=tracks.length){
    cleanup();
    if(doneCount){
-    status.textContent='Downloaded '+doneCount+' stem'+(doneCount===1?'':'s')+' ('+ext.toUpperCase()+') — one file per instrument, '+bars+' bars each at '+state.bpm+' BPM.'+(fxAnyOn()?' Effects included on each stem: '+fxNamesList().join(', ')+'.':'')+' Line them all up at the start of your BandLab project and mix each one separately.'+(failed.length?' Could not render: '+failed.join(', ')+'.':'');
+    status.textContent='Downloaded '+doneCount+' stem'+(doneCount===1?'':'s')+' ('+ext.toUpperCase()+') — one numbered file per instrument (01, 02, 03… in kit order, so they sort neatly in BandLab and FL Studio Mobile), '+bars+' bars each at '+state.bpm+' BPM, all starting at the same point and sample-aligned.'+(fxAnyOn()?' Effects included on each stem: '+fxNamesList().join(', ')+'.':'')+' The master limiter protected each stem; the master reverb stays off stems so you can add your own space in the DAW. Line them all up at bar 1 and mix each one separately.'+(failed.length?' Could not render: '+failed.join(', ')+'.':'');
     toast('Stems downloaded');
    }else{
     status.textContent='Stem export failed in this browser — please try again.';
@@ -2350,7 +2645,7 @@ function startStemExport(format){
     if(isMp3) status.textContent='Encoding stem '+idx+' of '+tracks.length+' — '+tr.name+'…';
     var blob=isMp3?bufferToMp3(buf):bufferToWav(buf);
     var url=URL.createObjectURL(blob);
-    var a=document.createElement('a'); a.href=url; a.download=name+'-stem-'+tr.id+'.'+ext; document.body.appendChild(a); a.click(); a.remove();
+    var a=document.createElement('a'); a.href=url; a.download=name+'-stem-'+(idx<10?'0':'')+idx+'-'+tr.id+'.'+ext; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){URL.revokeObjectURL(url);},60000);
     doneCount++;
    }catch(e){ failed.push(tr.name); }
@@ -2402,34 +2697,36 @@ function buildMidiFile(){
   var s=a%16, tk=tickOf(a);
   TRACKS.forEach(function(tr){
    if(state.muted[tr.id] || !state.pattern[tr.id] || !state.pattern[tr.id][s])return;
+   var vm=velOf(tr.id,s); /* the step's velocity accent scales the MIDI note velocity */
+   function V(b){ return Math.max(1,Math.min(127,Math.round(b*vm))); }
    if(tr.id==='adungu'){
-    pushNote(adunguEv,tk,0,midiClampNote(root+12+scaleSemi(state.mel[s]||0)),96,STEP+STEP/2);
+    pushNote(adunguEv,tk,0,midiClampNote(root+12+scaleSemi(state.mel[s]||0)),V(96),STEP+STEP/2);
    }else if(tr.id==='kalimba'){
-    pushNote(kalimbaEv,tk,1,midiClampNote(root+24+scaleSemi(state.mel[(s+3)%16]||0)),92,STEP);
+    pushNote(kalimbaEv,tk,1,midiClampNote(root+24+scaleSemi(state.mel[(s+3)%16]||0)),V(92),STEP);
    }else if(tr.id==='bass'){
-    pushNote(bassEv,tk,2,midiClampNote(root-12+(state.bassN[s]||0)),104,STEP-10);
+    pushNote(bassEv,tk,2,midiClampNote(root-12+(state.bassN[s]||0)),V(104),STEP-10);
    }else if(tr.id==='subbass'){
-    pushNote(subEv,tk,3,midiClampNote(root-12+progSemis()[Math.floor(s/4)]),100,STEP*2);
+    pushNote(subEv,tk,3,midiClampNote(root-12+progSemis()[Math.floor(s/4)]),V(100),STEP*2);
    }else if(tr.id==='lead'){
-    pushNote(leadEv,tk,4,midiClampNote(root+24+scaleSemi(state.mel[s]||0)),90,STEP);
+    pushNote(leadEv,tk,4,midiClampNote(root+24+scaleSemi(state.mel[s]||0)),V(90),STEP);
    }else if(tr.id==='odi'){
-    pushNote(odiEv,tk,6,midiClampNote(root+12+scaleSemi(state.mel[s]||0)),94,STEP);
+    pushNote(odiEv,tk,6,midiClampNote(root+12+scaleSemi(state.mel[s]||0)),V(94),STEP);
    }else if(tr.id==='kirikire'){
-    pushNote(kiriEv,tk,7,midiClampNote(root+12+scaleSemi(state.mel[(s+6)%16]||0)),84,STEP*2);
+    pushNote(kiriEv,tk,7,midiClampNote(root+12+scaleSemi(state.mel[(s+6)%16]||0)),V(84),STEP*2);
    }else if(tr.id==='guitar'){
-    pushNote(guitarEv,tk,8,midiClampNote(root+24+scaleSemi(state.mel[(s+1)%16]||0)),88,STEP/2);
+    pushNote(guitarEv,tk,8,midiClampNote(root+24+scaleSemi(state.mel[(s+1)%16]||0)),V(88),STEP/2);
    }else if(tr.id==='windhorn'){
-    pushNote(hornEv,tk,10,midiClampNote(root+12+progSemis()[Math.floor(s/4)]),86,STEP*3);
+    pushNote(hornEv,tk,10,midiClampNote(root+12+progSemis()[Math.floor(s/4)]),V(86),STEP*3);
    }else if(tr.id==='chant'){
-    pushNote(chantEv,tk,11,midiClampNote(root+((s%8)<4?0:7)),92,STEP/2);
+    pushNote(chantEv,tk,11,midiClampNote(root+((s%8)<4?0:7)),V(92),STEP/2);
    }else if(tr.id==='pad'){
     var pgm=Math.floor(s/4), psm=progSemis()[pgm], pqm=qualsFor(state.scale,state.prog)[pgm];
     var ptm=(pqm==='maj')?4:3, pfm=(pqm==='dim')?6:7;
-    [0,ptm,pfm,12].forEach(function(iv){ pushNote(padEv,tk,5,midiClampNote(root+psm+iv),72,STEP*4); });
+    [0,ptm,pfm,12].forEach(function(iv){ pushNote(padEv,tk,5,midiClampNote(root+psm+iv),V(72),STEP*4); });
    }else if(tr.id==='agogo'){
-    pushNote(drumEv,tk,9,(s%2===0)?67:68,100,STEP/2);
+    pushNote(drumEv,tk,9,(s%2===0)?67:68,V(100),STEP/2);
    }else if(MIDI_DRUM_NOTES[tr.id]!=null){
-    pushNote(drumEv,tk,9,MIDI_DRUM_NOTES[tr.id],tr.id==='kick'?112:100,STEP/2);
+    pushNote(drumEv,tk,9,MIDI_DRUM_NOTES[tr.id],V(tr.id==='kick'?112:100),STEP/2);
    }
   });
  }
@@ -2472,7 +2769,7 @@ if(exportMidiBtn)exportMidiBtn.addEventListener('click',function(){
   var url=URL.createObjectURL(blob);
   var a=document.createElement('a'); a.href=url; a.download=name+'.mid'; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function(){URL.revokeObjectURL(url);},60000);
-  status.textContent='Downloaded '+name+'.mid — '+bars+' bars at '+state.bpm+' BPM, '+built.trackCount+' tracks (drums on channel 10, adungu, kalimba, bass, sub bass, lead synth, warm pad, o’di lyre, kirikire, soukous guitar, wind horn and chant as notes and chords in your key and scale). Open it in BandLab or any DAW and put your own sounds on each track.';
+  status.textContent='Downloaded '+name+'.mid — '+bars+' bars at '+state.bpm+' BPM, '+built.trackCount+' tracks (drums on channel 10, adungu, kalimba, bass, sub bass, lead synth, warm pad, o’di lyre, kirikire, soukous guitar, wind horn and chant as notes and chords in your key and scale, with your velocity accents written into the note velocities). Open it in BandLab or FL Studio Mobile and put your own sounds on each track.';
   toast('MIDI downloaded');
  }catch(e){
   status.textContent='MIDI download failed in this browser — please try again.';
@@ -2493,7 +2790,7 @@ function playLiveMidiNote(note,vel){
  var played='';
  if(note<48){
   var tr=MIDI_LIVE_DRUMS[note]||MIDI_LIVE_DRUM_SEQ[Math.max(0,note-36)%MIDI_LIVE_DRUM_SEQ.length];
-  playTrack(audioCtx,filterNode,t,tr,note);
+  playTrack(audioCtx,filterNode,t,tr,note,0.35+0.85*v);
   played=MIDI_TRACK_NAMES[tr]||tr;
  }else if(note<72){
   var f=midiFreq(note);
@@ -2533,7 +2830,10 @@ function initMidi(){
     if(inp.state==='connected')names.push(inp.name||'MIDI device');
    });
    if(names.length){
-    midiStatusEl.innerHTML='MIDI controller: <b>connected — '+names.map(function(n){return n.replace(/</g,'&lt;');}).join(', ')+'</b>. Play it: low keys are the drums, middle keys the adungu, high keys the kalimba, and the very top keys the lead synth.';
+    var escNames=names.map(function(n){return n.replace(/</g,'&lt;');});
+    var isGlarry=names.some(function(n){return /glarry|gdp[-\s]?105/i.test(n);});
+    midiStatusEl.innerHTML='MIDI controller: <b>connected — '+escNames.join(', ')+'</b>'+(isGlarry?' — your Glarry GDP-105 is plugged straight into the studio.':'')+' Play it: low keys are the drums, middle keys the adungu, high keys the kalimba, and the very top keys the lead synth. Every key answers to how hard you hit it, drums included.';
+    if(midiLastEl)midiLastEl.textContent='Ready — playing '+(escNames[0]||'your controller')+'.';
    }else{
     midiStatusEl.innerHTML='MIDI controller: <b>none connected</b> — plug in a keyboard or controller and it will show up here, ready to play.';
    }
@@ -3149,6 +3449,11 @@ function applyBeatData(beat){
  state.bassAuthored=state.bassN.slice();
  if(typeof beat.bassCounter==='boolean'){ state.bassCounter=beat.bassCounter; if(state.bassCounter)state.bassN=counterBassFrom(state.bassAuthored); }
  updateFeelUI();
+ applyVelSnapshot(beat.vel);
+ if(beat.master)applyMasterSnapshot(beat.master);
+ if(beat.section==='A'||beat.section==='B'||beat.section==='drop'){ state.section=beat.section; perfPendingSection=null; }
+ if(typeof beat.fillAuto==='boolean')state.fillAuto=beat.fillAuto;
+ updateSectionUI();
  if(Array.isArray(beat.arrangement)&&beat.arrangement.length){ arrangement=sanitizeArrangement(beat.arrangement); renderArrangement(); }
  if(typeof beat.lyrics==='string'){ var lpEl=document.getElementById('lyricsPad'); if(lpEl){ lpEl.value=beat.lyrics; if(typeof updateLyricsCount==='function')updateLyricsCount(); var lsEl=document.getElementById('lyricsStatus'); if(lsEl)lsEl.textContent='Lyrics loaded with this beat — edit them here, then Save Beat to keep your changes with it.'; } }
  updateTheoryUI();
@@ -3195,6 +3500,9 @@ function snapshotBeat(name){
   blend:state.blend,
   pack:state.pack,
   variation:state.variation, humanize:state.humanize, bassCounter:!!state.bassCounter,
+  vel:snapshotVel(),
+  master:snapshotMaster(),
+  section:state.section||'A', fillAuto:state.fillAuto!==false,
   pattern:clonePattern(state.pattern),
   mel:state.mel.slice(),
   bassN:state.bassN.slice(),
@@ -3251,6 +3559,7 @@ function encodeBeatForShare(beat){
   sw:beat.swing, vo:beat.vol, bl:beat.blend, pk:beat.pack, pat:pat, mel:beat.mel, bn:beat.bassN,
   mu:TRACKS.map(function(t){return beat.muted[t.id]?1:0;}).join(''),
   vr:beat.variation||'full', hu:(typeof beat.humanize==='number'?beat.humanize:35), bc:beat.bassCounter?1:0,
+  vl:beat.vel||{}, mx:[(beat.master&&beat.master.limiterOn)?1:0,(beat.master&&beat.master.revOn)?1:0,(beat.master&&typeof beat.master.revAmt==='number')?beat.master.revAmt:20], sc:beat.section||'A', fa:(beat.fillAuto===false)?0:1,
   te:beat.tagEnabled?1:0, tv:beat.tagVolume, ts:beat.tagSource,
   fx:[(beat.fx&&beat.fx.reverbOn)?1:0,(beat.fx&&beat.fx.reverbAmt!=null)?beat.fx.reverbAmt:35,(beat.fx&&beat.fx.reverbRoom)||'medium',(beat.fx&&beat.fx.delayOn)?1:0,(beat.fx&&beat.fx.delayTime!=null)?beat.fx.delayTime:280,(beat.fx&&beat.fx.delayFb!=null)?beat.fx.delayFb:35,(beat.fx&&beat.fx.delayMix!=null)?beat.fx.delayMix:25,(beat.fx&&beat.fx.filterOn)?1:0,(beat.fx&&beat.fx.filterCutoff!=null)?beat.fx.filterCutoff:6500,(beat.fx&&beat.fx.filterReso!=null)?beat.fx.filterReso:4.1],
   arr:(beat.arrangement||[]).map(function(s){return [s.type,s.bars,s.groove,s.bpm,s.energy];}),
@@ -3291,6 +3600,9 @@ function decodeSharedBeat(str){
   blend:shareClamp(p.bl,0,100,50),
   pack:(typeof p.pk==='string'&&PACK_INFO[p.pk])?p.pk:'classic',
   variation:(typeof p.vr==='string'&&VARIATION_NAMES[p.vr])?p.vr:'full', humanize:shareClamp(p.hu,0,60,35), bassCounter:!!p.bc,
+  vel:(p.vl&&typeof p.vl==='object')?p.vl:undefined,
+  master:(Array.isArray(p.mx)&&p.mx.length>=3)?{limiterOn:!!p.mx[0],revOn:!!p.mx[1],revAmt:shareClamp(p.mx[2],0,100,20)}:undefined,
+  section:(p.sc==='B'||p.sc==='drop')?p.sc:'A', fillAuto:p.fa!==0,
   pattern:pattern,
   mel:shareNumList(p.mel),
   bassN:shareNumList(p.bn),
@@ -3752,20 +4064,21 @@ function startMixedExport(format){
     offCtx=new OAC(2,Math.ceil(sr*totalSec),sr);
     var f=offCtx.createBiquadFilter();f.type='lowpass';f.frequency.value=900+(state.blend/100)*6800;
     var beatGainNode=offCtx.createGain();beatGainNode.gain.value=g.beat*0.85;
-    connectFxChain(offCtx,f,beatGainNode);beatGainNode.connect(offCtx.destination);
+    connectFxChain(offCtx,f,beatGainNode);
+    var mixBus=offCtx.createGain(); beatGainNode.connect(mixBus); connectMasterStage(offCtx,mixBus).connect(offCtx.destination);
     var vSrc=offCtx.createBufferSource();vSrc.buffer=vocalBuf;
     var vGain=offCtx.createGain();vGain.gain.value=g.vocal;
-    vSrc.connect(vGain);vGain.connect(offCtx.destination);
+    vSrc.connect(vGain);vGain.connect(mixBus);
     vSrc.start(0.05+tagDur);
     var savedBuf=noiseBuf; noiseBuf=createNoise(offCtx);
-    if(tagEnabled)scheduleTag(offCtx,offCtx.destination,0.05,tagGainValue());
+    if(tagEnabled)scheduleTag(offCtx,mixBus,0.05,tagGainValue());
     if(typeof scheduleImportLoopsOffline==='function')scheduleImportLoopsOffline(offCtx,f,0.05+tagDur,totalSec-(0.05+tagDur));
     var swing=parseInt(document.getElementById('swing').value,10)/100;
     for(var bar=0;bar<barsNeeded;bar++){
      for(var s=0;s<16;s++){
       var t=0.05+tagDur+(bar*16+s)*stepDur()+(s%2===1? swing*stepDur():0);
       if(t>totalSec)break;
-      TRACKS.forEach(function(tr){ if(!state.muted[tr.id] && state.pattern[tr.id][s] && variationAllows(tr.id,s)) playTrack(offCtx,f,t+humanOffset(tr.id,s,bar*16+s),tr.id,s); });
+      TRACKS.forEach(function(tr){ if(!state.muted[tr.id] && state.pattern[tr.id][s] && variationAllows(tr.id,s)) playTrack(offCtx,f,t+humanOffset(tr.id,s,bar*16+s),tr.id,s,velOf(tr.id,s)); });
      }
     }
     noiseBuf=savedBuf;
@@ -3809,22 +4122,93 @@ function energyAllows(energy,trackId){
 var VARIATION_NAMES={full:'Full Dance',pocket:'Verse / Vocal Pocket',break:'Break / Build'};
 state.variation='full'; state.humanize=35; state.bassCounter=false; state.bassAuthored=null;
 var BREAK_TRACKS={log:1,agogo:1,odi:1,subbass:1,pad:1,windhorn:1,ambience:1,shaker:1};
-function variationAllows(trackId,step){
- if(state.variation==='pocket'){
-  if(trackId==='lead')return false;
-  if(trackId==='kick')return step%4===0;
-  if(trackId==='clave')return step%4===2;
-  if(trackId==='hat'&&step%2===1)return false;
-  if((trackId==='hand'||trackId==='talkdrum'||trackId==='agogo'||trackId==='guitar')&&step%2===1)return false;
-  return true;
- }
- if(state.variation==='break'){
-  if(!BREAK_TRACKS[trackId])return false;
-  if(trackId==='shaker')return step%2===0;
-  return true;
- }
+function pocketRule(trackId,step){
+ if(trackId==='lead')return false;
+ if(trackId==='kick')return step%4===0;
+ if(trackId==='clave')return step%4===2;
+ if(trackId==='hat'&&step%2===1)return false;
+ if((trackId==='hand'||trackId==='talkdrum'||trackId==='agogo'||trackId==='guitar')&&step%2===1)return false;
  return true;
 }
+function breakRule(trackId,step){
+ if(!BREAK_TRACKS[trackId])return false;
+ if(trackId==='shaker')return step%2===0;
+ return true;
+}
+function variationAllows(trackId,step){
+ if(state.variation==='pocket')return pocketRule(trackId,step);
+ if(state.variation==='break')return breakRule(trackId,step);
+ return true;
+}
+/* ---------- Live sections A / B / Drop + 1-bar fill ----------
+   A performance layer over the loop, separate from the Groove
+   feel variation: Section A plays the beat as built (with whatever
+   variation is chosen), Section B layers the pocket rule on top,
+   and Drop layers the break rule. Switching while playing queues
+   the change for the next bar line; with fill-before-change on, a
+   fill plays across the last four steps of the bar before the
+   switch. The Fill button arms the same fill on its own. Sections
+   are live-only — the Song arrangement builder remains the way to
+   bake structure into an export. */
+state.section='A'; state.fillAuto=true;
+var perfBar=0, perfPendingSection=null, perfFillBar=-1;
+var SECTION_NAMES={A:'Section A — your beat as built',B:'Section B — the pocket take',drop:'Drop — stripped to the bones'};
+function sectionAllows(trackId,step){
+ if(state.section==='B')return pocketRule(trackId,step);
+ if(state.section==='drop')return breakRule(trackId,step);
+ return true;
+}
+function perfReset(){ perfBar=0; perfPendingSection=null; if(perfFillBar>=0)perfFillBar=0; updateSectionUI(); }
+function perfApplyPending(){
+ if(!perfPendingSection)return;
+ state.section=perfPendingSection; perfPendingSection=null;
+ updateSectionUI();
+}
+function perfBarTick(){ perfBar++; if(perfFillBar>=0&&perfBar>perfFillBar){ perfFillBar=-1; updateSectionUI(); } }
+function perfFillHits(step,t){
+ if(perfFillBar<0||perfBar!==perfFillBar||step<12)return;
+ var ramp={12:0.8,13:1.0,14:1.2,15:1.45};
+ if(!state.muted.snare)playTrack(audioCtx,filterNode,t,'snare',step,ramp[step]||1);
+ if(step===12&&!state.muted.talkdrum)playTrack(audioCtx,filterNode,t,'talkdrum',step,0.9);
+ if(step===14&&!state.muted.log)playTrack(audioCtx,filterNode,t,'log',step,1.1);
+ if(step===15&&!state.muted.hat)playTrack(audioCtx,filterNode,t,'hat',step,1.2);
+ if(step===15&&!state.muted.clave)playTrack(audioCtx,filterNode,t,'clave',step,1.1);
+}
+var sectionStatusEl=document.getElementById('sectionStatus');
+var fillBtnEl=document.getElementById('fillBtn');
+var fillAutoToggleEl=document.getElementById('fillAutoToggle');
+function updateSectionUI(){
+ document.querySelectorAll('[data-section]').forEach(function(b){ b.classList.toggle('active',(perfPendingSection||state.section)===b.dataset.section); });
+ if(fillBtnEl)fillBtnEl.classList.toggle('armed',perfFillBar>=0);
+ if(fillAutoToggleEl)fillAutoToggleEl.checked=!!state.fillAuto;
+ if(sectionStatusEl){
+  var msg=SECTION_NAMES[state.section]||SECTION_NAMES.A;
+  if(perfPendingSection)msg+=' · '+(SECTION_NAMES[perfPendingSection].split(' — ')[0])+' lands on the next bar'+(perfFillBar>=0?' — fill playing into it.':'.');
+  else if(perfFillBar>=0)msg+=' · Fill armed for the end of this bar.';
+  sectionStatusEl.textContent=msg+'.';
+ }
+}
+function requestSection(sec){
+ if(sec===state.section&&!perfPendingSection){ updateSectionUI(); return; }
+ if(state.playing){
+  perfPendingSection=sec;
+  if(state.fillAuto)perfFillBar=perfBar;
+  toast((SECTION_NAMES[sec].split(' — ')[0])+' on the next bar'+(state.fillAuto?' — fill leads into it':''));
+ }else{
+  state.section=sec; perfPendingSection=null;
+  toast(SECTION_NAMES[sec]);
+ }
+ updateSectionUI();
+}
+document.querySelectorAll('[data-section]').forEach(function(b){ b.addEventListener('click',function(){ requestSection(b.dataset.section); }); });
+if(fillBtnEl)fillBtnEl.addEventListener('click',function(){
+ ensureCtx();
+ perfFillBar=perfBar;
+ updateSectionUI();
+ toast(state.playing?'Fill at the end of this bar':'Fill armed — it plays at the end of the first bar when you press Play');
+});
+if(fillAutoToggleEl)fillAutoToggleEl.addEventListener('change',function(){ state.fillAuto=fillAutoToggleEl.checked; updateSectionUI(); });
+updateSectionUI();
 function humanOffset(trackId,step,absStep){
  var h=state.humanize||0; if(!h)return 0;
  var seed=Math.abs(((absStep||0)*31+step*17+trackId.length*13+trackId.charCodeAt(0)*7)%17);
@@ -4051,7 +4435,7 @@ function arrScheduler(){
   var t=arrPlay.nextTime+(arrPlay.step%2===1?swing*sd:0);
   var sm=state.mel, sb=state.bassN;
   state.mel=g.mel; state.bassN=g.bassN;
-  TRACKS.forEach(function(tr){ if(!state.muted[tr.id]&&energyAllows(sec.energy,tr.id)&&variationAllows(tr.id,arrPlay.step)&&g.pat[tr.id]&&g.pat[tr.id][arrPlay.step]) playTrack(audioCtx,filterNode,t+humanOffset(tr.id,arrPlay.step,arrPlay.step),tr.id,arrPlay.step); });
+  TRACKS.forEach(function(tr){ if(!state.muted[tr.id]&&energyAllows(sec.energy,tr.id)&&variationAllows(tr.id,arrPlay.step)&&g.pat[tr.id]&&g.pat[tr.id][arrPlay.step]) playTrack(audioCtx,filterNode,t+humanOffset(tr.id,arrPlay.step,arrPlay.step),tr.id,arrPlay.step,(sec.groove==='current'?velOf(tr.id,arrPlay.step):undefined)); });
   if(metroOn && arrPlay.step%4===0) playClick(t,arrPlay.step===0);
   state.mel=sm; state.bassN=sb;
   arrPlay.queue.push({sec:arrPlay.secIdx,time:t});
@@ -4096,7 +4480,7 @@ if(arrPlayBtn)arrPlayBtn.addEventListener('click',function(){ arrPlay.playing?st
 function songSegments(){
  return arrangement.map(function(sec){
   var g=secGrooveData(sec);
-  return {pat:g.pat,mel:g.mel,bassN:g.bassN,bars:sec.bars,bpm:sec.bpm,energy:sec.energy};
+  return {pat:g.pat,mel:g.mel,bassN:g.bassN,bars:sec.bars,bpm:sec.bpm,energy:sec.energy,groove:sec.groove};
  });
 }
 function startSongExport(format){
@@ -4170,7 +4554,7 @@ function startSongExport(format){
  try{
   offCtx=new OAC(2,Math.ceil(sr*totalSec),sr);
   var f=offCtx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=900+(state.blend/100)*6800;
-  var gNode=offCtx.createGain(); gNode.gain.value=0.85; connectFxChain(offCtx,f,gNode); gNode.connect(offCtx.destination);
+  var gNode=offCtx.createGain(); gNode.gain.value=0.85; connectFxChain(offCtx,f,gNode); connectMasterStage(offCtx,gNode).connect(offCtx.destination);
   var savedBuf=noiseBuf; noiseBuf=createNoise(offCtx);
   if(tagEnabled)scheduleTag(offCtx,gNode,0.05,tagGainValue());
   if(typeof scheduleImportLoopsOffline==='function')scheduleImportLoopsOffline(offCtx,f,0.05+tagDur,totalSec-(0.05+tagDur));
@@ -4183,7 +4567,7 @@ function startSongExport(format){
    for(var bar=0;bar<sg.bars;bar++){
     for(var s=0;s<16;s++){
      var t=cursor+(bar*16+s)*sd+(s%2===1?swing*sd:0);
-     TRACKS.forEach(function(tr){ if(!state.muted[tr.id]&&energyAllows(sg.energy,tr.id)&&variationAllows(tr.id,s)&&sg.pat[tr.id]&&sg.pat[tr.id][s]) playTrack(offCtx,f,t+humanOffset(tr.id,s,s),tr.id,s); });
+     TRACKS.forEach(function(tr){ if(!state.muted[tr.id]&&energyAllows(sg.energy,tr.id)&&variationAllows(tr.id,s)&&sg.pat[tr.id]&&sg.pat[tr.id][s]) playTrack(offCtx,f,t+humanOffset(tr.id,s,s),tr.id,s,(sg.groove==='current'?velOf(tr.id,s):undefined)); });
     }
    }
    state.mel=sm; state.bassN=sb;
