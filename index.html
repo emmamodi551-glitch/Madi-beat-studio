@@ -642,6 +642,29 @@ html.unlocked #passGate{display:none}
 .xpack-detail td,.xpack-detail th{padding:4px 6px;text-align:left;border-bottom:1px solid var(--line)}
 .xpack-detail th{color:var(--ink)}
 .synth-test-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+/* Cloud sync (Phase 1 — private, owner-only) */
+.cloud-status-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.cloud-pill{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--surface2);border-radius:999px;padding:7px 14px;font-weight:800;font-size:.92rem}
+.cloud-pill .cloud-dot{width:11px;height:11px;border-radius:50%;background:var(--muted);flex:none}
+.cloud-pill[data-state="synced"] .cloud-dot{background:var(--olive)}
+.cloud-pill[data-state="syncing"] .cloud-dot{background:var(--ochre)}
+.cloud-pill[data-state="error"] .cloud-dot{background:var(--terra)}
+.cloud-pill[data-state="offline"] .cloud-dot{background:var(--muted)}
+.cloud-last{color:var(--muted);font-size:.9rem;margin:0}
+.cloud-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cloud-grid label{font-weight:700;font-size:.9rem;display:block;margin-bottom:6px}
+.cloud-grid input[type="email"],.cloud-grid input[type="password"]{width:100%;border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:10px;padding:9px 10px;min-height:44px}
+.cloud-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.cloud-msg{color:var(--muted);font-size:.92rem;margin:12px 0 0;min-height:1.2em}
+.cloud-msg.err{color:var(--terra);font-weight:700}
+.cloud-msg.ok{color:var(--olive);font-weight:700}
+.cloud-note{border:1.5px solid var(--ochre);background:var(--surface2);border-radius:14px;padding:12px 16px;margin:14px 0 0;font-size:.94rem}
+.cloud-note p{margin:0}
+.cloud-sql{width:100%;border:1px solid var(--line);background:#1d150c;color:#f3e3c2;border-radius:12px;padding:14px;font-family:"DM Mono",monospace;font-size:.76rem;line-height:1.55;overflow-x:auto;white-space:pre;margin:10px 0 0;max-height:340px;overflow-y:auto}
+.cloud-steps{margin:0 0 14px;padding-left:20px;color:var(--muted);font-size:.95rem}
+.cloud-steps li{margin-bottom:4px}
+.cloud-steps b{color:var(--ink)}
+@media(max-width:560px){.cloud-grid{grid-template-columns:1fr}.cloud-actions .btn{flex:1 1 42%}}
 </style>
 <script>try{if(localStorage.getItem('madi-beat-studio-unlocked')==='1'){document.documentElement.classList.add('unlocked');}}catch(e){}</script>
 </head>
@@ -1484,6 +1507,133 @@ html.unlocked #passGate{display:none}
     </div>
     <div id="savedBeatsList" class="saved-list" aria-live="polite"></div>
     <p id="savedBeatsEmpty" class="saved-empty">No saved beats yet — make a beat you like, give it a name above, and tap Save Beat.</p>
+  </section>
+
+  <!-- CLOUD SYNC (Phase 1 — private, owner-only) -->
+  <section class="card" aria-label="Cloud sync — your beats on your devices only">
+    <h2>Cloud sync — your beats, your devices only</h2>
+    <p class="sub">Phase 1 personal sync, for Emmanuel only. Your saved beats, favourites and studio settings follow you between this phone and your Windows 11 laptop — sign in with the same email on each device and tap <strong>Sync now</strong>. Sync is <strong>opt-in and never required</strong>: with nothing set up here, the studio works exactly as before, fully offline, with everything on this device. Nobody else can open this sync — Row Level Security in your own Supabase project lets only your signed-in account read or write your rows, and the studio passcode gate and collaboration guardrails are unchanged.</p>
+    <div class="cloud-status-row">
+      <span class="cloud-pill" id="cloudStatusPill" data-state="offline"><span class="cloud-dot" aria-hidden="true"></span><span id="cloudStatusText">Not set up</span></span>
+      <p class="cloud-last" id="cloudLastSynced">Last synced: never on this device</p>
+    </div>
+    <ol class="cloud-steps">
+      <li><b>Once only:</b> create a free project at supabase.com, open its <b>SQL Editor</b>, paste the SQL below and run it — that creates your private beats, settings and sync-log tables with owner-only security.</li>
+      <li><b>On each device:</b> paste your <b>Project URL</b> and <b>anon key</b> (Supabase → Project Settings → API), tap <b>Save &amp; test connection</b>, then sign in with your email. First time? Tap <b>Create account</b> once, confirm the email Supabase sends you, then sign in.</li>
+      <li><b>Sync:</b> tap <b>Sync now</b> here and on your other device. Newest version wins if a beat changed in two places, and this device keeps a backup copy before anything is overwritten.</li>
+    </ol>
+    <div class="cloud-grid">
+      <div>
+        <label for="cloudUrl">Supabase Project URL</label>
+        <input id="cloudUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://your-project-ref.supabase.co" />
+      </div>
+      <div>
+        <label for="cloudAnonKey">Supabase anon key</label>
+        <input id="cloudAnonKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste the anon / public key" />
+      </div>
+      <div>
+        <label for="cloudEmail">Your email (owner sign-in)</label>
+        <input id="cloudEmail" type="email" autocomplete="email" placeholder="you@example.com" />
+      </div>
+      <div>
+        <label for="cloudPassword">Password</label>
+        <input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Your Supabase account password" />
+      </div>
+    </div>
+    <p class="cloud-msg" id="cloudConnMsg" role="status">Your Project URL and anon key are stored <strong>only on this device</strong> (in this browser’s local storage). They are never written into this page’s code, never put in a share link, and never included in an export. Your password is never stored — it is only sent to Supabase when you sign in.</p>
+    <div class="cloud-actions">
+      <button id="cloudConnectBtn" class="btn btn-primary" type="button">Save &amp; test connection</button>
+      <button id="cloudSignInBtn" class="btn btn-dark" type="button">Sign in</button>
+      <button id="cloudSignUpBtn" class="btn" type="button">Create account</button>
+      <button id="cloudSyncBtn" class="btn btn-dark" type="button" disabled>Sync now</button>
+      <button id="cloudSignOutBtn" class="btn" type="button" disabled>Sign out</button>
+      <button id="cloudForgetBtn" class="btn" type="button">Disconnect / forget credentials</button>
+    </div>
+    <p class="cloud-msg" id="cloudSyncMsg" role="status"></p>
+    <div class="cloud-note">
+      <p><strong>What syncs in Phase 1:</strong> saved beats (with their mastering, effects, tuning, O’di lock, soundscape, 3D stage positions, automation lanes and piano-roll data baked in — those values travel inside each beat and take effect when you load it), your ★ favourites, and your studio settings — producer-tag settings and O’di lock apply on this device as soon as they are pulled, and the settings row also carries a reference copy of the mastering / FX / tuning / soundscape / stage / automation defaults from your most recent saved beat, kept on this device when pulled. <strong>What stays on this device only:</strong> vocal takes, your recorded producer tag, imported loops and custom samples. They are large audio and are <strong>not</strong> uploaded — that keeps you well inside Supabase Free’s 1 GB storage. Phase 1 sync adds and updates: a beat deleted on one device can reappear from the cloud on the next sync.</p>
+    </div>
+    <div class="cloud-actions">
+      <button id="cloudRestoreBtn" class="btn" type="button" disabled>Restore last pre-sync backup</button>
+      <span class="cloud-last" id="cloudBackupNote">No pre-sync backup on this device yet.</span>
+    </div>
+    <h3 style="margin-top:20px;font-size:1.15rem">Run this SQL once — Supabase SQL Editor</h3>
+    <p style="color:var(--muted);font-size:.92rem;margin:4px 0 0">Creates the three Phase 1 tables and locks them so only the signed-in owner (you) can read or write your own rows.</p>
+    <pre class="cloud-sql" id="cloudSqlBlock">-- Madi Beat Studio — Phase 1 cloud sync (owner-only)
+-- Run ONCE in your Supabase project: SQL Editor → New query → paste → Run.
+-- Tables: madi_beats (saved beats), madi_settings (favourites + studio
+-- settings), madi_sync_log. Row Level Security keeps every row private
+-- to the signed-in owner: owner must equal auth.uid().
+
+create table if not exists public.madi_beats (
+  id text primary key,
+  owner uuid not null references auth.users (id) on delete cascade,
+  name text not null default '',
+  data jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.madi_settings (
+  owner uuid primary key references auth.users (id) on delete cascade,
+  -- data holds: favourites (groove ids), tag settings, odiLock, and
+  -- defaults { master, fx, tune, scape, stage, auto, roll }
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.madi_sync_log (
+  id bigint generated always as identity primary key,
+  owner uuid not null references auth.users (id) on delete cascade,
+  event text not null,
+  detail text,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists madi_beats_owner_updated_idx
+  on public.madi_beats (owner, updated_at);
+
+alter table public.madi_beats enable row level security;
+alter table public.madi_settings enable row level security;
+alter table public.madi_sync_log enable row level security;
+
+-- Beats: only the owner can see, add, change or delete their own beats.
+drop policy if exists "owner reads own beats" on public.madi_beats;
+create policy "owner reads own beats" on public.madi_beats
+  for select using (owner = auth.uid());
+drop policy if exists "owner adds own beats" on public.madi_beats;
+create policy "owner adds own beats" on public.madi_beats
+  for insert with check (owner = auth.uid());
+drop policy if exists "owner updates own beats" on public.madi_beats;
+create policy "owner updates own beats" on public.madi_beats
+  for update using (owner = auth.uid()) with check (owner = auth.uid());
+drop policy if exists "owner deletes own beats" on public.madi_beats;
+create policy "owner deletes own beats" on public.madi_beats
+  for delete using (owner = auth.uid());
+
+-- Settings: one row per owner, owner-only.
+drop policy if exists "owner reads own settings" on public.madi_settings;
+create policy "owner reads own settings" on public.madi_settings
+  for select using (owner = auth.uid());
+drop policy if exists "owner adds own settings" on public.madi_settings;
+create policy "owner adds own settings" on public.madi_settings
+  for insert with check (owner = auth.uid());
+drop policy if exists "owner updates own settings" on public.madi_settings;
+create policy "owner updates own settings" on public.madi_settings
+  for update using (owner = auth.uid()) with check (owner = auth.uid());
+drop policy if exists "owner deletes own settings" on public.madi_settings;
+create policy "owner deletes own settings" on public.madi_settings
+  for delete using (owner = auth.uid());
+
+-- Sync log: the owner can read and add their own entries.
+drop policy if exists "owner reads own sync log" on public.madi_sync_log;
+create policy "owner reads own sync log" on public.madi_sync_log
+  for select using (owner = auth.uid());
+drop policy if exists "owner adds own sync log" on public.madi_sync_log;
+create policy "owner adds own sync log" on public.madi_sync_log
+  for insert with check (owner = auth.uid());</pre>
+    <div class="cloud-actions">
+      <button id="cloudCopySqlBtn" class="btn" type="button">Copy SQL</button>
+    </div>
   </section>
 
   <!-- SHARE BEAT -->
@@ -10669,6 +10819,389 @@ renderSavedBeats();
 loadSharedBeatFromHash();
 loadVocals();
 loadImports();
+})();
+</script>
+<script>
+(function(){
+"use strict";
+/* ---------- Cloud sync — Phase 1, private & owner-only ----------
+   Offline-first: the studio's localStorage stays the source of truth on
+   this device. This module only talks to the owner's own Supabase project
+   (REST + Auth) after the owner pastes their Project URL + anon key into
+   the Cloud Sync card. Nothing is hardcoded here: no URL, no key, no
+   credential ships in this file. Credentials live only in this device's
+   localStorage, are never added to share links or exports, and the
+   password is never stored at all. Sync is opt-in — if it is not set up,
+   nothing in this module runs beyond drawing the status pill. */
+var CFG_KEY='madi-beat-studio-cloud-cfg-v1';
+var SESSION_KEY='madi-beat-studio-cloud-session-v1';
+var META_KEY='madi-beat-studio-cloud-meta-v1';
+var BACKUP_KEY='madi-beat-studio-cloud-backup-v1';
+var SAVED_KEY='madi-beat-studio-saved-beats-v1';
+var FAV_KEY='madi-beat-studio-fav-grooves-v1';
+var TAG_KEY='madi-beat-studio-tag-settings-v1';
+var ODI_KEY='madi-beat-studio-odi-lock-v1';
+
+function $(id){return document.getElementById(id);}
+function lsGet(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null;}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
+function lsDel(k){try{localStorage.removeItem(k);}catch(e){}}
+function toastMsg(m){ if(typeof window.toast==='function'){window.toast(m);} }
+function getCfg(){ var c=lsGet(CFG_KEY); if(c&&typeof c.url==='string'&&typeof c.anonKey==='string'&&c.url&&c.anonKey)return c; return null; }
+function getSession(){ var s=lsGet(SESSION_KEY); if(s&&s.access_token&&s.user&&s.user.id)return s; return null; }
+function getMeta(){ var m=lsGet(META_KEY); return (m&&typeof m==='object')?m:{}; }
+function setMeta(patch){ var m=getMeta(); for(var k in patch)m[k]=patch[k]; lsSet(META_KEY,m); return m; }
+function beatTime(b){ var t=(b&&(b.updatedAt||b.savedAt))||''; var ms=Date.parse(t); return isNaN(ms)?0:ms; }
+function getLocalBeats(){ var a=lsGet(SAVED_KEY); return Array.isArray(a)?a:[]; }
+function hashStr(s){ var h=0; for(var i=0;i<s.length;i++){ h=((h<<5)-h+s.charCodeAt(i))|0; } return String(h)+':'+s.length; }
+
+/* ----- Settings payload: favourites + device settings + defaults ----- */
+function collectSettings(){
+  var fav=lsGet(FAV_KEY); if(!Array.isArray(fav))fav=[];
+  var tag=lsGet(TAG_KEY);
+  var odi=false; try{ odi=localStorage.getItem(ODI_KEY)==='1'; }catch(e){}
+  var beats=getLocalBeats();
+  var latest=null;
+  beats.forEach(function(b){ if(!latest||beatTime(b)>beatTime(latest))latest=b; });
+  var defaults=null;
+  if(latest){
+    defaults={ master:latest.master||null, fx:latest.fx||null, tune:latest.tune||null,
+      scape:latest.scape||null, stage:latest.stage||null, auto:latest.auto||null,
+      roll:latest.roll||null, fromBeat:latest.name||'' };
+  }
+  return { favourites:fav, tag:(tag&&typeof tag==='object')?tag:null, odiLock:odi, defaults:defaults };
+}
+function settingsHash(s){ return hashStr(JSON.stringify(s||{})); }
+var DEFAULTS_KEY='madi-beat-studio-cloud-defaults-v1';
+function applyRemoteSettings(data){
+  if(!data||typeof data!=='object')return;
+  if(Array.isArray(data.favourites))lsSet(FAV_KEY,data.favourites.filter(function(x){return typeof x==='string';}));
+  if(data.tag&&typeof data.tag==='object')lsSet(TAG_KEY,data.tag);
+  try{ localStorage.setItem(ODI_KEY,data.odiLock?'1':'0'); }catch(e){}
+  /* Mastering / FX / tuning / soundscape / stage / automation / piano-roll
+     values live inside each saved beat and take effect when that beat is
+     loaded — the settings row's defaults copy is kept on this device as
+     the reference copy from the owner's most recent beat. */
+  if(data.defaults&&typeof data.defaults==='object')lsSet(DEFAULTS_KEY,data.defaults);
+}
+
+/* ----- Backup: a full local copy kept before any cloud overwrite ----- */
+function makeBackup(reason){
+  var bk={ at:new Date().toISOString(), reason:reason||'sync',
+    beats:getLocalBeats(), settings:collectSettings() };
+  lsSet(BACKUP_KEY,bk);
+  updateBackupNote();
+  return bk;
+}
+function updateBackupNote(){
+  var el=$('cloudBackupNote'); var btn=$('cloudRestoreBtn');
+  var bk=lsGet(BACKUP_KEY);
+  if(bk&&bk.at){
+    if(el)el.textContent='Backup on this device: '+new Date(bk.at).toLocaleString()+' · '+(Array.isArray(bk.beats)?bk.beats.length:0)+' beats ('+(bk.reason||'sync')+').';
+    if(btn)btn.disabled=false;
+  }else{
+    if(el)el.textContent='No pre-sync backup on this device yet.';
+    if(btn)btn.disabled=true;
+  }
+}
+
+/* ----- Status pill ----- */
+function setStatus(state,text){
+  var pill=$('cloudStatusPill'); var tx=$('cloudStatusText');
+  if(pill)pill.setAttribute('data-state',state);
+  if(tx)tx.textContent=text;
+  var last=$('cloudLastSynced'); var m=getMeta();
+  if(last)last.textContent='Last synced: '+(m.lastSyncedAt?new Date(m.lastSyncedAt).toLocaleString():'never on this device');
+}
+function refreshStatus(){
+  var cfg=getCfg(); var ses=getSession();
+  if(!cfg){ setStatus('offline','Not set up'); return; }
+  if(!navigator.onLine){ setStatus('offline','Offline — studio keeps working on this device'); return; }
+  if(!ses){ setStatus('offline','Connected project saved — sign in to sync'); return; }
+  var m=getMeta();
+  if(m.lastSyncedAt)setStatus('synced','Synced · '+(ses.user.email||'signed in'));
+  else setStatus('offline','Signed in — not synced yet on this device');
+}
+function setConnMsg(msg,cls){
+  var el=$('cloudConnMsg'); if(!el)return;
+  el.textContent=msg; el.className='cloud-msg'+(cls?(' '+cls):'');
+}
+function setSyncMsg(msg,cls){
+  var el=$('cloudSyncMsg'); if(!el)return;
+  el.textContent=msg; el.className='cloud-msg'+(cls?(' '+cls):'');
+}
+function syncButtons(){
+  var ses=getSession();
+  var sb=$('cloudSyncBtn'); if(sb)sb.disabled=!ses;
+  var so=$('cloudSignOutBtn'); if(so)so.disabled=!ses;
+}
+
+/* ----- Supabase REST helpers ----- */
+function apiBase(cfg){ return cfg.url.replace(/\/+$/,''); }
+function errText(status,body){
+  var detail='';
+  try{ var j=JSON.parse(body); detail=j.message||j.msg||j.error_description||j.error||''; }catch(e){ detail=String(body||'').slice(0,180); }
+  return 'HTTP '+status+(detail?(' — '+detail):'');
+}
+function req(cfg,path,opts){
+  opts=opts||{};
+  var headers={ 'apikey':cfg.anonKey, 'Content-Type':'application/json' };
+  if(opts.token)headers['Authorization']='Bearer '+opts.token;
+  if(opts.headers){ for(var k in opts.headers)headers[k]=opts.headers[k]; }
+  return fetch(apiBase(cfg)+path,{ method:opts.method||'GET', headers:headers, body:opts.body?JSON.stringify(opts.body):undefined })
+    .then(function(r){
+      return r.text().then(function(t){
+        if(!r.ok)throw new Error(errText(r.status,t));
+        var data=null; try{ data=t?JSON.parse(t):null; }catch(e){ data=null; }
+        return data;
+      });
+    });
+}
+function saveSession(d){
+  var s={ access_token:d.access_token, refresh_token:d.refresh_token||'',
+    expires_at:Date.now()+((d.expires_in||3600)*1000),
+    user:{ id:d.user&&d.user.id, email:d.user&&d.user.email } };
+  lsSet(SESSION_KEY,s); return s;
+}
+function ensureToken(cfg){
+  var s=getSession();
+  if(!s)return Promise.reject(new Error('Not signed in — sign in first, then Sync now.'));
+  if(s.expires_at&&Date.now()<s.expires_at-60000)return Promise.resolve(s);
+  if(!s.refresh_token)return Promise.resolve(s);
+  return req(cfg,'/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:s.refresh_token}})
+    .then(function(d){ return saveSession(d); })
+    .catch(function(){ return s; });
+}
+function logEvent(cfg,token,owner,event,detail){
+  return req(cfg,'/rest/v1/madi_sync_log',{method:'POST',token:token,body:{owner:owner,event:event,detail:detail}}).catch(function(){});
+}
+
+/* ----- Connect test ----- */
+function testConnection(cfg){
+  return fetch(apiBase(cfg)+'/auth/v1/health',{ headers:{ 'apikey':cfg.anonKey } })
+    .then(function(r){
+      return r.text().then(function(t){
+        if(!r.ok)throw new Error(errText(r.status,t));
+        return true;
+      });
+    });
+}
+
+/* ----- The sync itself: newest updated_at wins, backup first ----- */
+var syncing=false;
+function runSync(manual){
+  var cfg=getCfg();
+  if(!cfg){ if(manual)setSyncMsg('Add your Project URL and anon key above, then tap “Save & test connection”.','err'); return Promise.resolve(false); }
+  if(!navigator.onLine){ setStatus('offline','Offline — studio keeps working on this device'); if(manual)setSyncMsg('You are offline. Nothing was sent — your beats are safe on this device and will sync when you are back online.','err'); return Promise.resolve(false); }
+  if(syncing)return Promise.resolve(false);
+  syncing=true; setStatus('syncing','Syncing…'); setSyncMsg('Syncing…');
+  return ensureToken(cfg).then(function(ses){
+    var token=ses.access_token, owner=ses.user.id;
+    var beatsP=req(cfg,'/rest/v1/madi_beats?select=id,name,data,updated_at&order=updated_at.asc',{token:token});
+    var setP=req(cfg,'/rest/v1/madi_settings?select=data,updated_at',{token:token});
+    return Promise.all([beatsP,setP]).then(function(res){
+      var remoteRows=Array.isArray(res[0])?res[0]:[];
+      var remoteSettings=(Array.isArray(res[1])&&res[1][0])?res[1][0]:null;
+      var meta=getMeta();
+      makeBackup('before sync');
+      /* Beats: merge by id, newest wins */
+      var local=getLocalBeats();
+      var byId={};
+      local.forEach(function(b){ if(b&&b.id)byId[b.id]=b; });
+      var remoteById={};
+      remoteRows.forEach(function(r){ if(r&&r.id)remoteById[r.id]=r; });
+      var merged=[]; var pulled=0;
+      Object.keys(byId).forEach(function(id){
+        var lb=byId[id]; var rb=remoteById[id];
+        if(rb&&rb.data&&beatTime(rb.data)>beatTime(lb)){ var nb=rb.data; nb.savedAt=rb.updated_at; nb.updatedAt=rb.updated_at; merged.push(nb); pulled++; }
+        else merged.push(lb);
+      });
+      remoteRows.forEach(function(r){
+        if(r&&r.id&&!byId[r.id]&&r.data){ var nb=r.data; nb.savedAt=r.updated_at; nb.updatedAt=r.updated_at; merged.push(nb); pulled++; }
+      });
+      merged.sort(function(a,b){ return beatTime(b)-beatTime(a); });
+      lsSet(SAVED_KEY,merged);
+      /* Push local winners that are newer or missing in the cloud */
+      var toPush=merged.filter(function(b){
+        var rb=b&&b.id?remoteById[b.id]:null;
+        if(!rb)return true;
+        return beatTime(b)>Date.parse(rb.updated_at||0);
+      });
+      var pushP=Promise.resolve();
+      if(toPush.length){
+        var rows=toPush.map(function(b){
+          var t=new Date(beatTime(b)||Date.now()).toISOString();
+          return { id:b.id, owner:owner, name:b.name||'', data:b, updated_at:t };
+        });
+        pushP=req(cfg,'/rest/v1/madi_beats',{method:'POST',token:token,
+          headers:{'Prefer':'resolution=merge-duplicates'},body:rows});
+      }
+      return pushP.then(function(){
+        /* Settings: newest wins, using the change-watch timestamps */
+        var localSettings=collectSettings();
+        var localHash=settingsHash(localSettings);
+        var localChangedAt=meta.settingsUpdatedAt?Date.parse(meta.settingsUpdatedAt):0;
+        var remoteAt=remoteSettings?Date.parse(remoteSettings.updated_at||0):0;
+        var settingsNote='';
+        function pushSettings(){
+          var nowIso=new Date().toISOString();
+          return req(cfg,'/rest/v1/madi_settings',{method:'POST',token:token,
+            headers:{'Prefer':'resolution=merge-duplicates'},
+            body:{owner:owner,data:localSettings,updated_at:nowIso}})
+            .then(function(){ setMeta({settingsHash:localHash,settingsUpdatedAt:nowIso}); settingsNote='Settings pushed.'; });
+        }
+        function pullSettings(){
+          applyRemoteSettings(remoteSettings.data);
+          setMeta({settingsHash:settingsHash(collectSettings()),settingsUpdatedAt:remoteSettings.updated_at});
+          settingsNote='Settings pulled from your other device.';
+        }
+        var sp;
+        if(!remoteSettings)sp=pushSettings();
+        else if(localChangedAt>remoteAt)sp=pushSettings();
+        else if(remoteAt>(meta.lastSyncedAt?Date.parse(meta.lastSyncedAt):0)&&localChangedAt<=remoteAt)sp=Promise.resolve(pullSettings());
+        else sp=Promise.resolve();
+        return sp.then(function(){
+          var now=new Date().toISOString();
+          setMeta({lastSyncedAt:now,lastError:''});
+          setStatus('synced','Synced · '+(ses.user.email||''));
+          var msg='Sync complete — '+merged.length+' beat'+(merged.length===1?'':'s')+' in the library'
+            +(pulled?(', '+pulled+' pulled from the cloud'):'')
+            +(toPush.length?(', '+toPush.length+' pushed'):'')+'. '+settingsNote
+            +' A backup copy was kept on this device first.';
+          if(pulled||settingsNote.indexOf('pulled')>=0)msg+=' Reload the studio to see everything that arrived.';
+          setSyncMsg(msg,'ok');
+          logEvent(cfg,token,owner,'sync','beats:'+merged.length+' pushed:'+toPush.length+' pulled:'+pulled);
+          return true;
+        });
+      });
+    });
+  }).catch(function(err){
+    setStatus('error','Sync error');
+    setMeta({lastError:String(err&&err.message||err)});
+    setSyncMsg('Sync failed: '+(err&&err.message?err.message:String(err))+' — your beats on this device were not changed by the failed push, and a backup copy is kept below.','err');
+    return false;
+  }).then(function(ok){ syncing=false; syncButtons(); return ok; });
+}
+
+/* ----- Settings change watch: stamps settingsUpdatedAt for newest-wins ----- */
+var lastSeenHash=settingsHash(collectSettings());
+setInterval(function(){
+  try{
+    var h=settingsHash(collectSettings());
+    if(h!==lastSeenHash){ lastSeenHash=h; setMeta({settingsUpdatedAt:new Date().toISOString()}); }
+  }catch(e){}
+},4000);
+
+/* ----- Wire up the card ----- */
+function init(){
+  var urlEl=$('cloudUrl'), keyEl=$('cloudAnonKey'), emailEl=$('cloudEmail');
+  var cfg=getCfg(); var ses=getSession(); var meta=getMeta();
+  if(cfg){ if(urlEl)urlEl.value=cfg.url; if(keyEl)keyEl.value=cfg.anonKey; }
+  if(ses&&ses.user&&ses.user.email&&emailEl)emailEl.value=ses.user.email;
+  else if(meta.ownerEmail&&emailEl)emailEl.value=meta.ownerEmail;
+  updateBackupNote(); syncButtons(); refreshStatus();
+  if(!cfg)setConnMsg('Not set up yet — the studio works fully without sync. To turn sync on, paste your Supabase Project URL and anon key above. They are stored only on this device, never in this page’s code, never in a share link, never in an export. Your password is never stored.');
+
+  var connectBtn=$('cloudConnectBtn');
+  if(connectBtn)connectBtn.addEventListener('click',function(){
+    var url=(urlEl?urlEl.value:'').trim(); var key=(keyEl?keyEl.value:'').trim();
+    if(!url||!key){ setConnMsg('Paste both your Project URL and your anon key first — find them in Supabase under Project Settings → API.','err'); return; }
+    if(!/^https:\/\/[a-z0-9\-]+\.supabase\.co\/?$/i.test(url)&&!/^https:\/\/.+/i.test(url)){ setConnMsg('That Project URL does not look right — it should look like https://your-project-ref.supabase.co','err'); return; }
+    var c={url:url.replace(/\/+$/,''),anonKey:key};
+    setConnMsg('Testing connection to '+c.url+' …');
+    testConnection(c).then(function(){
+      lsSet(CFG_KEY,c);
+      setConnMsg('Connected — Supabase answered at '+c.url+'. Credentials saved on this device only. Now sign in with your email below (or Create account the first time).','ok');
+      refreshStatus();
+    }).catch(function(err){
+      setConnMsg('Connection failed: '+(err&&err.message?err.message:String(err))+'. Check the URL and anon key, and that you ran the SQL below in the SQL Editor. Nothing was saved.','err');
+    });
+  });
+
+  var signUpBtn=$('cloudSignUpBtn');
+  if(signUpBtn)signUpBtn.addEventListener('click',function(){
+    var c=getCfg(); if(!c){ setConnMsg('Save & test your connection first, then create your account.','err'); return; }
+    var email=(emailEl?emailEl.value:'').trim(); var pw=($('cloudPassword')||{}).value||'';
+    if(!email||!pw){ setConnMsg('Enter your email and a password to create your owner account.','err'); return; }
+    setConnMsg('Creating your account…');
+    req(c,'/auth/v1/signup',{method:'POST',body:{email:email,password:pw}}).then(function(d){
+      setMeta({ownerEmail:email});
+      if(d&&d.access_token){ saveSession(d); syncButtons(); refreshStatus(); setConnMsg('Account created and signed in as '+email+'. Tap Sync now to send your beats up.','ok'); }
+      else setConnMsg('Account created for '+email+'. Supabase sent a confirmation email — confirm it, then tap Sign in.','ok');
+    }).catch(function(err){ setConnMsg('Could not create account: '+(err&&err.message?err.message:String(err)),'err'); });
+  });
+
+  var signInBtn=$('cloudSignInBtn');
+  if(signInBtn)signInBtn.addEventListener('click',function(){
+    var c=getCfg(); if(!c){ setConnMsg('Save & test your connection first, then sign in.','err'); return; }
+    var email=(emailEl?emailEl.value:'').trim(); var pw=($('cloudPassword')||{}).value||'';
+    if(!email||!pw){ setConnMsg('Enter your email and password to sign in.','err'); return; }
+    setConnMsg('Signing in…');
+    req(c,'/auth/v1/token?grant_type=password',{method:'POST',body:{email:email,password:pw}}).then(function(d){
+      var s=saveSession(d); setMeta({ownerEmail:email});
+      var pwEl=$('cloudPassword'); if(pwEl)pwEl.value='';
+      syncButtons(); refreshStatus();
+      setConnMsg('Signed in as '+(s.user.email||email)+'. Tap Sync now — sign in with this same email on your laptop and your beats will meet there.','ok');
+      runSync(false);
+    }).catch(function(err){ setConnMsg('Sign-in failed: '+(err&&err.message?err.message:String(err)),'err'); });
+  });
+
+  var syncBtn=$('cloudSyncBtn');
+  if(syncBtn)syncBtn.addEventListener('click',function(){ runSync(true); });
+
+  var signOutBtn=$('cloudSignOutBtn');
+  if(signOutBtn)signOutBtn.addEventListener('click',function(){
+    var c=getCfg(); var s=getSession();
+    lsDel(SESSION_KEY); syncButtons(); refreshStatus();
+    setConnMsg('Signed out on this device. Your Project URL and anon key are still saved here — use “Disconnect / forget credentials” to wipe those too. Your beats stay on this device either way.','ok');
+    if(c&&s)req(c,'/auth/v1/logout',{method:'POST',token:s.access_token}).catch(function(){});
+  });
+
+  var forgetBtn=$('cloudForgetBtn');
+  if(forgetBtn)forgetBtn.addEventListener('click',function(){
+    lsDel(CFG_KEY); lsDel(SESSION_KEY); lsDel(META_KEY);
+    if(urlEl)urlEl.value=''; if(keyEl)keyEl.value='';
+    var pwEl=$('cloudPassword'); if(pwEl)pwEl.value='';
+    syncButtons(); refreshStatus();
+    setConnMsg('Disconnected — your Supabase URL, anon key and sign-in were wiped from this device. Nothing in the cloud was deleted, and the studio keeps working offline exactly as before.','ok');
+    setSyncMsg('');
+    toastMsg('Cloud credentials forgotten on this device');
+  });
+
+  var restoreBtn=$('cloudRestoreBtn');
+  if(restoreBtn)restoreBtn.addEventListener('click',function(){
+    var bk=lsGet(BACKUP_KEY);
+    if(!bk){ setSyncMsg('There is no backup on this device to restore.','err'); return; }
+    if(Array.isArray(bk.beats))lsSet(SAVED_KEY,bk.beats);
+    if(bk.settings)applyRemoteSettings(bk.settings);
+    setSyncMsg('Backup from '+new Date(bk.at).toLocaleString()+' restored on this device ('+(bk.beats?bk.beats.length:0)+' beats). Reload the studio to see it. This did not change anything in the cloud — sync again when you are ready.','ok');
+  });
+
+  var copyBtn=$('cloudCopySqlBtn');
+  if(copyBtn)copyBtn.addEventListener('click',function(){
+    var pre=$('cloudSqlBlock'); var sql=pre?pre.textContent:'';
+    function done(){ toastMsg('Sync SQL copied — paste it in the Supabase SQL Editor'); }
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(sql).then(done).catch(function(){ fallback(); }); }
+    else fallback();
+    function fallback(){
+      var ta=document.createElement('textarea'); ta.value=sql; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); done(); }catch(e){ toastMsg('Copy not available — long-press the SQL to copy it'); }
+      document.body.removeChild(ta);
+    }
+  });
+
+  window.addEventListener('online',function(){ refreshStatus(); if(getCfg()&&getSession())runSync(false); });
+  window.addEventListener('offline',function(){ setStatus('offline','Offline — studio keeps working on this device'); });
+
+  /* Auto-sync once, only after the studio is unlocked, only if set up */
+  function maybeAuto(){
+    if(getCfg()&&getSession()&&navigator.onLine)runSync(false);
+  }
+  if(document.documentElement.classList.contains('unlocked'))setTimeout(maybeAuto,2500);
+  window.addEventListener('madi-studio-unlocked',function(){ setTimeout(maybeAuto,2500); });
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
+else init();
 })();
 </script>
 <script>
