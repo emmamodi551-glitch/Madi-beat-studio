@@ -1768,9 +1768,29 @@ function updateLiveMasterParams(){
  if(!audioCtx||!liveMasterChain)return;
  applyMasterChainParams(liveMasterChain,audioCtx);
 }
+function resumeCtx(){
+ /* Bring the shared context back whenever the browser has parked it.
+    Phones park it as 'suspended' (Android/Chrome) or 'interrupted'
+    (iOS) on calls, notifications, audio-focus loss or tab switches.
+    The old code only ever resumed a 'suspended' context, and only at
+    the moment ensureCtx() was called — so once playback had started,
+    a parked clock stayed parked forever: the one-shot producer tag
+    (or a recorded tag, which plays through an <audio> element and
+    never touches this clock) was heard, then the beat — which is
+    scheduled against audioCtx.currentTime — sat frozen and silent
+    while the button still said Pause. */
+ if(!audioCtx)return;
+ if(audioCtx.state==='suspended'||audioCtx.state==='interrupted'){
+  try{ var rp=audioCtx.resume(); if(rp&&rp.catch)rp.catch(function(){}); }catch(e){}
+ }
+}
 function ensureCtx(){
- if(audioCtx){if(audioCtx.state==='suspended')audioCtx.resume();return;}
+ if(audioCtx){resumeCtx();return;}
  var AC=window.AudioContext||window.webkitAudioContext; audioCtx=new AC();
+ audioCtx.onstatechange=function(){
+  if(audioCtx.state==='interrupted'&&(state.playing||(typeof arrPlay!=='undefined'&&arrPlay&&arrPlay.playing)))resumeCtx();
+ };
+ document.addEventListener('visibilitychange',function(){ if(!document.hidden)resumeCtx(); });
  filterNode=audioCtx.createBiquadFilter();filterNode.type='lowpass';filterNode.frequency.value=4200;filterNode.Q.value=0.4;
  master=audioCtx.createGain();master.gain.value=(document.getElementById('vol').value/100)*0.9;
  analyser=audioCtx.createAnalyser();analyser.fftSize=2048;
@@ -2227,6 +2247,31 @@ var curStep=0,nextTime=0,timer=null,drawQueue=[];
 var lastAudibleStep=-1; /* step currently heard — set by highlight(), used by piano melody recording */
 function stepDur(){return 60/state.bpm/4;}
 function scheduler(){
+ if(!audioCtx)return;
+ /* Never schedule against a parked clock — ask for a resume and let
+    the next tick pick up once currentTime is moving again. */
+ if(audioCtx.state!=='running'){ resumeCtx(); return; }
+ /* Watchdog: if the schedule has fallen behind the clock — the tab
+    was hidden and timers were throttled, the main thread stalled
+    decoding a tag or an import right as the beat should drop, or the
+    context was parked and came back — skip the stale steps instead
+    of firing them in the past. Notes fired in the past are silent
+    (their gain envelopes have already decayed by the time they would
+    be heard) and a long backlog also storms the main thread, which
+    is exactly the "tag plays, then the beat sounds stuck or muted"
+    failure. Resync to just ahead of the clock, keeping the pattern
+    phase (curStep) aligned to the steps that were skipped. */
+ if(nextTime < audioCtx.currentTime - 0.05){
+  var sdw=stepDur();
+  var missed=Math.floor((audioCtx.currentTime + 0.06 - nextTime)/sdw);
+  if(missed>0){
+   var barsSkip=Math.floor((curStep+missed)/16);
+   curStep=(curStep+missed)%16;
+   nextTime+=missed*sdw;
+   drawQueue.length=0;
+   if(barsSkip>0){ perfBar+=barsSkip; if(perfFillBar>=0&&perfBar>perfFillBar){ perfFillBar=-1; updateSectionUI(); } }
+  }
+ }
  while(nextTime < audioCtx.currentTime + 0.12){
   var swing=parseInt(document.getElementById('swing').value,10)/100;
   var t=nextTime + (curStep%2===1 ? swing*stepDur() : 0);
@@ -4755,6 +4800,21 @@ function arrScheduler(){
   if(now>=arrPlay.nextTime+0.2)stopArrangement();
   return;
  }
+ /* Same recovery as the loop scheduler: don't schedule against a
+    parked clock, and if the arrangement schedule fell behind it,
+    walk the section/bar/step counters forward silently to just
+    ahead of the clock instead of firing stale notes in the past. */
+ if(audioCtx.state!=='running'){ resumeCtx(); return; }
+ if(arrPlay.nextTime < now - 0.05){
+  var guard=0;
+  while(arrPlay.nextTime < now + 0.02 && arrPlay.secIdx<arrangement.length && guard<200000){
+   var sec0=arrangement[arrPlay.secIdx];
+   arrPlay.nextTime+=60/sec0.bpm/4; arrPlay.step++; guard++;
+   if(arrPlay.step>=16){ arrPlay.step=0; arrPlay.bar++; if(arrPlay.bar>=sec0.bars){ arrPlay.bar=0; arrPlay.secIdx++; } }
+  }
+  arrPlay.queue.length=0;
+  if(arrPlay.secIdx>=arrangement.length)return;
+ }
  while(arrPlay.nextTime<now+0.12&&arrPlay.secIdx<arrangement.length){
   var sec=arrangement[arrPlay.secIdx];
   var g=secGrooveData(sec);
@@ -5381,7 +5441,7 @@ function tpResumeBeat(){
  if(!tp.paused)return;
  tp.paused=false;
  if(tp.mode!=='arr'){ tp.startStamp=tpNow()-tp.frozenPos*1000; }
- if(audioCtx&&audioCtx.state==='suspended'){ var pr=audioCtx.resume(); if(pr&&pr.catch)pr.catch(function(){}); }
+ if(audioCtx&&(audioCtx.state==='suspended'||audioCtx.state==='interrupted')){ var pr=audioCtx.resume(); if(pr&&pr.catch)pr.catch(function(){}); }
  if(tp.pausedTagEl&&typeof tagAudioEl!=='undefined'&&tagAudioEl){ var pp=tagAudioEl.play(); if(pp&&pp.catch)pp.catch(function(){}); }
  tp.pausedTagEl=false;
  if(tpHint)tpHint.textContent='';
@@ -5391,7 +5451,7 @@ function tpResumeBeat(){
 function tpUnpauseForExit(){
  if(!tp.paused)return;
  tp.paused=false;
- if(audioCtx&&audioCtx.state==='suspended'){ var pr=audioCtx.resume(); if(pr&&pr.catch)pr.catch(function(){}); }
+ if(audioCtx&&(audioCtx.state==='suspended'||audioCtx.state==='interrupted')){ var pr=audioCtx.resume(); if(pr&&pr.catch)pr.catch(function(){}); }
  tp.pausedTagEl=false;
  tpUpdatePauseUi();
 }
