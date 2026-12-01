@@ -3,8 +3,8 @@ var CACHE = 'madi-beat-studio-v1';
 var SHELL = [
   './index.html',
   './manifest.json',
-  './icon-192.png',
-  './icon-512.png',
+  './icon-192.svg',
+  './icon-512.svg',
   'https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js'
 ];
 self.addEventListener('install', function (event) {
