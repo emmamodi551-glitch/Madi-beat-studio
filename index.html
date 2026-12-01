@@ -288,6 +288,11 @@ canvas#viz{width:100%;height:54px;display:block;background:#1d150c;border-radius
 .arr-preset p{margin:0;color:var(--muted);font-size:.94rem}
 .arr-preset .btn{white-space:nowrap}
 .arr-preset-status{grid-column:1/-1;margin:8px 0 0!important;color:var(--ink)!important;font-size:.92rem;font-weight:600;min-height:1.2em}
+.arr-tip{border:1.5px solid var(--ochre);background:var(--surface2);border-radius:16px;padding:16px 18px;margin:0 0 16px}
+.arr-tip h3{font-size:1.22rem;margin:0 0 6px}
+.arr-tip p{margin:0 0 8px;color:var(--muted);font-size:.94rem}
+.arr-tip p:last-child{margin-bottom:0}
+.arr-tip p b{color:var(--ink)}
 @media(max-width:560px){.arr-preset{grid-template-columns:1fr}.arr-preset .btn{width:100%}}
 @media(max-width:900px){.arr-fields{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.arr-timeline{flex-wrap:wrap}.arr-seg{flex:1 1 38%}.arr-fields{grid-template-columns:1fr 1fr}.arr-add select{min-width:0;flex:1}.arr-add .btn{flex:1}}
@@ -448,7 +453,7 @@ html.unlocked #passGate{display:none}
       <p class="lede">Make your own Madi fusion instrumental — the way the Flyer Studio makes a flyer. Pick a hometown groove, tap the drums, harp and bass into a 16-step loop, play it, then download it as a WAV to sing or rap over.</p>
       <div class="flags"><span class="flag">🥁 Hand &amp; log drums</span><span class="flag">Adungu harp</span><span class="flag">Kalimba &amp; shaker</span><span class="flag">Modern bass &amp; hats</span><span class="flag">Clave &amp; agogo bell</span><span class="flag">Sub bass &amp; lead synth</span><span class="flag">Warm pad &amp; talking drum</span><span class="flag">O’di bowl lyre</span><span class="flag">Kirikire fiddle</span><span class="flag">Wind &amp; horn calls</span><span class="flag">Soukous guitar</span><span class="flag">Chant &amp; breath</span><span class="flag">River &amp; market air</span></div>
       <div class="stats">
-        <div class="stat"><b>21</b><span>Starter grooves</span></div>
+        <div class="stat"><b>25</b><span>Starter grooves</span></div>
         <div class="stat"><b>21</b><span>Instruments</span></div>
         <div class="stat"><b>16</b><span>Steps per loop</span></div>
       </div>
@@ -870,6 +875,11 @@ html.unlocked #passGate{display:none}
       <button id="arrCompetitiveBtn" class="btn btn-primary" type="button">Load Competitive arrangement</button>
       <p class="arr-preset-status" id="arrCompetitiveStatus" role="status"></p>
     </div>
+    <div class="arr-tip">
+      <h3>Arrangement tip — the four new Ma’di presets</h3>
+      <p><b>Verse Pocket:</b> mute the Horns (Mure Royal / Vuli War Chant) or Lead O’di (Gayi Bounce) so vocals or spoken-word verses sit cleanly in the center.</p>
+      <p><b>Hook / Drop:</b> unmute all layers on bar 9 after a 2-beat drum mute on steps 15–16.</p>
+    </div>
     <div class="arr-timeline" id="arrTimeline" aria-label="Arrangement timeline"></div>
     <div class="arr-list" id="arrList"></div>
     <div class="arr-add">
@@ -1239,6 +1249,30 @@ PRESETS.push(
   pat:{kick:A('1000100010001000'),hand:A('0010001000100010'),log:A('1001000010010000'),snare:A('0000100000001000'),shaker:A('1010101010101010'),hat:A('1110111011101110'),adungu:A('1010100110101000'),kalimba:A('0001010000010100'),bass:A('1000100010001000'),clave:A('0010001000100000'),agogo:A('1000001000100000'),subbass:A('1000100010001000'),lead:A('0001000000010000'),pad:A('1000000010000000'),talkdrum:A('0010001000100000'),odi:A('1000100010001000'),kirikire:A('0000000000100000'),windhorn:A('0000100000001000'),guitar:A('1011010110110101'),chant:A('0000100000001000'),ambience:A('0000000000000000')},
   mel:[0,2,4,5,4,2,4,2,0,2,4,2,1,2,4,0],bassN:[0,0,0,12,0,7,0,0,0,0,-4,0,5,0,7,0]}
 );
+/* ---------- Four Ma'di ceremonial & dance presets ----------
+   Gayi Bounce, Kejua Circle, Mure Royal and Vuli War Chant — full
+   16-step patterns for all 21 instruments, authored to their spec:
+   Gayi's syncopated kick (1·4·7·11·14), continuous shaker and
+   mgbiri accents (3·7·11·15); Kejua's rolling leri polyrhythm and
+   agogo cycle (1·4·7·10·13); Mure Royal's regal leri pulse, bell
+   anchor and ture/pbere horn stabs; Vuli's four-on-the-floor
+   stomp, snare rolls and pbere blasts over a dark sub. They flow
+   through Generate, the song arrangement, stems, WAV/MP3 and MIDI
+   exports and the Afro lyrics generator like every other groove. */
+PRESETS.push(
+ {id:'gayi',name:'Gayi Bounce',origin:'Moyo & Pageri · Ma’di',desc:'Youth courtship energy — crisp ankle-bell shakers, high-stepping percussive bounce, and nimble o’di / harp calls over a springy bassline. G Major Pentatonic: G – A – B – D – E.',bpm:115,blend:55,key:43,chords:'G — Em — C — D',
+  pat:{kick:A('1001001000100100'),hand:A('0010000101000100'),log:A('0001001000000100'),snare:A('0000100000001001'),shaker:A('1111111111111111'),hat:A('0010001000100010'),adungu:A('1000010000100001'),kalimba:A('0001000010000100'),bass:A('1001000000100001'),clave:A('0010001000010000'),agogo:A('1000000010000010'),subbass:A('1000000010000000'),lead:A('0000010000000100'),pad:A('1000000010000000'),talkdrum:A('0000000100000001'),odi:A('0101010010010010'),kirikire:A('0000000000000000'),windhorn:A('1000000000000000'),guitar:A('0000100000001000'),chant:A('0000100000001000'),ambience:A('0000000000000000')},
+  mel:[0,2,4,2,4,5,4,2,0,2,4,5,4,2,1,0],bassN:[0,0,0,12,0,0,0,0,0,0,0,0,0,0,0,7]},
+ {id:'kejua',name:'Kejua Circle',origin:'Adjumani & Magwi · Ma’di',desc:'Graceful women’s circle dance — rolling hand drums, warm swaying syncopation, and rich vocal-style pad harmonies made for movement. F Major Pentatonic: F – G – A – C – D.',bpm:106,blend:28,key:41,chords:'F — Dm — Bb — C',
+  pat:{kick:A('1000000010000000'),hand:A('1000010010000100'),log:A('0010100000101010'),snare:A('0000000000001000'),shaker:A('1111111111111111'),hat:A('0000100000001000'),adungu:A('1010101010101010'),kalimba:A('0001000100010001'),bass:A('1000000010000001'),clave:A('0000000000000000'),agogo:A('1001001001001000'),subbass:A('1000000010000000'),lead:A('0000000000000000'),pad:A('1000000010000000'),talkdrum:A('0000010000000100'),odi:A('0100000001000000'),kirikire:A('0000000010000000'),windhorn:A('1000000000000000'),guitar:A('0000000000000000'),chant:A('1000000010000000'),ambience:A('1000000000000000')},
+  mel:[0,2,4,5,4,2,1,2,0,2,4,5,4,2,1,0],bassN:[0,0,0,0,0,0,0,0,-2,0,0,0,0,0,0,3]},
+ {id:'mure',name:'Mure Royal',origin:'Moyo & Pageri · Ma’di',desc:'Grand communal and royal gathering — deep ceremonial leri drums, wooden trumpet (ture) and horn (pbere) calls, and bright mgbiri bells. C Major Pentatonic: C – D – E – G – A.',bpm:102,blend:30,key:48,chords:'C — Am — F — G',
+  pat:{kick:A('1000000010000000'),hand:A('1010000010100011'),log:A('1000000010000000'),snare:A('0000000000000001'),shaker:A('1010101010101010'),hat:A('1001001010010010'),adungu:A('1000100010001000'),kalimba:A('0000100000001000'),bass:A('1000000010000000'),clave:A('1000001000010010'),agogo:A('1000000010000000'),subbass:A('1000000010000000'),lead:A('0000000000000000'),pad:A('1000000010000000'),talkdrum:A('0010000000100000'),odi:A('1000000010000000'),kirikire:A('0000000000000000'),windhorn:A('0000000010101110'),guitar:A('0000000000000000'),chant:A('1000000010000000'),ambience:A('0000000000000000')},
+  mel:[0,0,2,0,4,0,2,0,0,0,2,0,4,0,2,0],bassN:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},
+ {id:'vuli',name:'Vuli War Chant',origin:'Ma’di Heartland · Warrior',desc:'Fierce hunter and victory chant — heavy stomping kicks, urgent pbere horn blasts, rapid drum rolls, and explosive dancefloor drops. D Minor Pentatonic / Phrygian tension: D – F – G – A – C.',bpm:124,blend:78,key:50,chords:'Dm — Bb — Gm — A',
+  pat:{kick:A('1000100010001000'),hand:A('0010010000100100'),log:A('1001001010001000'),snare:A('0000100000001111'),shaker:A('1111111111111111'),hat:A('1111111111111111'),adungu:A('0000100000001000'),kalimba:A('0000000000000000'),bass:A('1000000100001001'),clave:A('0010001000100010'),agogo:A('1000000000001000'),subbass:A('1000100010001000'),lead:A('0000100000001000'),pad:A('1000000010000000'),talkdrum:A('0000001000000010'),odi:A('1000000010000000'),kirikire:A('1010101010101010'),windhorn:A('1000000000000000'),guitar:A('0000000000000000'),chant:A('1000100010001000'),ambience:A('0000000000000000')},
+  mel:[0,3,0,5,3,0,3,5,0,3,0,5,7,5,3,0],bassN:[0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,1]}
+);
 var state={preset:PRESETS[0],pattern:{},mel:[],bassN:[],muted:{},bpm:92,playing:false,blend:50,scale:'pentatonic',prog:'classic',pack:'classic'};
 /* ---------- Velocity accents ----------
    Every step of every instrument carries a velocity multiplier:
@@ -1576,9 +1610,9 @@ function toggleFavGroove(id){
  saveFavGrooves(); renderGrooves();
 }
 var GROOVE_CATS={
- roots:['moyo','opari','pageri','metu','sudan','nileborder','laropi','nimule'],
- modern:['juba','dufile','adjumani','awilo','dancehall','pop'],
- fusion:['kajokeji','hiphop','rnb','reggae','juba-piano','nimule-lofi','awilo-highlife']
+ roots:['moyo','opari','pageri','metu','sudan','nileborder','laropi','nimule','kejua','mure'],
+ modern:['juba','dufile','adjumani','awilo','dancehall','pop','vuli'],
+ fusion:['kajokeji','hiphop','rnb','reggae','juba-piano','nimule-lofi','awilo-highlife','gayi']
 };
 var grooveFilter='all';
 function grooveMatchesFilter(p){
@@ -5134,7 +5168,11 @@ var LYRICS_PLACES={
  pop:{p:'the city',p2:'the main stage'},
  'juba-piano':{p:'Juba',p2:'the piano road'},
  'nimule-lofi':{p:'Nimule',p2:'the night streets'},
- 'awilo-highlife':{p:'Kinshasa',p2:'Adjumani'}
+ 'awilo-highlife':{p:'Kinshasa',p2:'Adjumani'},
+ gayi:{p:'Pageri',p2:'Moyo'},
+ kejua:{p:'Adjumani',p2:'Magwi'},
+ mure:{p:'Moyo',p2:'Pageri'},
+ vuli:{p:'the heartland',p2:'the hunting ground'}
 };
 var LYRIC_INTROS=[
  ['Oh na na, oh na na — {G} dey play tonight','Emmanuel Modi on the beat, {P} hold me tight'],
