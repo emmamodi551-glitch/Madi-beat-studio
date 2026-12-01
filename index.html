@@ -611,6 +611,37 @@ html.unlocked #passGate{display:none}
 @media (prefers-color-scheme: dark){.gate-error{background:#3a1c12;border-color:#7a3a22;color:#ffb99f}}
 .gate-btn{width:100%;margin-top:4px}
 .gate-note{color:var(--muted);font-size:.86rem;margin:14px 0 0;text-align:center}
+/* DSP tier: synth engine, stage, automation, slicer, expansion packs */
+.stage-wrap{display:grid;grid-template-columns:230px 1fr;gap:18px;align-items:start;margin-top:14px}
+@media (max-width:640px){.stage-wrap{grid-template-columns:1fr}}
+.stage-circle{position:relative;width:230px;height:230px;max-width:78vw;aspect-ratio:1;margin:0 auto;border-radius:50%;border:1.5px solid var(--line);background:radial-gradient(circle at 50% 50%, var(--surface2) 0 34%, transparent 35%),var(--surface)}
+.stage-circle .ring{position:absolute;inset:16%;border:1px dashed var(--line);border-radius:50%}
+.stage-circle .ring2{position:absolute;inset:33%;border:1px dashed var(--line);border-radius:50%}
+.stage-circle .you{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center;line-height:1.25}
+.stage-circle .dir{position:absolute;font-size:.66rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.stage-dot{position:absolute;width:28px;height:28px;min-height:28px;border-radius:50%;border:2px solid var(--bg);transform:translate(-50%,-50%);cursor:pointer;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.stage-dot.sel{outline:3px solid var(--ink);outline-offset:1px}
+.stage-dot:focus-visible{outline:3px solid var(--terra);outline-offset:1px}
+.auto-canvas{width:100%;height:118px;display:block;background:var(--surface2);border:1.5px solid var(--line);border-radius:14px;touch-action:none;cursor:crosshair}
+.slice-pads{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+@media (max-width:520px){.slice-pads{grid-template-columns:repeat(4,1fr);gap:7px}}
+.slice-pad{border-radius:14px;border:1.5px solid var(--line);background:var(--surface2);padding:12px 8px;text-align:left;cursor:pointer;color:var(--ink);min-height:64px}
+.slice-pad b{display:block;font-family:"Bricolage Grotesque";font-size:.95rem}
+.slice-pad span{font-size:.74rem;color:var(--muted);font-family:"DM Mono",monospace}
+.slice-pad:active{transform:scale(.97);border-color:var(--ochre)}
+.xpack-list{display:grid;gap:12px;margin-top:14px}
+.xpack-item{border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--surface2)}
+.xpack-item.active-pack{border-color:var(--ochre)}
+.xpack-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.xpack-head b{font-family:"Bricolage Grotesque";font-size:1.08rem}
+.xpack-series{font-family:"DM Mono",monospace;font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;color:var(--terra)}
+.xpack-meta{color:var(--muted);font-size:.88rem;margin:6px 0 0}
+.xpack-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.xpack-detail{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;font-size:.9rem;color:var(--muted)}
+.xpack-detail table{width:100%;border-collapse:collapse;font-size:.84rem}
+.xpack-detail td,.xpack-detail th{padding:4px 6px;text-align:left;border-bottom:1px solid var(--line)}
+.xpack-detail th{color:var(--ink)}
+.synth-test-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 </style>
 <script>try{if(localStorage.getItem('madi-beat-studio-unlocked')==='1'){document.documentElement.classList.add('unlocked');}}catch(e){}</script>
 </head>
@@ -641,7 +672,7 @@ html.unlocked #passGate{display:none}
       <div class="flags"><span class="flag">🥁 Hand &amp; log drums</span><span class="flag">Adungu harp</span><span class="flag">Kalimba &amp; shaker</span><span class="flag">Modern bass &amp; hats</span><span class="flag">Clave &amp; agogo bell</span><span class="flag">Sub bass &amp; lead synth</span><span class="flag">Warm pad &amp; talking drum</span><span class="flag">O’di bowl lyre</span><span class="flag">Kirikire fiddle</span><span class="flag">Ma’di Winds &amp; Horns bank</span><span class="flag">Soukous guitar</span><span class="flag">Chant &amp; breath</span><span class="flag">River &amp; market air</span><span class="flag">Kengere ceremonial drum</span><span class="flag">Ture trumpet</span><span class="flag">Lobule trumpet</span><span class="flag">Pewere flute</span><span class="flag">Oliko horn</span><span class="flag">Oluru flute</span></div>
       <div class="stats">
         <div class="stat"><b>30</b><span>Starter grooves</span></div>
-        <div class="stat"><b>27</b><span>Instruments</span></div>
+        <div class="stat"><b>28</b><span>Instruments</span></div>
         <div class="stat"><b>16</b><span>Steps per loop</span></div>
       </div>
     </div>
@@ -766,6 +797,38 @@ html.unlocked #passGate{display:none}
     </div>
   </section>
 
+  <!-- AUTOMATION LANES -->
+  <section class="card" aria-label="Automation lanes — recorded and drawn parameter curves">
+    <h2>Automation lanes — curves that move</h2>
+    <p class="sub">Draw or record smooth moves over time and the studio plays them back for you: the <strong>low-pass filter</strong> opening slowly across a verse, <strong>delay feedback</strong> blooming on vocal shouts, the <strong>sub-bass</strong> riding up into a chorus drop. Automation drives the real controls in the Effects section above — it does not replace them. It plays live, follows the song arrangement, is baked into WAV, MP3 and full-song exports, and saves with your beats and share links. Each lane loops over its own length in bars.</p>
+    <div class="segmented" role="group" aria-label="Automation lane" id="autoLaneGroup">
+      <button type="button" data-autolane="filter" class="active">Filter cutoff</button>
+      <button type="button" data-autolane="delayfb">Delay feedback</button>
+      <button type="button" data-autolane="sub">Sub-bass volume</button>
+    </div>
+    <div class="fx-grid" style="margin-top:14px">
+      <div class="control"><label for="autoBarsSel">Lane length</label><select id="autoBarsSel"><option value="1">1 bar</option><option value="2">2 bars</option><option value="4" selected>4 bars</option><option value="8">8 bars</option><option value="16">16 bars</option></select></div>
+      <div class="tag-toggle-row" style="align-self:end">
+        <span class="switch"><input type="checkbox" id="autoLaneOn" aria-label="Selected automation lane on or off" /><span class="track" aria-hidden="true"></span></span>
+        <span id="autoLaneOnLabel">Lane is off</span>
+      </div>
+      <div class="tag-toggle-row" style="align-self:end">
+        <span class="switch"><input type="checkbox" id="autoRec" aria-label="Record automation from the effect controls" /><span class="track" aria-hidden="true"></span></span>
+        <span id="autoRecLabel">Record: off</span>
+      </div>
+    </div>
+    <canvas id="autoCanvas" class="auto-canvas" width="880" height="118" aria-label="Automation curve editor — draw a curve with your finger or mouse"></canvas>
+    <p style="color:var(--muted);font-size:.86rem;margin:8px 0 0">Draw on the lane with your finger or mouse. To <strong>record</strong>: switch Record on, press Play, then ride the real Filter cutoff or Delay feedback sliders in Effects (or draw while it plays) — your moves are captured into the lane at the playhead. The sub-bass lane is drawn, or ridden with its slider below while recording.</p>
+    <div class="fx-grid" style="margin-top:12px">
+      <div class="control"><label for="autoSubRide">Sub-bass ride (records while playing) <output id="autoSubRideOut">100%</output></label><input id="autoSubRide" type="range" min="0" max="100" value="100" /></div>
+      <div class="fx-actions" style="align-self:end">
+        <button id="autoClearBtn" class="btn" type="button">Clear this lane</button>
+        <button id="autoRampBtn" class="btn" type="button">Draw a slow rise</button>
+      </div>
+    </div>
+    <p class="fx-status" id="autoStatus" role="status" style="margin-top:10px">No automation yet — every lane is empty, so your beat plays exactly as set.</p>
+  </section>
+
   <!-- MASTERING -->
   <section class="card" aria-label="Mastering — EQ, compressor, limiter, loudness and stereo width">
     <h2>Mastering — the studio finish</h2>
@@ -802,7 +865,7 @@ html.unlocked #passGate{display:none}
           <h3>Compressor</h3>
           <span class="switch" style="margin-left:auto"><input type="checkbox" id="mstCompToggle" checked aria-label="Mastering compressor on or off" /><span class="track" aria-hidden="true"></span></span>
         </div>
-        <p class="fx-desc">Glue compression that holds the 27 instruments together and evens out the groove before the limiter.</p>
+        <p class="fx-desc">Glue compression that holds the 28 instruments together and evens out the groove before the limiter.</p>
         <div class="control"><label for="mstCompAmt">Drive <output id="mstCompAmtOut">30%</output></label><input id="mstCompAmt" type="range" min="0" max="100" step="1" value="30" /></div>
         <p class="fx-status" id="mstCompStatus">Threshold −13 dB · ratio 3.4:1.</p>
       </div>
@@ -940,10 +1003,81 @@ html.unlocked #passGate{display:none}
     <p class="fx-status" id="strStatus" role="status" style="margin-top:12px">Tap an O’di or Adungu pad in “Tap the instruments” to hear the strings — every slider re-voices the next note you play.</p>
   </section>
 
+  <!-- SYNTH ENGINE: FM / SUBTRACTIVE ON AN AUDIOWORKLET -->
+  <section class="card" aria-label="Synth engine — FM and subtractive synthesis on an AudioWorklet">
+    <h2>Synth engine — FM &amp; subtractive, off the main thread</h2>
+    <p class="sub">Beside the Karplus-Strong strings sits a second melodic voice — the <strong>Madi Synth</strong>, with its own row in the sequencer. It speaks two dialects: <strong>FM</strong>, bright and bell-like, and <strong>Subtractive</strong>, a saw with a sub oscillator under a sweeping filter. Both are shaped by a full <strong>ADSR</strong> envelope and an <strong>LFO</strong>. Where the browser allows it, the synth renders inside a dedicated <strong>AudioWorklet</strong> on the audio thread, so a busy screen can never make it glitch; where a worklet is unavailable, the main-thread engine plays the identical synthesis from the same mathematics — and every export (offline and backup renderer alike) uses that same plain-JS synthesis, so a downloaded beat sounds exactly like the one you heard.</p>
+    <div class="segmented" role="group" aria-label="Synth mode" id="synthModeGroup">
+      <button type="button" data-synthmode="fm" class="active">FM — bell &amp; reed</button>
+      <button type="button" data-synthmode="sub">Subtractive — saw &amp; sub</button>
+    </div>
+    <p class="fx-status" id="synthEngineStatus" role="status" style="margin-top:10px">Engine: starting…</p>
+    <div class="fx-grid" style="margin-top:6px">
+      <div class="fx-unit">
+        <div class="fx-unit-head"><h3>Envelope — ADSR</h3></div>
+        <div class="control"><label for="syAtk">Attack <output id="syAtkOut">26 ms</output></label><input id="syAtk" type="range" min="0" max="100" value="8" /></div>
+        <div class="control"><label for="syDec">Decay <output id="syDecOut">140 ms</output></label><input id="syDec" type="range" min="0" max="100" value="20" /></div>
+        <div class="control"><label for="sySus">Sustain <output id="sySusOut">55%</output></label><input id="sySus" type="range" min="0" max="100" value="55" /></div>
+        <div class="control"><label for="syRel">Release <output id="syRelOut">318 ms</output></label><input id="syRel" type="range" min="0" max="100" value="32" /></div>
+      </div>
+      <div class="fx-unit">
+        <div class="fx-unit-head"><h3 id="syToneTitle">FM voice</h3></div>
+        <div class="control"><label for="syP1" id="syP1Label">Modulator ratio <output id="syP1Out">2.00×</output></label><input id="syP1" type="range" min="0" max="100" value="33" /></div>
+        <div class="control"><label for="syP2" id="syP2Label">Modulation index <output id="syP2Out">55%</output></label><input id="syP2" type="range" min="0" max="100" value="55" /></div>
+        <p style="color:var(--muted);font-size:.86rem;margin:10px 0 0" id="syToneHint">Ratio sets the modulator’s harmonic; index is how hard it bends the carrier — low is a soft reed, high is a struck bell.</p>
+      </div>
+      <div class="fx-unit">
+        <div class="fx-unit-head"><h3>LFO — slow movement</h3></div>
+        <div class="control"><label for="syLfoRate">Rate <output id="syLfoRateOut">5.5 Hz</output></label><input id="syLfoRate" type="range" min="0" max="100" value="45" /></div>
+        <div class="control"><label for="syLfoDepth">Depth <output id="syLfoDepthOut">18%</output></label><input id="syLfoDepth" type="range" min="0" max="100" value="18" /></div>
+        <div class="control"><label for="syLfoTarget">Target</label><select id="syLfoTarget"><option value="pitch">Pitch — vibrato</option><option value="tone">Tone — index / filter</option></select></div>
+      </div>
+    </div>
+    <div class="synth-test-row">
+      <button id="synthTestBtn" class="btn btn-dark" type="button">▶ Hear the synth</button>
+      <button id="synthToSeqBtn" class="btn" type="button">Write a synth line on the grid</button>
+    </div>
+    <p class="fx-status" id="synthStatus" role="status" style="margin-top:10px">The synth follows your key, scale and chord progression like the adungu — switch its steps on in the sequencer row named Madi Synth.</p>
+  </section>
+
+  <!-- SPATIAL STAGE: THE MURE DANCE CIRCLE -->
+  <section class="card" aria-label="Spatial stage — 3D placement in the Mure dance circle">
+    <h2>The Mure circle — 3D stage placement</h2>
+    <p class="sub">A Mure dance is a circle, so the studio mixes in one. Every instrument stands somewhere around you on a circular stage, placed with the Web Audio spatial graph (<strong>PannerNode</strong>): the <strong>kengere</strong> anchors the centre, the <strong>mgbiri ankle bells</strong> (Hat / Bell) shimmer wide left and right, step by step, and the <strong>ture</strong> calls from the back of the circle. Tap a dot — or pick an instrument — and move it: <strong>direction</strong> walks it around the circle, <strong>distance</strong> brings it closer or sends it to the rim. Placement plays live, rides the arrangement, is carried into stereo WAV and MP3 exports and stems, and saves with your beats and share links. Headphones hear it best.</p>
+    <div class="tag-toggle-row">
+      <span class="switch"><input type="checkbox" id="stageOn" checked aria-label="Spatial stage on or off" /><span class="track" aria-hidden="true"></span></span>
+      <span id="stageOnLabel">Stage is on — the circle is live</span>
+    </div>
+    <div class="stage-wrap">
+      <div class="stage-circle" id="stageCircle" role="group" aria-label="Stage map — tap a dot to choose that instrument">
+        <span class="ring"></span><span class="ring2"></span>
+        <span class="dir" style="left:50%;top:6px;transform:translateX(-50%)">Front</span>
+        <span class="dir" style="left:50%;bottom:6px;transform:translateX(-50%)">Back</span>
+        <span class="dir" style="left:8px;top:50%;transform:translateY(-50%)">L</span>
+        <span class="dir" style="right:8px;top:50%;transform:translateY(-50%)">R</span>
+        <span class="you">You<br />stand<br />here</span>
+      </div>
+      <div>
+        <div class="control"><label for="stageTrackSel">Instrument</label><select id="stageTrackSel"></select></div>
+        <div class="control"><label for="stageAz">Direction around the circle <output id="stageAzOut">0°</output></label><input id="stageAz" type="range" min="-180" max="180" step="1" value="0" /></div>
+        <div class="control"><label for="stageDist">Distance from you <output id="stageDistOut">50%</output></label><input id="stageDist" type="range" min="0" max="100" step="1" value="50" /></div>
+        <div class="tag-toggle-row" id="stageShimmerRow">
+          <span class="switch"><input type="checkbox" id="stageShimmer" checked aria-label="Ankle bell shimmer — alternate the bells left and right each step" /><span class="track" aria-hidden="true"></span></span>
+          <span id="stageShimmerLabel">Mgbiri shimmer: bells alternate left / right</span>
+        </div>
+        <div class="fx-actions" style="margin-top:10px">
+          <button id="stageResetBtn" class="btn" type="button">Restore the Mure circle</button>
+          <button id="stageCentreBtn" class="btn" type="button">Bring this one to the centre</button>
+        </div>
+        <p class="fx-status" id="stageStatus" role="status" style="margin-top:10px">The traditional layout is set: kengere at the centre, bells wide, horns at the back.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- REGIONAL SOUNDSCAPE & FOLEY LAYER -->
   <section class="card" aria-label="Regional soundscape and foley layer">
     <h2>Soundscape — the land under the beat</h2>
-    <p class="sub">A dedicated ambient channel, separate from the 27 instruments: the place itself, breathing underneath your groove. <strong>Nile river water</strong> for the Laropi Ferry and Nimule nights, <strong>morning birds</strong> for Pageri Dawn and Opari Sunrise, <strong>marketplace chatter</strong> for Kajo-Keji Market, and <strong>evening fire crackle</strong> for o’di storytelling. The studio suggests the right scene for each groove — it never forces one: grooves with no natural scene get none, and the channel is yours to switch off. When it is on, the soundscape is carried into WAV and MP3 beat exports at the level you set.</p>
+    <p class="sub">A dedicated ambient channel, separate from the 28 instruments: the place itself, breathing underneath your groove. <strong>Nile river water</strong> for the Laropi Ferry and Nimule nights, <strong>morning birds</strong> for Pageri Dawn and Opari Sunrise, <strong>marketplace chatter</strong> for Kajo-Keji Market, and <strong>evening fire crackle</strong> for o’di storytelling. The studio suggests the right scene for each groove — it never forces one: grooves with no natural scene get none, and the channel is yours to switch off. When it is on, the soundscape is carried into WAV and MP3 beat exports at the level you set.</p>
     <div class="scape-suggest" id="scapeSuggest" hidden>
       <p id="scapeSuggestText"></p>
       <button id="scapeSuggestBtn" class="btn btn-dark" type="button">Use suggested scene</button>
@@ -1039,6 +1173,21 @@ html.unlocked #passGate{display:none}
       <button type="button" data-pack="modern">Madi Modern</button>
     </div>
     <p id="packDesc" style="color:var(--muted);font-size:.92rem;margin:12px 0 0" role="status"></p>
+  </section>
+
+  <!-- EXPANSION PACK MANAGER -->
+  <section class="card" aria-label="Expansion pack manager — JSON and .madi sound bundles">
+    <h2>Expansion packs — .madi bundles</h2>
+    <p class="sub">Regional sound banks live outside the core kit as small, loadable bundles — a <strong>.madi</strong> file (plain JSON inside) carrying a voicing for the instruments, its featured grooves, string settings and a soundscape scene. The core studio stays fast; libraries can grow forever. Three series ship built in — <strong>Nile</strong>, <strong>Egypt</strong> and <strong>USA</strong> — all built from the studio’s existing instruments and grooves. <strong>Load</strong> a pack to re-voice the kit with it (it becomes your sound pack, saved with beats and share links like Classic, Roots and Modern), <strong>Inspect</strong> to see exactly what is inside before you trust it, and <strong>Download .madi</strong> to keep or share the bundle file. You can also load a .madi / .json pack file of your own — it is checked before it touches the kit, and packs you load stay on this device.</p>
+    <div class="xpack-list" id="xpackList"></div>
+    <div class="import-controls" style="margin-top:16px">
+      <div>
+        <label for="xpackFile">Load a pack file — .madi or .json</label>
+        <input id="xpackFile" type="file" accept=".madi,.json,application/json" style="width:100%;min-height:44px" />
+      </div>
+      <button id="xpackLoadBtn" class="btn btn-primary" type="button">Load pack file</button>
+    </div>
+    <p class="fx-status" id="xpackStatus" role="status" style="margin-top:10px">Three series packs are built in below. Loading one re-voices the whole kit instantly.</p>
   </section>
 
 
@@ -1268,6 +1417,37 @@ html.unlocked #passGate{display:none}
       <p style="color:var(--muted);font-size:.86rem;margin:0 0 10px">Each pad plays its sound once, through your effects, over whatever is playing. Works while the beat is running or on its own.</p>
       <div class="import-pads" id="importPads"></div>
     </div>
+  </section>
+
+  <!-- LOOP SLICER & CHOPPER -->
+  <section class="card" aria-label="Loop slicer and chopper — non-destructive slices on pads">
+    <h2>Loop slicer &amp; chopper</h2>
+    <p class="sub">Take any loop you imported above — a recorded vocal phrase, a guitar riff, a traditional field recording — and chop it across pads. The studio finds the <strong>transients</strong> (the hits and phrase starts) and lays the slices out for you, or cuts the loop into even pieces. Slicing is <strong>non-destructive</strong>: the original audio is never altered — a slice is only a start point and an end point, remembered on this device with the import. With <strong>tempo lock</strong> on, slices stretch to the studio’s master BPM, and the pitch slider bends them in semitones on top.</p>
+    <div class="import-controls">
+      <div>
+        <label for="sliceSrcSel">Imported loop to slice</label>
+        <select id="sliceSrcSel"></select>
+      </div>
+      <div>
+        <label for="sliceBpm">Loop’s own tempo (BPM)</label>
+        <input id="sliceBpm" type="number" min="40" max="240" step="0.5" value="100" />
+      </div>
+      <div class="fx-actions" style="align-self:end">
+        <button id="sliceDetectBtn" class="btn btn-primary" type="button">Detect transients</button>
+        <button id="sliceEven8Btn" class="btn" type="button">Even 8</button>
+        <button id="sliceEven16Btn" class="btn" type="button">Even 16</button>
+      </div>
+    </div>
+    <div class="fx-grid" style="margin-top:12px">
+      <div class="tag-toggle-row" style="align-self:end">
+        <span class="switch"><input type="checkbox" id="sliceLock" checked aria-label="Lock slices to the studio tempo" /><span class="track" aria-hidden="true"></span></span>
+        <span id="sliceLockLabel">Tempo lock: slices follow the master BPM</span>
+      </div>
+      <div class="control"><label for="slicePitch">Pitch shift <output id="slicePitchOut">0 st</output></label><input id="slicePitch" type="range" min="-12" max="12" step="1" value="0" /></div>
+      <div class="control"><label for="sliceSens">Transient sensitivity <output id="sliceSensOut">50%</output></label><input id="sliceSens" type="range" min="10" max="95" value="50" /></div>
+    </div>
+    <div class="slice-pads" id="slicePads" role="group" aria-label="Slice pads"></div>
+    <p class="fx-status" id="sliceStatus" role="status" style="margin-top:10px">Import a loop above first, then choose it here and tap Detect transients.</p>
   </section>
 
   <!-- SAVED BEATS -->
@@ -1982,6 +2162,7 @@ var TRACKS=[
  {id:'agogo',name:'Agogo Bell',short:'Bell',color:'var(--agogo)',hex:'#64748b',desc:'Twin metal bells — high & low'},
  {id:'subbass',name:'Sub Bass',short:'Sub',color:'var(--subbass)',hex:'#1b3a6b',desc:'Deep chord-root weight',melodic:true},
  {id:'lead',name:'Lead Synth',short:'Lead',color:'var(--lead)',hex:'#d6336c',desc:'Bright synth top line',melodic:true},
+ {id:'synth',name:'Madi Synth',short:'Synth',color:'var(--lead)',hex:'#0f766e',desc:'FM / subtractive synth — ADSR & LFO shaped, worklet-rendered',melodic:true},
  {id:'pad',name:'Warm Pad',short:'Pad',color:'var(--pad)',hex:'#b7791f',desc:'Soft chord wash',melodic:true},
  {id:'talkdrum',name:'Talking Drum',short:'Talk',color:'var(--talk)',hex:'#4e7a3a',desc:'Bending pitch drum'},
  {id:'odi',name:'O’di Lyre',short:'O’di',color:'var(--odi)',hex:'#a05a2c',desc:'Ma’di 5-string bowl lyre — dry woody pluck',melodic:true},
@@ -2283,6 +2464,7 @@ var PACK_TWEAKS={
 function pk(track){
  var out={fMul:1,decMul:1,peakMul:1,noiseMul:1};
  var tw=PACK_TWEAKS[state.pack];
+ if(!tw&&typeof X_TWEAKS!=='undefined')tw=X_TWEAKS[state.pack];
  if(tw&&tw[track]){var o=tw[track]; for(var k in o)out[k]=o[k];}
  return out;
 }
@@ -2409,6 +2591,9 @@ function connectFxChain(ctx,fromNode,toNode){
   var fb=ctx.createGain(); fb.gain.value=Math.max(0,Math.min(0.82,fxState.delayFb/100));
   var wet=ctx.createGain(); wet.gain.value=(fxState.delayMix/100)*0.7;
   ff.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(toNode);
+  /* Automation lanes reach the delay through these refs (see
+     autoApplyChainCurves) — the chain itself is unchanged. */
+  ff._dl=dl; ff._dlFb=fb; ff._dlWet=wet;
  }
  if(fxState.reverbOn&&fxState.reverbAmt>0){
   var conv=ctx.createConvolver(); conv.buffer=makeImpulse(ctx,fxRoomSec());
@@ -3086,6 +3271,18 @@ function playTrack(ctx,dest,t,track,step,vel){
  if(_rn){ vel=(vel==null?1:vel)*(_rn.vel||1); }
  var out=dest;
  if(vel!=null&&vel!==1&&isFinite(vel)&&vel>0){ var vg=ctx.createGain(); vg.gain.value=vel; vg.connect(dest); out=vg; }
+ /* Sub-bass automation ride: the schedulers set autoSubMul for the
+    step being scheduled; the sub's gain follows it on top of the
+    step velocity. 1 = the lane is silent / off, sound unchanged. */
+ if(track==='subbass'&&typeof autoSubMul==='number'&&isFinite(autoSubMul)&&autoSubMul!==1){
+  var sbg=ctx.createGain(); sbg.gain.value=Math.max(0,Math.min(1.6,autoSubMul)); sbg.connect(out); out=sbg;
+ }
+ /* Spatial stage: the voice plays through its PannerNode in the
+    Mure circle before reaching the chain (see stageDestFor). */
+ if(typeof stageDestFor==='function'){
+  var spn=stageDestFor(ctx,track,step);
+  if(spn){ spn.connect(out); out=spn; }
+ }
  var P=pk(track);
  if(_rn&&_rn.len&&_rn.len!==1){ P={fMul:P.fMul,decMul:P.decMul*_rn.len,peakMul:P.peakMul,noiseMul:P.noiseMul}; }
  if(track==='kick'){tone(ctx,out,t,'sine',155*P.fMul,46*P.fMul,0.28*P.decMul,0.95*P.peakMul);noise(ctx,out,t,0.03,'lowpass',900*P.noiseMul,0.18*P.peakMul,0.03);}
@@ -3123,6 +3320,14 @@ function playTrack(ctx,dest,t,track,step,vel){
    var ldeg=rollDegFor('lead',step,state.mel[step%16]||0); var lf=midiFreq(rootMidi()+24+scaleSemi(ldeg))*P.fMul;
    var lw=(state.pack==='roots')?'triangle':'sawtooth';
    tone(ctx,out,t,lw,lf,null,0.38*P.decMul,0.3*P.peakMul); tone(ctx,out,t,'sawtooth',lf*1.004,null,0.3*P.decMul,0.1*P.peakMul);
+ }
+ else if(track==='synth'){
+   /* Madi Synth — FM / subtractive voice with ADSR + LFO. On the
+      live context it renders in the AudioWorklet when available;
+      everywhere else (and in every export) the identical plain-JS
+      synthesis plays from a buffer. See synthNote(). */
+   var sydeg=rollDegFor('synth',step,state.mel[step%16]||0); var syf=midiFreq(rootMidi()+12+scaleSemi(sydeg))*P.fMul;
+   synthNote(ctx,out,t,syf,1.1*P.decMul,0.5*P.peakMul,(vel!=null&&isFinite(vel)&&vel>0)?vel:1,step);
  }
  else if(track==='pad'){
    /* A pad step sounds the whole chord of its 4-step group: root,
@@ -3480,6 +3685,7 @@ function scheduler(){
   var swing=parseInt(document.getElementById('swing').value,10)/100;
   var t=nextTime + (curStep%2===1 ? swing*stepDur() : 0);
   if(curStep===0)perfApplyPending();
+  if(typeof autoStepLive==='function')autoStepLive((typeof perfBar==='number'?perfBar:0)*16+curStep,t);
   TRACKS.forEach(function(tr){ if(!state.muted[tr.id] && laneOn(tr.id,(typeof perfBar==='number'?perfBar:0)*16+curStep,state.pattern[tr.id],true) && variationAllows(tr.id,curStep) && sectionAllows(tr.id,curStep)) playTrack(audioCtx,filterNode,t+humanOffset(tr.id,curStep,curStep)+rollTripOffset(tr.id,curStep),tr.id,curStep,velOf(tr.id,curStep)); });
   perfFillHits(curStep,t);
   if((state.humanize||0)>=20 && curStep%2===1 && state.pattern.shaker && !state.pattern.shaker[curStep] && !state.muted.shaker && variationAllows('shaker',curStep) && ((curStep*7+3)%5===0)) noise(audioCtx,filterNode,t+0.012,'highpass',6200,0.05,0.05);
@@ -3916,16 +4122,33 @@ function jsEnv(tt,peak,dec){
    sample — RBJ low-pass for the filter, a feedback delay line for the
    echo, and a Schroeder comb/allpass network for the reverb — so a
    fallback export carries the effects too. */
-function applyJsFx(mix,sr){
+function applyJsFx(mix,sr,auto){
  var len=mix.length;
+ /* Automation time map (backup path): absolute step at a render
+    time, from the segment spans jsRenderPlan built. */
+ function autoAbsStep(sec){
+  if(!auto||!auto.spans||!auto.spans.length)return 0;
+  var sp=auto.spans[0];
+  for(var si=0;si<auto.spans.length;si++){ if(sec>=auto.spans[si].start)sp=auto.spans[si]; else break; }
+  return sp.cum+Math.max(0,(sec-sp.start)/sp.sd);
+ }
+ var autoFilter=(auto&&typeof autoFilterHzAt==='function'&&autoFilterHzAt(0)!=null);
+ var autoFb=(auto&&typeof autoDelayFbAt==='function'&&autoDelayFbAt(0)!=null);
  if(fxState.filterOn){
-  var fc=Math.max(100,Math.min(sr/2-200,fxState.filterCutoff));
   var Q=Math.max(0.5,Math.min(16,fxState.filterReso));
-  var w=2*Math.PI*fc/sr, alpha=Math.sin(w)/(2*Q), cw=Math.cos(w);
-  var b0=(1-cw)/2, b1=1-cw, b2=(1-cw)/2, a0=1+alpha, a1=-2*cw, a2=1-alpha;
-  b0/=a0; b1/=a0; b2/=a0; a1/=a0; a2/=a0;
+  var b0=0,b1=0,b2=0,a1=0,a2=0;
+  function setJsFc(hz){
+   var fc=Math.max(100,Math.min(sr/2-200,hz));
+   var w=2*Math.PI*fc/sr, alpha=Math.sin(w)/(2*Q), cw=Math.cos(w);
+   var a0=1+alpha;
+   b0=(1-cw)/2/a0; b1=(1-cw)/a0; b2=(1-cw)/2/a0; a1=-2*cw/a0; a2=(1-alpha)/a0;
+  }
+  setJsFc(fxState.filterCutoff);
   var x1=0,x2=0,y1=0,y2=0;
-  for(var i=0;i<len;i++){ var x=mix[i]; var y=b0*x+b1*x1+b2*x2-a1*y1-a2*y2; x2=x1; x1=x; y2=y1; y1=y; mix[i]=y; }
+  for(var i=0;i<len;i++){
+   if(autoFilter&&(i&1023)===0){ var hzA=autoFilterHzAt(autoAbsStep(i/sr)); if(hzA!=null)setJsFc(hzA); }
+   var x=mix[i]; var y=b0*x+b1*x1+b2*x2-a1*y1-a2*y2; x2=x1; x1=x; y2=y1; y1=y; mix[i]=y;
+  }
  }
  var needDelay=fxState.delayOn&&fxState.delayMix>0;
  var needRev=fxState.reverbOn&&fxState.reverbAmt>0;
@@ -3937,6 +4160,7 @@ function applyJsFx(mix,sr){
   var wetD=(fxState.delayMix/100)*0.7;
   var dbuf=new Float32Array(dSamp), di=0;
   for(var i2=0;i2<len;i2++){
+   if(autoFb&&(i2&1023)===0){ var fbA=autoDelayFbAt(autoAbsStep(i2/sr)); if(fbA!=null)fbD=Math.max(0,Math.min(0.82,fbA)); }
    var delayed=dbuf[di];
    dbuf[di]=dry[i2]+delayed*fbD;
    mix[i2]+=delayed*wetD;
@@ -4006,10 +4230,20 @@ function jsRenderPlan(segments,noTag){
   var start=Math.floor(t0*sr);
   for(var i=0;i<smp.length&&(start+i)<len;i++){ mix[start+i]+=smp[i]*peak; }
  }
+ function addSynthJs(t0,f,gateS,peak){
+  /* FM / subtractive synth in the backup renderer: the same
+     synthSamples() mathematics as the live buffer voice and the
+     AudioWorklet processor, mixed straight into the JS mix, so a
+     fallback export carries the identical synth sound. */
+  var smp=synthSamples(f,gateS,sr);
+  var start=Math.floor(t0*sr);
+  for(var i=0;i<smp.length&&(start+i)<len;i++){ mix[start+i]+=smp[i]*peak; }
+ }
  function playJS(track,step,t,sg,vel){
   var P=pk(track);
   if(vel!=null&&vel!==1&&isFinite(vel)&&vel>0){ P={fMul:P.fMul,decMul:P.decMul,noiseMul:P.noiseMul,peakMul:P.peakMul*vel}; }
   var _rn=(sg.pat===state.pattern)?rollNote(track,step):null; if(_rn){ P={fMul:P.fMul,decMul:P.decMul*(_rn.len||1),peakMul:P.peakMul*(_rn.vel||1),noiseMul:P.noiseMul}; }
+  if(track==='subbass'&&typeof autoSubMul==='number'&&isFinite(autoSubMul)&&autoSubMul!==1){ P={fMul:P.fMul,decMul:P.decMul,peakMul:P.peakMul*Math.max(0,Math.min(1.6,autoSubMul)),noiseMul:P.noiseMul}; }
   if(track==='kick'){addTone(t,'sine',155*P.fMul,46*P.fMul,0.28*P.decMul,0.95*P.peakMul);addNoise(t,'lowpass',900*P.noiseMul,0.03,0.18*P.peakMul,0.03);}
   else if(track==='hand'){addTone(t,'triangle',195*P.fMul,135*P.fMul,0.16*P.decMul,0.5*P.peakMul);addNoise(t,'bandpass',950*P.noiseMul,0.09,0.28*P.peakMul,0.09*P.decMul);}
   else if(track==='log'){addTone(t,'sine',118*P.fMul,88*P.fMul,0.32*P.decMul,0.7*P.peakMul);addTone(t,'sine',236*P.fMul,176*P.fMul,0.18*P.decMul,0.22*P.peakMul);}
@@ -4023,6 +4257,7 @@ function jsRenderPlan(segments,noTag){
   else if(track==='agogo'){var abf=((step%2===0)?1245:932)*P.fMul;addTone(t,'sine',abf,null,0.4*P.decMul,0.34*P.peakMul);addTone(t,'sine',abf*2.7,null,0.14*P.decMul,0.09*P.peakMul);}
   else if(track==='subbass'){var sg4=Math.floor((step%16)/4);var sf=midiFreq(rootMidi()-12+((sg.pat===state.pattern)?rollBassOff('subbass',step,progSemis()[sg4]):progSemis()[sg4]))*P.fMul;addTone(t,'sine',sf,null,0.62*P.decMul,0.8*P.peakMul);addTone(t,'sine',sf*2,null,0.4*P.decMul,0.1*P.peakMul);}
   else if(track==='lead'){var ldeg=rollDegFor('lead',step,sg.mel[step%16]||0,sg);var lf=midiFreq(rootMidi()+24+scaleSemi(ldeg))*P.fMul;var lw=(state.pack==='roots')?'triangle':'sawtooth';addTone(t,lw,lf,null,0.38*P.decMul,0.3*P.peakMul);addTone(t,'sawtooth',lf*1.004,null,0.3*P.decMul,0.1*P.peakMul);}
+  else if(track==='synth'){var sydeg2=rollDegFor('synth',step,sg.mel[step%16]||0,sg);var syf2=midiFreq(rootMidi()+12+scaleSemi(sydeg2))*P.fMul;addSynthJs(t,syf2,1.1*P.decMul,0.5*P.peakMul);}
   else if(track==='pad'){var pg=Math.floor((step%16)/4);var psemi=_rn?scaleSemi(_rn.deg||0):progSemis()[pg];var pqual=qualsFor(state.scale,state.prog)[pg];var pthird=(pqual==='maj')?4:3,pfifth=(pqual==='dim')?6:7;var pbase=rootMidi()+psemi;[0,pthird,pfifth,12].forEach(function(iv){addTone(t,'triangle',midiFreq(pbase+iv)*P.fMul,null,1.5*P.decMul,0.105*P.peakMul);});}
   else if(track==='talkdrum'){if(step%2===0){addTone(t,'sine',215*P.fMul,345*P.fMul,0.24*P.decMul,0.55*P.peakMul);addTone(t,'triangle',430*P.fMul,690*P.fMul,0.14*P.decMul,0.14*P.peakMul);}else{addTone(t,'sine',330*P.fMul,205*P.fMul,0.22*P.decMul,0.5*P.peakMul);addTone(t,'triangle',660*P.fMul,410*P.fMul,0.12*P.decMul,0.12*P.peakMul);}addNoise(t,'bandpass',800*P.noiseMul,0.05,0.12*P.peakMul,0.05);}
   if(track==='odi'){var odeg2=rollDegFor('odi',step,sg.mel[step%16]||0,sg);var of2=midiFreq(rootMidi()+12+scaleSemi(odeg2))*P.fMul;addKSJs(t,'odi',of2,0.85*P.decMul,0.58*P.peakMul);addNoise(t,'bandpass',1700*P.noiseMul,0.03,0.10*P.peakMul,0.03);}
@@ -4058,11 +4293,13 @@ function jsRenderPlan(segments,noTag){
  }
  var swing=parseInt(document.getElementById('swing').value,10)/100;
  var cursor=0.05+tagDur;
+ var jsAbsStep=0;
  segments.forEach(function(sg){
   var sd=60/sg.bpm/4;
   for(var bar=0;bar<sg.bars;bar++){
    for(var s=0;s<16;s++){
     var t=cursor+(bar*16+s)*sd+(s%2===1? swing*sd:0);
+    autoSubMul=autoSubAt(jsAbsStep++);
     TRACKS.forEach(function(tr){ if(!state.muted[tr.id] && (!sg.onlyTrack||tr.id===sg.onlyTrack) && energyAllows(sg.energy,tr.id) && (sg.onlyTrack||variationAllows(tr.id,s)) && sg.pat[tr.id] && laneOn(tr.id,bar*16+s,sg.pat[tr.id],sg.pat===state.pattern)) playJS(tr.id,s,t+humanOffset(tr.id,s,bar*16+s)+rollTripOffset(tr.id,s,sg),sg,(sg.pat===state.pattern?velOf(tr.id,s):undefined)); });
    }
   }
@@ -4076,8 +4313,17 @@ function jsRenderPlan(segments,noTag){
  /* master chain: same lowpass cutoff and level as the WebAudio export */
  var cutoff=900+(state.blend/100)*6800, fa=1-Math.exp(-2*Math.PI*cutoff/sr), flp=0;
  for(var i2=0;i2<len;i2++){ flp+=fa*(mix[i2]-flp); mix[i2]=flp*0.85; }
- /* then the effects — filter, delay and reverb — like the main chain */
- if(fxAnyOn())applyJsFx(mix,sr);
+ /* then the effects — filter, delay and reverb — like the main chain.
+    Automation lanes ride along in block steps: jsAuto maps render
+    time back to absolute sequencer steps so the same curves the
+    WebAudio paths schedule are honoured here too. */
+ var jsAuto=null;
+ if(typeof autoFilterHzAt==='function'&&(autoFilterHzAt(0)!=null||autoDelayFbAt(0)!=null)){
+  var aSpans=[], _ac2=0.05+tagDur, _cs2=0;
+  segments.forEach(function(sgB){ var sdv=60/sgB.bpm/4; aSpans.push({start:_ac2,sd:sdv,cum:_cs2}); _ac2+=sgB.bars*16*sdv; _cs2+=sgB.bars*16; });
+  jsAuto={spans:aSpans};
+ }
+ if(fxAnyOn())applyJsFx(mix,sr,jsAuto);
  /* and finally the master bus — limiter plus master reverb
     (stems, rendered with noTag, get the limiter only) */
  applyJsMaster(mix,sr,noTag);
@@ -4151,6 +4397,7 @@ function startBeatExport(format){
   offCtx=new OAC(2,Math.ceil(sr*dur),sr);
   var f=offCtx.createBiquadFilter();f.type='lowpass';f.frequency.value=900+(state.blend/100)*6800;
   var g=offCtx.createGain();g.gain.value=0.85; connectFxChain(offCtx,f,g); connectMasterStage(offCtx,g).connect(offCtx.destination);
+  if(typeof autoApplyChainCurves==='function')autoApplyChainCurves(f,0.05+tagDur,stepDur(),bars*16);
   /* need noise buffer inside offline ctx for playTrack noise() fallback — set global temporarily */
   var savedBuf=noiseBuf; noiseBuf=createNoise(offCtx);
   if(tagEnabled)scheduleTag(offCtx,g,0.05,tagGainValue());
@@ -4160,6 +4407,7 @@ function startBeatExport(format){
   for(var bar=0;bar<bars;bar++){
    for(var s=0;s<16;s++){
     var t=0.05+tagDur+(bar*16+s)*stepDur()+(s%2===1? swing*stepDur():0);
+    autoSubMul=autoSubAt(bar*16+s);
     TRACKS.forEach(function(tr){ if(!state.muted[tr.id] && laneOn(tr.id,bar*16+s,state.pattern[tr.id],true) && variationAllows(tr.id,s)) playTrack(offCtx,f,t+humanOffset(tr.id,s,bar*16+s)+rollTripOffset(tr.id,s),tr.id,s,velOf(tr.id,s)); });
    }
   }
@@ -4194,10 +4442,12 @@ function renderStemBuffer(trackId,bars,done){
   offCtx=new OAC(2,Math.ceil(sr*dur),sr);
   var f=offCtx.createBiquadFilter();f.type='lowpass';f.frequency.value=900+(state.blend/100)*6800;
   var g=offCtx.createGain();g.gain.value=0.85; connectFxChain(offCtx,f,g); connectMasterStage(offCtx,g,true).connect(offCtx.destination);
+  if(typeof autoApplyChainCurves==='function')autoApplyChainCurves(f,0.05,sd,bars*16);
   var savedBuf=noiseBuf; noiseBuf=createNoise(offCtx);
   var swing=parseInt(document.getElementById('swing').value,10)/100;
   for(var bar=0;bar<bars;bar++){
    for(var s=0;s<16;s++){
+    autoSubMul=autoSubAt(bar*16+s);
     if(state.pattern[trackId]&&laneOn(trackId,bar*16+s,state.pattern[trackId],true)){
      var t=0.05+(bar*16+s)*sd+(s%2===1? swing*sd:0);
      playTrack(offCtx,f,t,trackId,s,velOf(trackId,s));
@@ -4961,7 +5211,14 @@ function importDbDelete(id){
  });
 }
 function importCleanRecord(rec){
- return {id:rec.id,name:rec.name,createdAt:rec.createdAt,mimeType:rec.mimeType,duration:rec.duration||0,blob:rec.blob,loopOn:!!rec.loopOn,volume:(rec.volume!=null?rec.volume:80)};
+ var o={id:rec.id,name:rec.name,createdAt:rec.createdAt,mimeType:rec.mimeType,duration:rec.duration||0,blob:rec.blob,loopOn:!!rec.loopOn,volume:(rec.volume!=null?rec.volume:80)};
+ /* Slicer metadata rides with the import: slice points only — the
+    audio blob itself is never altered (non-destructive chopping). */
+ if(Array.isArray(rec.slices)&&rec.slices.length){ o.slices=rec.slices.slice(0,24).map(function(s){ return {s:Math.round(s.s*1000)/1000,e:Math.round(s.e*1000)/1000}; }); }
+ if(rec.sliceBpm)o.sliceBpm=rec.sliceBpm;
+ if(rec.slicePitch)o.slicePitch=rec.slicePitch;
+ if(rec.sliceLock===false)o.sliceLock=false;
+ return o;
 }
 function importPersist(rec){ return importDbPut(importCleanRecord(rec)); }
 function findImport(id){ for(var i=0;i<importCache.length;i++){ if(importCache[i].id===id)return importCache[i]; } return null; }
@@ -5147,6 +5404,7 @@ function renderImports(){
   importListEl.appendChild(item);
  });
  renderImportPads();
+ if(typeof refreshSliceSources==='function')refreshSliceSources();
 }
 function renderImportPads(){
  if(!importPadsEl)return;
@@ -5332,6 +5590,9 @@ function applyBeatData(beat){
  }
  if(beat.fx)applyFxSnapshot(beat.fx);
  if(beat.str&&typeof applyStringSnapshot==='function')applyStringSnapshot(beat.str);
+ if(beat.stage&&typeof applyStageSnapshot==='function')applyStageSnapshot(beat.stage);
+ if(beat.synth&&typeof applySynthSnapshot==='function')applySynthSnapshot(beat.synth);
+ if(beat.auto&&typeof applyAutoSnapshot==='function')applyAutoSnapshot(beat.auto);
  if(typeof beat.padInv==='number'&&typeof setPadInv==='function')setPadInv(beat.padInv);
  if(typeof beat.sus==='boolean'&&typeof setMoodSus==='function')setMoodSus(beat.sus);
  if(beat.tune&&typeof applyTuneSnapshot==='function')applyTuneSnapshot(beat.tune);
@@ -5415,6 +5676,9 @@ function snapshotBeat(name){
   tune:(typeof snapshotTune==='function')?snapshotTune():null,
   padInv:(typeof padInvState==='number')?padInvState:0, sus:(typeof moodSusState==='boolean')?moodSusState:false,
   str:(typeof snapshotString==='function')?snapshotString():null,
+  stage:(typeof snapshotStage==='function')?snapshotStage():null,
+  synth:(typeof snapshotSynth==='function')?snapshotSynth():null,
+  auto:(typeof snapshotAuto==='function')?snapshotAuto():null,
   spoken:(typeof spokenState!=='undefined')?{on:!!spokenState.on,amt:spokenState.amount}:null,
   arrangement:serializeArrangement(),
   lyrics:(function(){ var el=document.getElementById('lyricsPad'); return el?el.value:''; })()
@@ -5469,6 +5733,7 @@ function encodeBeatForShare(beat){
   fx:[(beat.fx&&beat.fx.reverbOn)?1:0,(beat.fx&&beat.fx.reverbAmt!=null)?beat.fx.reverbAmt:35,(beat.fx&&beat.fx.reverbRoom)||'medium',(beat.fx&&beat.fx.delayOn)?1:0,(beat.fx&&beat.fx.delayTime!=null)?beat.fx.delayTime:280,(beat.fx&&beat.fx.delayFb!=null)?beat.fx.delayFb:35,(beat.fx&&beat.fx.delayMix!=null)?beat.fx.delayMix:25,(beat.fx&&beat.fx.filterOn)?1:0,(beat.fx&&beat.fx.filterCutoff!=null)?beat.fx.filterCutoff:6500,(beat.fx&&beat.fx.filterReso!=null)?beat.fx.filterReso:4.1,(beat.fx&&beat.fx.tapeOn)?1:0,(beat.fx&&beat.fx.tapeAmt!=null)?beat.fx.tapeAmt:35,(beat.fx&&beat.fx.sweepOn)?1:0,(beat.fx&&beat.fx.sweep!=null)?beat.fx.sweep:0],
   tn:beat.tune?[beat.tune.a4].concat(beat.tune.micro||[]):[440,0,0,0,0,0,0,0,0,0,0,0,0], spk:beat.spoken?[beat.spoken.on?1:0,beat.spoken.amt]:[0,60], pv:beat.padInv||0, su:beat.sus?1:0, st:beat.str?[beat.str.odi,beat.str.adungu]:null,
   rl:beat.roll||{}, sp:beat.scape?[ (beat.scape.on?1:0), beat.scape.scene||'nile', beat.scape.vol!=null?beat.scape.vol:45, beat.scape.auto===false?0:1 ]:null, mp:(beat.mpc||[]), ln:beat.lane||null,
+  sg:beat.stage||null, sy:beat.synth||null, au:beat.auto||null,
   arr:(beat.arrangement||[]).map(function(s){return [s.type,s.bars,s.groove,s.bpm,s.energy];}),
   ly:(typeof beat.lyrics==='string'?beat.lyrics.slice(0,12000):'')
  };
@@ -5526,6 +5791,9 @@ function decodeSharedBeat(str){
   scape:(Array.isArray(p.sp)&&p.sp.length>=4)?{on:!!p.sp[0],scene:(typeof p.sp[1]==='string'?p.sp[1]:'nile'),vol:shareClamp(p.sp[2],0,100,45),auto:p.sp[3]!==0}:null,
   mpc:Array.isArray(p.mp)?p.mp.filter(function(x){return typeof x==='string';}).slice(0,8):null,
   lane:(p.ln&&typeof p.ln==='object')?p.ln:null,
+  stage:(p.sg&&typeof p.sg==='object')?p.sg:undefined,
+  synth:(p.sy&&typeof p.sy==='object')?p.sy:undefined,
+  auto:(p.au&&typeof p.au==='object')?p.au:undefined,
   arrangement:arrangement,
   lyrics:(typeof p.ly==='string'?p.ly.slice(0,12000):undefined)
  };
@@ -6367,6 +6635,7 @@ function arrScheduler(){
   var sm=state.mel, sb=state.bassN;
   state.mel=g.mel; state.bassN=g.bassN;
   rollCtxCurrent=(sec.groove==='current');
+  if(typeof autoStepLive==='function')autoStepLive(arrAbsStep(),t);
   TRACKS.forEach(function(tr){ if(!state.muted[tr.id]&&energyAllows(sec.energy,tr.id)&&variationAllows(tr.id,arrPlay.step)&&g.pat[tr.id]&&laneOn(tr.id,arrPlay.bar*16+arrPlay.step,g.pat[tr.id],sec.groove==='current')) playTrack(audioCtx,filterNode,t+humanOffset(tr.id,arrPlay.step,arrPlay.step)+(sec.groove==='current'?rollTripOffset(tr.id,arrPlay.step):0),tr.id,arrPlay.step,(sec.groove==='current'?velOf(tr.id,arrPlay.step):undefined)); });
   rollCtxCurrent=true;
   if(metroOn && arrPlay.step%4===0) playClick(t,arrPlay.step===0);
@@ -6488,6 +6757,12 @@ function startSongExport(format){
   offCtx=new OAC(2,Math.ceil(sr*totalSec),sr);
   var f=offCtx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=900+(state.blend/100)*6800;
   var gNode=offCtx.createGain(); gNode.gain.value=0.85; connectFxChain(offCtx,f,gNode); connectMasterStage(offCtx,gNode).connect(offCtx.destination);
+  if(typeof autoApplyChainSpans==='function'){
+   var autoSpans=[], _ac=0.05+tagDur;
+   segments.forEach(function(sgA){ autoSpans.push({start:_ac,sd:60/sgA.bpm/4,steps:sgA.bars*16}); _ac+=sgA.bars*16*(60/sgA.bpm/4); });
+   autoApplyChainSpans(f,autoSpans);
+  }
+  var songAbsStep=0;
   var savedBuf=noiseBuf; noiseBuf=createNoise(offCtx);
   if(tagEnabled)scheduleTag(offCtx,gNode,0.05,tagGainValue());
   if(typeof scheduleImportLoopsOffline==='function')scheduleImportLoopsOffline(offCtx,f,0.05+tagDur,totalSec-(0.05+tagDur));
@@ -6502,6 +6777,7 @@ function startSongExport(format){
    for(var bar=0;bar<sg.bars;bar++){
     for(var s=0;s<16;s++){
      var t=cursor+(bar*16+s)*sd+(s%2===1?swing*sd:0);
+     autoSubMul=autoSubAt(songAbsStep++);
      TRACKS.forEach(function(tr){ if(!state.muted[tr.id]&&energyAllows(sg.energy,tr.id)&&variationAllows(tr.id,s)&&sg.pat[tr.id]&&laneOn(tr.id,bar*16+s,sg.pat[tr.id],sg.groove==='current')) playTrack(offCtx,f,t+humanOffset(tr.id,s,s)+(sg.groove==='current'?rollTripOffset(tr.id,s):0),tr.id,s,(sg.groove==='current'?velOf(tr.id,s):undefined)); });
     }
    }
@@ -9341,6 +9617,1048 @@ function openJamFromHash(){
 }
 setTimeout(openJamFromHash,80);
 setTimeout(openCollabFromHash,60);
+/* =====================================================================
+   DSP TIER — synth engine, spatial stage, automation, slicer, packs
+   =====================================================================
+   Everything below extends what already exists rather than replacing
+   it: the Karplus-Strong strings (ksSamples) stay the string engine;
+   the synth adds an FM / subtractive voice beside them; the stage
+   wraps the existing playTrack path in PannerNodes; automation
+   drives the existing effect controls; the slicer extends the
+   existing imports; expansion packs register into the existing
+   PACK_INFO / pk() voicing system. */
+
+/* ---------- 1. FM / Subtractive synth engine ----------
+   One synthesis, three renderers with identical mathematics:
+   synthSamples() in plain JS (live fallback + every export, exactly
+   like ksSamples), and an AudioWorklet processor that renders the
+   same formulas on the audio thread when the browser allows it.
+   ADSR + LFO shaping is shared by both. */
+var synthState={mode:'fm',atk:8,dec:20,sus:55,rel:32,lfoRate:45,lfoDepth:18,lfoTarget:'pitch',fmP1:33,fmP2:55,subP1:62,subP2:25};
+function synthMapped(){
+ var fm=(synthState.mode==='fm');
+ return {
+  mode:synthState.mode,
+  atk:(2+synthState.atk*3)/1000,
+  dec:(20+synthState.dec*6)/1000,
+  sus:synthState.sus/100,
+  rel:(30+synthState.rel*9)/1000,
+  lfoRate:0.1+(synthState.lfoRate/100)*11.9,
+  lfoDepth:synthState.lfoDepth/100,
+  lfoTarget:synthState.lfoTarget,
+  ratio:fm?(1+Math.round(synthState.fmP1/100*3)):0,
+  index:(synthState.fmP2/100)*6,
+  cut:300*Math.pow(14000/300,synthState.subP1/100),
+  drive:synthState.subP2/100
+ };
+}
+var synthCache={}, synthCacheCount=0;
+function synthSamples(freq,gateSec,sr){
+ freq=Math.max(30,Math.min(5000,freq||220));
+ gateSec=Math.max(0.08,Math.min(2.5,gateSec||0.6));
+ var P=synthMapped();
+ var key=P.mode+'|'+Math.round(freq*8)+'|'+Math.round(gateSec*20)+'|'+sr+'|'+synthState.atk+','+synthState.dec+','+synthState.sus+','+synthState.rel+','+synthState.lfoRate+','+synthState.lfoDepth+','+synthState.lfoTarget+','+synthState.fmP1+','+synthState.fmP2+','+synthState.subP1+','+synthState.subP2;
+ if(synthCache[key])return synthCache[key];
+ if(synthCacheCount>220){ synthCache={}; synthCacheCount=0; }
+ var total=gateSec+P.rel+0.06, len=Math.max(16,Math.floor(sr*total));
+ var out=new Float32Array(len);
+ var eGate=(gateSec<=P.atk)?(gateSec/Math.max(P.atk,0.001)):(P.sus+(1-P.sus)*Math.exp(-3*(gateSec-P.atk)/P.dec));
+ var phC=0, phM=0, lp1=0, lp2=0, peak=0;
+ for(var n=0;n<len;n++){
+  var t=n/sr, e;
+  if(t<P.atk)e=t/Math.max(P.atk,0.001);
+  else if(t<gateSec)e=P.sus+(1-P.sus)*Math.exp(-3*(t-P.atk)/P.dec);
+  else e=eGate*Math.exp(-3*(t-gateSec)/P.rel);
+  var bloom=Math.min(1,0.15+t/0.35);
+  var lfo=Math.sin(2*Math.PI*P.lfoRate*t)*bloom;
+  var fMul=(P.lfoTarget==='pitch')?Math.pow(2,(lfo*P.lfoDepth*40)/1200):1;
+  var v;
+  if(P.mode==='fm'){
+   var idx=P.index*(0.3+0.7*Math.exp(-3*t/(P.dec*1.5+0.05)));
+   if(P.lfoTarget==='tone')idx*=1+lfo*P.lfoDepth*0.5;
+   phM+=2*Math.PI*freq*P.ratio*fMul/sr;
+   phC+=2*Math.PI*freq*fMul/sr;
+   v=Math.sin(phC+idx*Math.sin(phM));
+  }else{
+   phC+=2*Math.PI*freq*fMul/sr;
+   var cyc=phC/(2*Math.PI);
+   var saw=2*(cyc-Math.floor(cyc+0.5));
+   var sq=(Math.sin(phC*0.5)>=0)?0.55:-0.55;
+   var raw=saw*0.8+sq*0.5;
+   var fc=P.cut*(0.3+1.4*e);
+   if(P.lfoTarget==='tone')fc*=1+lfo*P.lfoDepth*0.45;
+   fc=Math.max(60,Math.min(16000,fc));
+   var a=1-Math.exp(-2*Math.PI*fc/sr);
+   lp1+=a*(raw-lp1); lp2+=a*(lp1-lp2);
+   v=Math.tanh(lp2*(1+P.drive*2.2));
+  }
+  out[n]=v*e;
+  var av=Math.abs(out[n]); if(av>peak)peak=av;
+ }
+ if(peak>0.92){ var sc=0.92/peak; for(var n2=0;n2<len;n2++)out[n2]*=sc; }
+ synthCache[key]=out; synthCacheCount++;
+ return out;
+}
+function synthPlayBuf(ctx,dest,t,freq,gateSec,peak){
+ var sr=ctx.sampleRate;
+ var smp=synthSamples(freq,gateSec,sr);
+ var buf=ctx.createBuffer(1,smp.length,sr);
+ buf.getChannelData(0).set(smp);
+ var src=ctx.createBufferSource(); src.buffer=buf;
+ var g=ctx.createGain(); g.gain.value=peak;
+ src.connect(g); g.connect(dest); src.start(t);
+}
+/* The worklet processor: the same per-sample mathematics as
+   synthSamples(), rendered on the audio thread. Voices arrive as
+   port messages with their start time, mapped parameters, velocity
+   and stage pan already applied, so a worklet note lands with the
+   same level and placement as a main-thread note. */
+var SYNTH_WK_SRC=[
+"class MadiSynth extends AudioWorkletProcessor{",
+" constructor(){ super(); this.voices=[]; var self=this;",
+"  this.port.onmessage=function(e){ var d=e.data; if(!d||d.type!=='note')return;",
+"   var P=d.p, gate=d.gate;",
+"   var eGate=(gate<=P.atk)?(gate/Math.max(P.atk,0.001)):(P.sus+(1-P.sus)*Math.exp(-3*(gate-P.atk)/P.dec));",
+"   self.voices.push({at:d.at,freq:d.freq,gate:gate,peak:d.peak,pan:d.pan||0,p:P,eGate:eGate,total:gate+P.rel+0.06,phC:0,phM:0,lp1:0,lp2:0});",
+"  }; }",
+" voice(vc,t){ var P=vc.p, sr=sampleRate, e;",
+"  if(t<P.atk)e=t/Math.max(P.atk,0.001);",
+"  else if(t<vc.gate)e=P.sus+(1-P.sus)*Math.exp(-3*(t-P.atk)/P.dec);",
+"  else e=vc.eGate*Math.exp(-3*(t-vc.gate)/P.rel);",
+"  var bloom=Math.min(1,0.15+t/0.35);",
+"  var lfo=Math.sin(2*Math.PI*P.lfoRate*t)*bloom;",
+"  var fMul=(P.lfoTarget==='pitch')?Math.pow(2,(lfo*P.lfoDepth*40)/1200):1;",
+"  var v;",
+"  if(P.mode==='fm'){",
+"   var idx=P.index*(0.3+0.7*Math.exp(-3*t/(P.dec*1.5+0.05)));",
+"   if(P.lfoTarget==='tone')idx*=1+lfo*P.lfoDepth*0.5;",
+"   vc.phM+=2*Math.PI*vc.freq*P.ratio*fMul/sr;",
+"   vc.phC+=2*Math.PI*vc.freq*fMul/sr;",
+"   v=Math.sin(vc.phC+idx*Math.sin(vc.phM));",
+"  }else{",
+"   vc.phC+=2*Math.PI*vc.freq*fMul/sr;",
+"   var cyc=vc.phC/(2*Math.PI);",
+"   var saw=2*(cyc-Math.floor(cyc+0.5));",
+"   var sq=(Math.sin(vc.phC*0.5)>=0)?0.55:-0.55;",
+"   var raw=saw*0.8+sq*0.5;",
+"   var fc=P.cut*(0.3+1.4*e);",
+"   if(P.lfoTarget==='tone')fc*=1+lfo*P.lfoDepth*0.45;",
+"   fc=Math.max(60,Math.min(16000,fc));",
+"   var a=1-Math.exp(-2*Math.PI*fc/sr);",
+"   vc.lp1+=a*(raw-vc.lp1); vc.lp2+=a*(vc.lp1-vc.lp2);",
+"   v=Math.tanh(vc.lp2*(1+P.drive*2.2));",
+"  }",
+"  return v*e*vc.peak;",
+" }",
+" process(inputs,outputs){ var out=outputs[0]; var L=out[0], R=(out.length>1)?out[1]:out[0];",
+"  for(var i=0;i<L.length;i++){ var t=currentTime+i/sampleRate; var vl=0, vr=0;",
+"   for(var vi=this.voices.length-1;vi>=0;vi--){ var vc=this.voices[vi];",
+"    if(t<vc.at)continue;",
+"    var lt=t-vc.at;",
+"    if(lt>vc.total){ this.voices.splice(vi,1); continue; }",
+"    var s=this.voice(vc,lt);",
+"    var gl=Math.cos((vc.pan+1)*Math.PI/4), gr=Math.sin((vc.pan+1)*Math.PI/4);",
+"    vl+=s*gl; vr+=s*gr;",
+"   }",
+"   L[i]=vl; R[i]=vr;",
+"  }",
+"  return true;",
+" }",
+"}",
+"registerProcessor('madi-synth',MadiSynth);"
+].join('\n');
+var synthWk={ready:false,failed:false,stalled:false,started:false,node:null};
+function updateSynthEngineStatus(){
+ var el=document.getElementById('synthEngineStatus'); if(!el)return;
+ if(synthWk.ready)el.textContent='Engine: AudioWorklet — the synth renders on the audio thread, off the UI thread, so playback stays glitch-free on a busy phone.';
+ else if(synthWk.failed||synthWk.stalled)el.textContent='Engine: main thread — the worklet did not start in this browser session, so the identical synthesis renders on the main thread instead (and in every export). Nothing about the sound changes.';
+ else el.textContent='Engine: starting the worklet… the main-thread synthesis plays until it is ready, with the identical sound.';
+}
+function initSynthWorklet(){
+ if(synthWk.ready||synthWk.failed||synthWk.started||!audioCtx)return;
+ synthWk.started=true;
+ var AW=audioCtx.audioWorklet;
+ if(!AW||typeof AW.addModule!=='function'){ synthWk.failed=true; updateSynthEngineStatus(); return; }
+ try{
+  var url=URL.createObjectURL(new Blob([SYNTH_WK_SRC],{type:'application/javascript'}));
+  /* Some embedded browsers leave addModule pending forever instead
+     of rejecting it — after a few seconds, stop waiting and say so:
+     the main-thread engine is already carrying the synth. If the
+     module does land later, the ready flag takes over. */
+  setTimeout(function(){ if(!synthWk.ready&&!synthWk.failed){ synthWk.stalled=true; updateSynthEngineStatus(); } },6000);
+  AW.addModule(url).then(function(){
+   try{
+    var node=new AudioWorkletNode(audioCtx,'madi-synth',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2]});
+    node.connect(filterNode);
+    synthWk.node=node; synthWk.ready=true; synthWk.stalled=false;
+   }catch(e){ synthWk.failed=true; }
+   updateSynthEngineStatus();
+  }).catch(function(){ synthWk.failed=true; updateSynthEngineStatus(); });
+ }catch(e){ synthWk.failed=true; updateSynthEngineStatus(); }
+}
+function synthNote(ctx,dest,t,freq,gateSec,peak,velMul,step){
+ if(ctx===audioCtx&&audioCtx){
+  if(!synthWk.ready&&!synthWk.failed)initSynthWorklet();
+  if(synthWk.ready&&synthWk.node){
+   var az=(typeof stageAzFor==='function')?stageAzFor('synth',step||0):null;
+   try{
+    synthWk.node.port.postMessage({type:'note',at:t,freq:freq,gate:gateSec,peak:peak*((velMul!=null&&isFinite(velMul)&&velMul>0)?velMul:1),pan:(az==null?0:Math.sin(az*Math.PI/180)),p:synthMapped()});
+    return;
+   }catch(e){ /* fall through to the buffer voice */ }
+  }
+ }
+ synthPlayBuf(ctx,dest,t,freq,gateSec,peak);
+}
+function snapshotSynth(){
+ return {m:synthState.mode,a:synthState.atk,d:synthState.dec,s:synthState.sus,r:synthState.rel,lr:synthState.lfoRate,ld:synthState.lfoDepth,lt:synthState.lfoTarget,f1:synthState.fmP1,f2:synthState.fmP2,s1:synthState.subP1,s2:synthState.subP2};
+}
+function applySynthSnapshot(s){
+ if(!s||typeof s!=='object')return;
+ function cl(v,fb){ var n=Number(v); return isFinite(n)?Math.max(0,Math.min(100,Math.round(n))):fb; }
+ synthState.mode=(s.m==='sub')?'sub':'fm';
+ synthState.atk=cl(s.a,synthState.atk); synthState.dec=cl(s.d,synthState.dec); synthState.sus=cl(s.s,synthState.sus); synthState.rel=cl(s.r,synthState.rel);
+ synthState.lfoRate=cl(s.lr,synthState.lfoRate); synthState.lfoDepth=cl(s.ld,synthState.lfoDepth);
+ synthState.lfoTarget=(s.lt==='tone')?'tone':'pitch';
+ synthState.fmP1=cl(s.f1,synthState.fmP1); synthState.fmP2=cl(s.f2,synthState.fmP2); synthState.subP1=cl(s.s1,synthState.subP1); synthState.subP2=cl(s.s2,synthState.subP2);
+ syncSynthUI();
+}
+function syncSynthUI(){
+ function set(id,v){ var el=document.getElementById(id); if(el)el.value=v; }
+ function out(id,txt){ var el=document.getElementById(id); if(el)el.textContent=txt; }
+ set('syAtk',synthState.atk); out('syAtkOut',(2+synthState.atk*3)+' ms');
+ set('syDec',synthState.dec); out('syDecOut',(20+synthState.dec*6)+' ms');
+ set('sySus',synthState.sus); out('sySusOut',synthState.sus+'%');
+ set('syRel',synthState.rel); out('syRelOut',(30+synthState.rel*9)+' ms');
+ set('syLfoRate',synthState.lfoRate); out('syLfoRateOut',(Math.round((0.1+(synthState.lfoRate/100)*11.9)*10)/10)+' Hz');
+ set('syLfoDepth',synthState.lfoDepth); out('syLfoDepthOut',synthState.lfoDepth+'%');
+ set('syLfoTarget',synthState.lfoTarget);
+ var fm=(synthState.mode==='fm');
+ document.querySelectorAll('[data-synthmode]').forEach(function(b){ b.classList.toggle('active',b.dataset.synthmode===synthState.mode); });
+ var title=document.getElementById('syToneTitle'); if(title)title.textContent=fm?'FM voice':'Subtractive voice';
+ var l1=document.getElementById('syP1Label'); var l2=document.getElementById('syP2Label');
+ var hint=document.getElementById('syToneHint');
+ if(fm){
+  set('syP1',synthState.fmP1); out('syP1Out',(1+Math.round(synthState.fmP1/100*3))+'×');
+  set('syP2',synthState.fmP2); out('syP2Out',synthState.fmP2+'%');
+  if(l1)l1.childNodes[0].textContent='Modulator ratio ';
+  if(l2)l2.childNodes[0].textContent='Modulation index ';
+  if(hint)hint.textContent='Ratio sets the modulator’s harmonic; index is how hard it bends the carrier — low is a soft reed, high is a struck bell.';
+ }else{
+  set('syP1',synthState.subP1); out('syP1Out',fxCutoffLabel(Math.round(300*Math.pow(14000/300,synthState.subP1/100))));
+  set('syP2',synthState.subP2); out('syP2Out',synthState.subP2+'%');
+  if(l1)l1.childNodes[0].textContent='Filter cutoff ';
+  if(l2)l2.childNodes[0].textContent='Drive ';
+  if(hint)hint.textContent='A saw plus a square sub oscillator under a filter that opens with the note’s envelope; drive adds tanh grit.';
+ }
+}
+document.querySelectorAll('[data-synthmode]').forEach(function(b){
+ b.addEventListener('click',function(){ synthState.mode=(b.dataset.synthmode==='sub')?'sub':'fm'; syncSynthUI(); toast(synthState.mode==='fm'?'Madi Synth: FM voice':'Madi Synth: subtractive voice'); });
+});
+[['syAtk','atk'],['syDec','dec'],['sySus','sus'],['syRel','rel'],['syLfoRate','lfoRate'],['syLfoDepth','lfoDepth']].forEach(function(pair){
+ var el=document.getElementById(pair[0]);
+ if(el)el.addEventListener('input',function(){ synthState[pair[1]]=parseInt(el.value,10)||0; syncSynthUI(); });
+});
+var syLfoTargetEl=document.getElementById('syLfoTarget');
+if(syLfoTargetEl)syLfoTargetEl.addEventListener('change',function(){ synthState.lfoTarget=(syLfoTargetEl.value==='tone')?'tone':'pitch'; });
+var syP1El=document.getElementById('syP1'), syP2El=document.getElementById('syP2');
+if(syP1El)syP1El.addEventListener('input',function(){ if(synthState.mode==='fm')synthState.fmP1=parseInt(syP1El.value,10)||0; else synthState.subP1=parseInt(syP1El.value,10)||0; syncSynthUI(); });
+if(syP2El)syP2El.addEventListener('input',function(){ if(synthState.mode==='fm')synthState.fmP2=parseInt(syP2El.value,10)||0; else synthState.subP2=parseInt(syP2El.value,10)||0; syncSynthUI(); });
+var synthTestBtn=document.getElementById('synthTestBtn');
+if(synthTestBtn)synthTestBtn.addEventListener('click',function(){
+ ensureCtx(); if(!audioCtx)return; initSynthWorklet();
+ var t0=audioCtx.currentTime+0.05;
+ [0,2,4,5].forEach(function(deg,i){
+  var f=midiFreq(rootMidi()+12+scaleSemi(deg));
+  synthNote(audioCtx,filterNode,t0+i*0.24,f,0.5,0.5,1,4);
+ });
+ var st=document.getElementById('synthStatus');
+ if(st)st.textContent='You just heard the '+(synthState.mode==='fm'?'FM':'subtractive')+' voice climb the scale — '+(synthWk.ready?'rendered in the worklet.':'rendered on the main thread (worklet '+((synthWk.failed||synthWk.stalled)?'unavailable here':'still starting')+').');
+});
+var synthToSeqBtn=document.getElementById('synthToSeqBtn');
+if(synthToSeqBtn)synthToSeqBtn.addEventListener('click',function(){
+ state.pattern.synth=[1,0,0,1,0,0,1,0,1,0,0,1,0,0,1,0];
+ state.muted.synth=false;
+ renderSeq();
+ toast('A synth line is on the grid — press Play');
+ var st=document.getElementById('synthStatus');
+ if(st)st.textContent='The Madi Synth row now carries a line built from your melody — edit its steps like any other instrument.';
+});
+
+/* ---------- 2. Spatial stage — the Mure dance circle ----------
+   Per-instrument placement on a circular stage, applied as a
+   PannerNode inside playTrack, so it is identical live, in the
+   arrangement and in stereo exports. Radius is kept inside the
+   panner's reference distance, so placement steers direction
+   without quietly changing levels. Defaults mirror the real
+   circle: kengere at the centre, mgbiri bells wide (alternating
+   left/right per step while shimmer is on), horns at the back. */
+var STAGE_DEFAULTS={kengere:[0,8],subbass:[0,14],kick:[0,22],bass:[0,28],snare:[-14,34],hand:[-26,44],log:[26,44],talkdrum:[-44,50],odi:[-30,48],adungu:[-36,56],synth:[-12,52],kalimba:[38,58],guitar:[48,58],kirikire:[30,64],clave:[-58,68],agogo:[54,72],shaker:[68,78],hat:[102,84],chant:[-68,74],lead:[14,48],pad:[178,72],windhorn:[-172,82],ture:[168,84],lobule:[-158,86],oliko:[142,80],pewere:[118,78],oluru:[-118,76],ambience:[0,96]};
+var stageState={on:true,shimmer:true,pos:{}};
+function stageResetPos(){ stageState.pos={}; for(var k in STAGE_DEFAULTS)stageState.pos[k]=STAGE_DEFAULTS[k].slice(); }
+stageResetPos();
+function stagePosFor(track){ var p=stageState.pos[track]; return p?[p[0],p[1]]:[0,50]; }
+function stageAzFor(track,step){
+ if(!stageState.on)return null;
+ if(track==='hat'&&stageState.shimmer)return (step%2===0)?-102:102;
+ return stagePosFor(track)[0];
+}
+function stageDestFor(ctx,track,step){
+ if(typeof stageState==='undefined'||!stageState||!stageState.on)return null;
+ if(!ctx||typeof ctx.createPanner!=='function')return null;
+ var az=stageAzFor(track,step); if(az==null)return null;
+ var dist=stagePosFor(track)[1];
+ var r=0.25+(dist/100)*0.95;
+ var rad=az*Math.PI/180;
+ var pn=ctx.createPanner();
+ pn.panningModel='equalpower'; pn.distanceModel='linear'; pn.refDistance=1.35; pn.maxDistance=12; pn.rolloffFactor=1;
+ var x=Math.sin(rad)*r, z=-Math.cos(rad)*r;
+ if(pn.positionX){ pn.positionX.value=x; pn.positionY.value=0; pn.positionZ.value=z; }
+ else if(typeof pn.setPosition==='function')pn.setPosition(x,0,z);
+ return pn;
+}
+function snapshotStage(){
+ var p={};
+ for(var id in stageState.pos){
+  var d=STAGE_DEFAULTS[id], v=stageState.pos[id];
+  if(!d||d[0]!==v[0]||d[1]!==v[1])p[id]=[Math.round(v[0]),Math.round(v[1])];
+ }
+ return {o:stageState.on?1:0,s:stageState.shimmer?1:0,p:p};
+}
+function applyStageSnapshot(s){
+ if(!s||typeof s!=='object')return;
+ stageResetPos();
+ stageState.on=(s.o!==0);
+ stageState.shimmer=(s.s!==0);
+ if(s.p&&typeof s.p==='object'){
+  for(var id in s.p){
+   var v=s.p[id];
+   if(Array.isArray(v)&&v.length>=2)stageState.pos[id]=[Math.max(-180,Math.min(180,Math.round(Number(v[0])||0))),Math.max(0,Math.min(100,Math.round(Number(v[1])||0)))];
+  }
+ }
+ syncStageUI(); positionStageDots();
+}
+var stageSel='kengere';
+function stageAzName(az){
+ if(az>157||az<-157)return 'the back of the circle';
+ if(az>67)return 'wide right';
+ if(az<-67)return 'wide left';
+ if(az>22)return 'front right';
+ if(az<-22)return 'front left';
+ return 'front centre';
+}
+function positionStageDots(){
+ var circle=document.getElementById('stageCircle'); if(!circle)return;
+ TRACKS.forEach(function(tr){
+  var d=circle.querySelector('[data-stage-dot="'+tr.id+'"]'); if(!d)return;
+  var az=stageAzFor(tr.id,0); if(az==null)az=stagePosFor(tr.id)[0];
+  var dist=stagePosFor(tr.id)[1];
+  var r=0.25+(dist/100)*0.95, rad=az*Math.PI/180, rr=(r/1.2)*46;
+  d.style.left=(50+Math.sin(rad)*rr)+'%';
+  d.style.top=(50-Math.cos(rad)*rr)+'%';
+  d.classList.toggle('sel',tr.id===stageSel);
+ });
+}
+function syncStageUI(){
+ var onEl=document.getElementById('stageOn'); if(onEl)onEl.checked=!!stageState.on;
+ var onLab=document.getElementById('stageOnLabel'); if(onLab)onLab.textContent=stageState.on?'Stage is on — the circle is live':'Stage is off — everything plays centred, as before';
+ var shEl=document.getElementById('stageShimmer'); if(shEl)shEl.checked=!!stageState.shimmer;
+ var sel=document.getElementById('stageTrackSel'); if(sel)sel.value=stageSel;
+ var p=stagePosFor(stageSel);
+ var azEl=document.getElementById('stageAz'); if(azEl)azEl.value=p[0];
+ var azOut=document.getElementById('stageAzOut'); if(azOut)azOut.textContent=p[0]+'° · '+stageAzName(p[0]);
+ var dEl=document.getElementById('stageDist'); if(dEl)dEl.value=p[1];
+ var dOut=document.getElementById('stageDistOut'); if(dOut)dOut.textContent=p[1]+'%'+(p[1]<=15?' · at the centre':(p[1]>=85?' · at the rim':''));
+ positionStageDots();
+}
+function buildStageUI(){
+ var circle=document.getElementById('stageCircle'); if(!circle)return;
+ TRACKS.forEach(function(tr){
+  if(circle.querySelector('[data-stage-dot="'+tr.id+'"]'))return;
+  var d=document.createElement('button'); d.type='button'; d.className='stage-dot'; d.setAttribute('data-stage-dot',tr.id);
+  d.style.background=tr.hex; d.title=tr.name; d.setAttribute('aria-label','Choose '+tr.name+' to place it');
+  d.addEventListener('click',function(){ stageSel=tr.id; syncStageUI(); });
+  circle.appendChild(d);
+ });
+ var sel=document.getElementById('stageTrackSel');
+ if(sel&&!sel.options.length){
+  TRACKS.forEach(function(tr){ var o=document.createElement('option'); o.value=tr.id; o.textContent=tr.name; sel.appendChild(o); });
+  sel.value=stageSel;
+  sel.addEventListener('change',function(){ stageSel=sel.value; syncStageUI(); });
+ }
+ var onEl=document.getElementById('stageOn');
+ if(onEl)onEl.addEventListener('change',function(){ stageState.on=onEl.checked; syncStageUI(); var st=document.getElementById('stageStatus'); if(st)st.textContent=stageState.on?'Stage on — every instrument stands in the circle again.':'Stage off — the kit plays centred, exactly as it did before the stage.'; });
+ var shEl=document.getElementById('stageShimmer');
+ if(shEl)shEl.addEventListener('change',function(){ stageState.shimmer=shEl.checked; positionStageDots(); });
+ var azEl=document.getElementById('stageAz');
+ if(azEl)azEl.addEventListener('input',function(){
+  if(!stageState.pos[stageSel])stageState.pos[stageSel]=stagePosFor(stageSel);
+  stageState.pos[stageSel][0]=parseInt(azEl.value,10)||0;
+  if(stageSel==='hat'&&stageState.shimmer){ stageState.shimmer=false; var sh=document.getElementById('stageShimmer'); if(sh)sh.checked=false; }
+  syncStageUI();
+ });
+ var dEl=document.getElementById('stageDist');
+ if(dEl)dEl.addEventListener('input',function(){
+  if(!stageState.pos[stageSel])stageState.pos[stageSel]=stagePosFor(stageSel);
+  stageState.pos[stageSel][1]=parseInt(dEl.value,10)||0;
+  syncStageUI();
+ });
+ var resetBtn=document.getElementById('stageResetBtn');
+ if(resetBtn)resetBtn.addEventListener('click',function(){ stageResetPos(); stageState.shimmer=true; var sh=document.getElementById('stageShimmer'); if(sh)sh.checked=true; syncStageUI(); toast('The Mure circle is restored'); });
+ var centreBtn=document.getElementById('stageCentreBtn');
+ if(centreBtn)centreBtn.addEventListener('click',function(){ stageState.pos[stageSel]=[0,10]; if(stageSel==='hat'&&stageState.shimmer){ stageState.shimmer=false; var sh2=document.getElementById('stageShimmer'); if(sh2)sh2.checked=false; } syncStageUI(); });
+ syncStageUI();
+}
+
+/* ---------- 3. Automation lanes ----------
+   Curves over time for three existing controls: the Effects
+   filter cutoff, the Effects delay feedback, and the sub-bass
+   level. A lane is a sparse per-step value array (bars × 16 steps,
+   -1 = untouched); reads interpolate smoothly and wrap around the
+   lane's loop. Live, the schedulers call autoStepLive() for every
+   step they schedule; exports schedule the same curves onto the
+   offline chain (autoApplyChainSpans) and ride the sub per step
+   (autoSubAt); the backup renderer steps the same values through
+   applyJsFx. Enabling a lane switches its effect unit on, because
+   the lane drives that unit's real control. */
+var AUTO_PARAMS=['filter','delayfb','sub'];
+var AUTO_NAMES={filter:'Filter cutoff',delayfb:'Delay feedback',sub:'Sub-bass volume'};
+var autoState={bars:4,lanes:{filter:{on:false,vals:null},delayfb:{on:false,vals:null},sub:{on:false,vals:null}}};
+var autoSel='filter';
+var autoSubMul=1;
+var autoPlayhead=-1;
+var autoRecArmed=false;
+var autoDenseCache={};
+function autoLen(){ return autoState.bars*16; }
+function autoLane(p){ return autoState.lanes[p]; }
+function autoParamName(p){ return AUTO_NAMES[p]||p; }
+function autoHasData(p){ var L=autoLane(p); return !!(L&&L.vals&&L.vals.some(function(v){return v>=0;})); }
+function autoActive(p){ var L=autoLane(p); return !!(L&&L.on&&autoHasData(p)); }
+function autoDense(p){
+ if(autoDenseCache[p])return autoDenseCache[p];
+ var L=autoLane(p); if(!L||!L.vals)return null;
+ var n=autoLen(), pts=[];
+ for(var i=0;i<n;i++){ var v=(i<L.vals.length)?L.vals[i]:-1; if(v>=0)pts.push([i,v]); }
+ if(!pts.length)return null;
+ var dense=new Float32Array(n), k, j;
+ if(pts.length===1){ for(k=0;k<n;k++)dense[k]=pts[0][1]; }
+ else{
+  for(k=0;k<n;k++){
+   var prev=null, next=null;
+   for(j=0;j<pts.length;j++){ if(pts[j][0]<=k)prev=pts[j]; if(pts[j][0]>=k&&!next)next=pts[j]; }
+   if(!prev){ var lp=pts[pts.length-1]; prev=[lp[0]-n,lp[1]]; }
+   if(!next){ var fp=pts[0]; next=[fp[0]+n,fp[1]]; }
+   if(next[0]===prev[0])dense[k]=prev[1];
+   else dense[k]=prev[1]+(next[1]-prev[1])*((k-prev[0])/(next[0]-prev[0]));
+  }
+ }
+ autoDenseCache[p]=dense;
+ return dense;
+}
+function autoValueAt(p,absStep){
+ if(!autoActive(p))return null;
+ var d=autoDense(p); if(!d)return null;
+ var n=d.length, pos=((absStep%n)+n)%n;
+ var i0=Math.floor(pos), i1=(i0+1)%n, f=pos-i0;
+ return d[i0]*(1-f)+d[i1]*f;
+}
+function autoFilterHzAt(absStep){ var v=autoValueAt('filter',absStep); return v==null?null:fxCutoffFromSlider(v); }
+function autoDelayFbAt(absStep){ var v=autoValueAt('delayfb',absStep); return v==null?null:(v/100); }
+function autoSubAt(absStep){ var v=autoValueAt('sub',absStep); return v==null?1:(v/100); }
+function arrAbsStep(){
+ var total=0;
+ if(typeof arrangement!=='undefined'&&typeof arrPlay!=='undefined'&&arrPlay){
+  for(var i=0;i<arrPlay.secIdx&&i<arrangement.length;i++)total+=arrangement[i].bars*16;
+  return total+arrPlay.bar*16+arrPlay.step;
+ }
+ return 0;
+}
+function autoStepLive(absStep,t){
+ autoPlayhead=absStep;
+ autoSubMul=autoSubAt(absStep);
+ if(!audioCtx||!fxLive)return;
+ var hz=autoFilterHzAt(absStep);
+ if(hz!=null&&fxLive.filter)fxLive.filter.frequency.setTargetAtTime(Math.max(120,Math.min(16000,hz)),t,0.03);
+ var fb=autoDelayFbAt(absStep);
+ if(fb!=null&&fxLive.delayFb)fxLive.delayFb.gain.setTargetAtTime(Math.max(0,Math.min(0.82,fb)),t,0.03);
+}
+function autoApplyChainCurves(ff,startSec,stepSec,totalSteps){
+ autoApplyChainSpans(ff,[{start:startSec,sd:stepSec,steps:totalSteps}]);
+}
+function autoApplyChainSpans(ff,spans){
+ if(!ff||!spans||!spans.length)return;
+ var fOn=autoActive('filter'), dOn=autoActive('delayfb');
+ if(!fOn&&!dOn)return;
+ var times=[], fVals=[], dVals=[], cum=0;
+ spans.forEach(function(sp){
+  for(var k=0;k<=sp.steps;k++){
+   times.push(sp.start+k*sp.sd);
+   if(fOn)fVals.push(Math.max(120,Math.min(16000,autoFilterHzAt(cum+k))));
+   if(dOn)dVals.push(Math.max(0,Math.min(0.82,autoDelayFbAt(cum+k))));
+  }
+  cum+=sp.steps;
+ });
+ try{
+  if(fOn&&ff.frequency&&times.length>1){ ff.frequency.setValueAtTime(fVals[0],times[0]); for(var i=1;i<times.length;i++)ff.frequency.linearRampToValueAtTime(fVals[i],times[i]); }
+  if(dOn&&ff._dlFb&&times.length>1){ ff._dlFb.gain.setValueAtTime(dVals[0],times[0]); for(var j=1;j<times.length;j++)ff._dlFb.gain.linearRampToValueAtTime(dVals[j],times[j]); }
+ }catch(e){}
+}
+function autoEnableFx(p){
+ if(p==='filter'&&!fxState.filterOn){ fxState.filterOn=true; updateFxUI(); applyFxToLive(false); }
+ if(p==='delayfb'&&!fxState.delayOn){ fxState.delayOn=true; updateFxUI(); applyFxToLive(true); }
+}
+function snapshotAuto(){
+ var out={b:autoState.bars,l:{}};
+ AUTO_PARAMS.forEach(function(p){
+  var L=autoLane(p); if(!L.vals)return;
+  var pts=[];
+  for(var i=0;i<L.vals.length;i++){ if(L.vals[i]>=0)pts.push([i,L.vals[i]]); }
+  if(pts.length)out.l[p]={o:L.on?1:0,pts:pts};
+ });
+ return out;
+}
+function applyAutoSnapshot(a){
+ if(!a||typeof a!=='object')return;
+ var nb=([1,2,4,8,16].indexOf(a.b)>=0)?a.b:4;
+ AUTO_PARAMS.forEach(function(p){ autoState.lanes[p]={on:false,vals:null}; autoDenseCache[p]=null; });
+ autoState.bars=nb;
+ if(a.l&&typeof a.l==='object'){
+  AUTO_PARAMS.forEach(function(p){
+   var s=a.l[p]; if(!s||!Array.isArray(s.pts))return;
+   var vals=new Array(nb*16).fill(-1);
+   s.pts.forEach(function(pt){ if(Array.isArray(pt)&&pt[0]>=0&&pt[0]<vals.length){ var v=Number(pt[1]); if(isFinite(v))vals[pt[0]]=Math.max(0,Math.min(100,Math.round(v))); } });
+   autoState.lanes[p]={on:!!s.o,vals:vals};
+  });
+ }
+ var bs=document.getElementById('autoBarsSel'); if(bs)bs.value=String(nb);
+ AUTO_PARAMS.forEach(function(p){ if(autoActive(p))autoEnableFx(p); });
+ syncAutoLaneUI(); drawAutoCanvas();
+}
+function updateAutoStatus(){
+ var el=document.getElementById('autoStatus'); if(!el)return;
+ var parts=[];
+ AUTO_PARAMS.forEach(function(p){ if(autoActive(p))parts.push(autoParamName(p)); });
+ el.textContent=parts.length?('Automation live: '+parts.join(' · ')+' — looping every '+autoState.bars+' bar'+(autoState.bars===1?'':'s')+', playing now and baked into exports.'):'No automation playing — draw a lane or record one, then switch it on.';
+}
+function syncAutoLaneUI(){
+ var L=autoLane(autoSel);
+ var onEl=document.getElementById('autoLaneOn'); if(onEl)onEl.checked=!!L.on;
+ var lab=document.getElementById('autoLaneOnLabel'); if(lab)lab.textContent=L.on?('Lane on — '+autoParamName(autoSel)+' will move'):'Lane is off';
+ document.querySelectorAll('[data-autolane]').forEach(function(b){ b.classList.toggle('active',b.dataset.autolane===autoSel); });
+ updateAutoStatus();
+}
+function drawAutoCanvas(){
+ var cv=document.getElementById('autoCanvas'); if(!cv)return;
+ var c=cv.getContext('2d'); if(!c)return;
+ var W=cv.width, H=cv.height;
+ c.clearRect(0,0,W,H);
+ c.strokeStyle='rgba(133,113,84,0.4)'; c.lineWidth=1;
+ for(var b=0;b<=autoState.bars;b++){ var x=Math.round(b/autoState.bars*W)+0.5; c.beginPath(); c.moveTo(x,0); c.lineTo(x,H); c.stroke(); }
+ c.beginPath(); c.moveTo(0,H/2+0.5); c.lineTo(W,H/2+0.5); c.stroke();
+ var d=autoDense(autoSel);
+ if(!d){
+  c.fillStyle='#8a7658'; c.font='14px "DM Sans",sans-serif';
+  c.fillText('Empty lane — draw a curve, or arm Record and ride the real controls while the beat plays.',14,H/2-10);
+ }else{
+  c.strokeStyle='#e86a3a'; c.lineWidth=2.5; c.beginPath();
+  for(var i=0;i<d.length;i++){ var px=i/(d.length-1)*W, py=H-6-(d[i]/100)*(H-12); if(i===0)c.moveTo(px,py); else c.lineTo(px,py); }
+  c.stroke();
+ }
+ if(autoPlayhead>=0&&(state.playing||(typeof arrPlay!=='undefined'&&arrPlay&&arrPlay.playing))){
+  var hx=((autoPlayhead%autoLen())/autoLen())*W;
+  c.strokeStyle='#f0a81c'; c.lineWidth=2; c.beginPath(); c.moveTo(hx,0); c.lineTo(hx,H); c.stroke();
+ }
+}
+function autoWriteRange(s0,v0,s1,v1){
+ var L=autoLane(autoSel); if(!L.vals)L.vals=new Array(autoLen()).fill(-1);
+ var a=Math.round(Math.min(s0,s1)), b=Math.round(Math.max(s0,s1));
+ for(var s=a;s<=b;s++){
+  var f=(s1===s0)?1:((s-s0)/(s1-s0));
+  L.vals[s]=Math.max(0,Math.min(100,Math.round(v0+(v1-v0)*f)));
+ }
+ L.on=true; autoDenseCache[autoSel]=null;
+}
+function autoRecordPoint(p,value){
+ if(!autoRecArmed)return;
+ if(!(state.playing||(typeof arrPlay!=='undefined'&&arrPlay&&arrPlay.playing)))return;
+ if(autoPlayhead<0)return;
+ var L=autoLane(p); if(!L.vals)L.vals=new Array(autoLen()).fill(-1);
+ var idx=((Math.round(autoPlayhead)%autoLen())+autoLen())%autoLen();
+ L.vals[idx]=Math.max(0,Math.min(100,Math.round(value)));
+ L.on=true; autoDenseCache[p]=null;
+ if(autoSel===p)drawAutoCanvas();
+ updateAutoStatus();
+}
+function buildAutoUI(){
+ document.querySelectorAll('[data-autolane]').forEach(function(b){
+  b.addEventListener('click',function(){ autoSel=b.dataset.autolane||'filter'; syncAutoLaneUI(); drawAutoCanvas(); });
+ });
+ var barsSel=document.getElementById('autoBarsSel');
+ if(barsSel)barsSel.addEventListener('change',function(){
+  var nb=parseInt(barsSel.value,10)||4;
+  if(nb!==autoState.bars){
+   AUTO_PARAMS.forEach(function(p){
+    var L=autoLane(p);
+    if(L.vals){ var nv=new Array(nb*16).fill(-1); for(var i=0;i<Math.min(nv.length,L.vals.length);i++)nv[i]=L.vals[i]; L.vals=nv; }
+    autoDenseCache[p]=null;
+   });
+   autoState.bars=nb;
+  }
+  drawAutoCanvas(); updateAutoStatus();
+ });
+ var onEl=document.getElementById('autoLaneOn');
+ if(onEl)onEl.addEventListener('change',function(){
+  var L=autoLane(autoSel); L.on=onEl.checked;
+  if(L.on){ autoEnableFx(autoSel); if(!autoHasData(autoSel)){ var st=document.getElementById('autoStatus'); if(st)st.textContent='Lane on, but it is empty — draw on it or record, and it will start moving.'; } }
+  else applyFxToLive(false);
+  syncAutoLaneUI(); drawAutoCanvas();
+ });
+ var recEl=document.getElementById('autoRec');
+ if(recEl)recEl.addEventListener('change',function(){
+  autoRecArmed=recEl.checked;
+  var lab=document.getElementById('autoRecLabel'); if(lab)lab.textContent=autoRecArmed?'Record: armed — ride the controls':'Record: off';
+  if(autoRecArmed)toast('Automation record armed — press Play and ride the Filter / Delay controls');
+ });
+ var clearBtn=document.getElementById('autoClearBtn');
+ if(clearBtn)clearBtn.addEventListener('click',function(){
+  autoState.lanes[autoSel]={on:false,vals:null}; autoDenseCache[autoSel]=null;
+  syncAutoLaneUI(); drawAutoCanvas(); toast(autoParamName(autoSel)+' lane cleared');
+ });
+ var rampBtn=document.getElementById('autoRampBtn');
+ if(rampBtn)rampBtn.addEventListener('click',function(){
+  var L=autoLane(autoSel); var n=autoLen(); L.vals=new Array(n);
+  for(var i=0;i<n;i++)L.vals[i]=Math.round(i/(n-1)*100);
+  L.on=true; autoDenseCache[autoSel]=null; autoEnableFx(autoSel);
+  syncAutoLaneUI(); drawAutoCanvas(); toast('A slow rise is drawn on the '+autoParamName(autoSel)+' lane');
+ });
+ var ride=document.getElementById('autoSubRide'), rideOut=document.getElementById('autoSubRideOut');
+ if(ride)ride.addEventListener('input',function(){
+  var v=parseInt(ride.value,10)||0;
+  if(rideOut)rideOut.textContent=v+'%';
+  if(autoRecArmed)autoRecordPoint('sub',v);
+  else if(state.playing||(typeof arrPlay!=='undefined'&&arrPlay&&arrPlay.playing))autoSubMul=v/100;
+ });
+ /* Record hooks on the real effect controls — additional listeners,
+    the originals still do their own work. */
+ if(fxEls.filterCut)fxEls.filterCut.addEventListener('input',function(){ autoRecordPoint('filter',parseInt(fxEls.filterCut.value,10)||0); });
+ if(fxEls.delayFb)fxEls.delayFb.addEventListener('input',function(){ autoRecordPoint('delayfb',fxState.delayFb); });
+ /* Drawing on the lane canvas */
+ var cv=document.getElementById('autoCanvas');
+ if(cv){
+  var drawing=false, lastPt=null;
+  function ptOf(ev){
+   var r=cv.getBoundingClientRect();
+   var fx=Math.max(0,Math.min(1,(ev.clientX-r.left)/Math.max(1,r.width)));
+   var fy=Math.max(0,Math.min(1,(ev.clientY-r.top)/Math.max(1,r.height)));
+   return {step:fx*(autoLen()-1),val:Math.round((1-fy)*100)};
+  }
+  cv.addEventListener('pointerdown',function(ev){
+   drawing=true; lastPt=ptOf(ev);
+   try{ cv.setPointerCapture(ev.pointerId); }catch(e){}
+   autoWriteRange(lastPt.step,lastPt.val,lastPt.step,lastPt.val);
+   autoEnableFx(autoSel); syncAutoLaneUI(); drawAutoCanvas();
+   ev.preventDefault();
+  });
+  cv.addEventListener('pointermove',function(ev){
+   if(!drawing||!lastPt)return;
+   var pt=ptOf(ev);
+   autoWriteRange(lastPt.step,lastPt.val,pt.step,pt.val);
+   lastPt=pt; drawAutoCanvas();
+  });
+  function endDraw(){ if(drawing){ drawing=false; lastPt=null; updateAutoStatus(); } }
+  cv.addEventListener('pointerup',endDraw);
+  cv.addEventListener('pointercancel',endDraw);
+ }
+ syncAutoLaneUI(); drawAutoCanvas();
+ setInterval(function(){ if(state.playing||(typeof arrPlay!=='undefined'&&arrPlay&&arrPlay.playing))drawAutoCanvas(); },180);
+}
+
+/* ---------- 4. Loop slicer & chopper ----------
+   Extends the existing imports: slices are start/end points stored
+   on the import record (the audio blob is never touched), found by
+   transient detection or even division, played from pads with
+   time-stretch (playbackRate against the master BPM) and pitch
+   shift (semitones) on top. */
+var sliceSelId=null, slicePlayingSrc=null;
+function sliceRec(){ return sliceSelId?findImport(sliceSelId):null; }
+function guessSliceBpm(rec){
+ var dur=(rec._buffer?rec._buffer.duration:(rec.duration||0));
+ if(!dur)return 100;
+ var barSec=4*60/Math.max(40,state.bpm);
+ var bars=Math.max(1,Math.min(8,Math.round(dur/barSec)));
+ return Math.round((bars*4*60/dur)*10)/10;
+}
+function refreshSliceSources(){
+ var sel=document.getElementById('sliceSrcSel'); if(!sel)return;
+ var cur=sel.value;
+ sel.innerHTML='';
+ importCache.forEach(function(rec){
+  var o=document.createElement('option'); o.value=rec.id; o.textContent=rec.name||'Imported sound'; sel.appendChild(o);
+ });
+ if(importCache.length){
+  if(!findImport(cur))cur=importCache[0].id;
+  sel.value=cur; sliceSelId=cur;
+ }else sliceSelId=null;
+ syncSliceUIFromRec();
+}
+function syncSliceUIFromRec(){
+ var rec=sliceRec();
+ var bpmEl=document.getElementById('sliceBpm'); if(bpmEl)bpmEl.value=rec?(rec.sliceBpm||guessSliceBpm(rec)):100;
+ var pitchEl=document.getElementById('slicePitch'); if(pitchEl)pitchEl.value=rec?(rec.slicePitch||0):0;
+ var pitchOut=document.getElementById('slicePitchOut'); if(pitchOut)pitchOut.textContent=(rec?(rec.slicePitch||0):0)+' st';
+ var lockEl=document.getElementById('sliceLock'); if(lockEl)lockEl.checked=rec?(rec.sliceLock!==false):true;
+ var st=document.getElementById('sliceStatus');
+ if(st){
+  if(!importCache.length)st.textContent='Import a loop above first, then choose it here and tap Detect transients.';
+  else if(rec)st.textContent='“'+(rec.name||'Import')+'” — '+(rec.slices&&rec.slices.length?(rec.slices.length+' slice'+(rec.slices.length===1?'':'s')+' ready on the pads. The original audio is untouched.'):'no slices yet. Tap Detect transients, or cut it Even 8 / Even 16.');
+ }
+ renderSlicePads();
+}
+function renderSlicePads(){
+ var wrap=document.getElementById('slicePads'); if(!wrap)return;
+ wrap.innerHTML='';
+ var rec=sliceRec();
+ if(!rec||!rec.slices||!rec.slices.length)return;
+ rec.slices.forEach(function(sl,i){
+  var b=document.createElement('button'); b.type='button'; b.className='slice-pad';
+  var nm=document.createElement('b'); nm.textContent='Slice '+(i+1);
+  var sp=document.createElement('span'); sp.textContent=sl.s.toFixed(2)+'s – '+sl.e.toFixed(2)+'s';
+  b.appendChild(nm); b.appendChild(sp);
+  b.setAttribute('aria-label','Play slice '+(i+1)+' of '+(rec.name||'import'));
+  b.addEventListener('click',function(){ playSlice(i); });
+  wrap.appendChild(b);
+ });
+}
+function detectSlices(rec,sens){
+ var buf=rec._buffer; if(!buf)return null;
+ var data=buf.getChannelData(0), sr=buf.sampleRate, dur=buf.duration;
+ var hop=256, n=Math.max(2,Math.floor(data.length/hop));
+ var energy=new Float32Array(n), i, j;
+ for(i=0;i<n;i++){
+  var s=0, base=i*hop;
+  for(j=0;j<hop&&(base+j)<data.length;j++){ var v=data[base+j]; s+=v*v; }
+  energy[i]=Math.sqrt(s/hop);
+ }
+ var diffs=new Float32Array(n), mean=0;
+ for(i=1;i<n;i++){ diffs[i]=Math.max(0,energy[i]-energy[i-1]); mean+=diffs[i]; }
+ mean/=(n-1);
+ var varr=0; for(i=1;i<n;i++)varr+=(diffs[i]-mean)*(diffs[i]-mean);
+ var sd=Math.sqrt(varr/(n-1))||0.01;
+ var k=2.3-((Math.max(10,Math.min(95,sens))-10)/85)*1.85;
+ var thresh=mean+k*sd;
+ var minGap=Math.max(2,Math.round(0.07*sr/hop));
+ var cands=[];
+ for(i=2;i<n-1;i++){
+  if(diffs[i]>thresh&&diffs[i]>=diffs[i-1]&&diffs[i]>=diffs[i+1]){
+   if(cands.length&&i-cands[cands.length-1].f<minGap){
+    if(diffs[i]>cands[cands.length-1].d)cands[cands.length-1]={f:i,d:diffs[i]};
+   }else cands.push({f:i,d:diffs[i]});
+  }
+ }
+ if(cands.length>15){ cands.sort(function(a,b){return b.d-a.d;}); cands=cands.slice(0,15); cands.sort(function(a,b){return a.f-b.f;}); }
+ var points=[0];
+ cands.forEach(function(cd){ var t=cd.f*hop/sr; if(t>0.05&&t<dur-0.05)points.push(Math.round(t*1000)/1000); });
+ points.push(Math.round(dur*1000)/1000);
+ var slices=[];
+ for(i=0;i<points.length-1;i++){ if(points[i+1]-points[i]>0.03)slices.push({s:points[i],e:points[i+1]}); }
+ return slices.length?slices:[{s:0,e:Math.round(dur*1000)/1000}];
+}
+function evenSlices(rec,count){
+ var dur=rec._buffer?rec._buffer.duration:(rec.duration||0);
+ if(!dur)return null;
+ var out=[];
+ for(var i=0;i<count;i++)out.push({s:Math.round(i*dur/count*1000)/1000,e:Math.round((i+1)*dur/count*1000)/1000});
+ return out;
+}
+function setRecSlices(rec,slices){
+ rec.slices=slices;
+ if(!rec.sliceBpm)rec.sliceBpm=guessSliceBpm(rec);
+ importPersist(rec).catch(function(){});
+ syncSliceUIFromRec();
+}
+function sliceRate(rec){
+ var r=Math.pow(2,(rec.slicePitch||0)/12);
+ if(rec.sliceLock!==false){
+  var src=rec.sliceBpm||guessSliceBpm(rec);
+  if(src>0)r*=state.bpm/src;
+ }
+ return Math.max(0.25,Math.min(4,r));
+}
+function playSlice(idx){
+ var rec=sliceRec(); if(!rec||!rec.slices||!rec.slices[idx])return;
+ ensureCtx(); if(!audioCtx||!filterNode)return;
+ if(slicePlayingSrc){ try{slicePlayingSrc.stop();}catch(e){} slicePlayingSrc=null; }
+ function fire(buf){
+  var sl=rec.slices[idx];
+  var src=audioCtx.createBufferSource(); src.buffer=buf; src.playbackRate.value=sliceRate(rec);
+  var g=audioCtx.createGain(); g.gain.value=((rec.volume!=null?rec.volume:80)/100)*0.95;
+  src.connect(g); g.connect(filterNode);
+  src.start(audioCtx.currentTime+0.01,sl.s,Math.max(0.03,sl.e-sl.s));
+  slicePlayingSrc=src;
+ }
+ if(rec._buffer)fire(rec._buffer);
+ else decodeImportBuffer(rec,function(ok){ if(ok)fire(rec._buffer); else toast('Could not read that import in this browser'); });
+}
+function buildSlicerUI(){
+ var sel=document.getElementById('sliceSrcSel');
+ if(sel)sel.addEventListener('change',function(){ sliceSelId=sel.value; syncSliceUIFromRec(); });
+ var detBtn=document.getElementById('sliceDetectBtn');
+ if(detBtn)detBtn.addEventListener('click',function(){
+  var rec=sliceRec(); if(!rec){ toast('Import a loop first'); return; }
+  var sensEl=document.getElementById('sliceSens');
+  var sens=sensEl?parseInt(sensEl.value,10)||50:50;
+  function go(){
+   var slices=detectSlices(rec,sens);
+   if(slices){ setRecSlices(rec,slices); toast(slices.length+' slices found in “'+(rec.name||'import')+'”'); }
+  }
+  if(rec._buffer)go();
+  else decodeImportBuffer(rec,function(ok){ if(ok)go(); else toast('Could not read that import in this browser'); });
+ });
+ [['sliceEven8Btn',8],['sliceEven16Btn',16]].forEach(function(pair){
+  var b=document.getElementById(pair[0]);
+  if(b)b.addEventListener('click',function(){
+   var rec=sliceRec(); if(!rec){ toast('Import a loop first'); return; }
+   function go(){ var s=evenSlices(rec,pair[1]); if(s){ setRecSlices(rec,s); toast('Cut into '+pair[1]+' even slices'); } }
+   if(rec._buffer)go(); else decodeImportBuffer(rec,function(ok){ if(ok)go(); });
+  });
+ });
+ var bpmEl=document.getElementById('sliceBpm');
+ if(bpmEl)bpmEl.addEventListener('change',function(){
+  var rec=sliceRec(); if(!rec)return;
+  var v=parseFloat(bpmEl.value); if(isFinite(v)&&v>=40&&v<=240){ rec.sliceBpm=Math.round(v*10)/10; importPersist(rec).catch(function(){}); }
+ });
+ var pitchEl=document.getElementById('slicePitch');
+ if(pitchEl)pitchEl.addEventListener('input',function(){
+  var rec=sliceRec(); var v=parseInt(pitchEl.value,10)||0;
+  var out=document.getElementById('slicePitchOut'); if(out)out.textContent=(v>0?'+':'')+v+' st';
+  if(rec){ rec.slicePitch=v; }
+ });
+ if(pitchEl)pitchEl.addEventListener('change',function(){ var rec=sliceRec(); if(rec)importPersist(rec).catch(function(){}); });
+ var lockEl=document.getElementById('sliceLock');
+ if(lockEl)lockEl.addEventListener('change',function(){
+  var rec=sliceRec(); if(rec){ rec.sliceLock=lockEl.checked; importPersist(rec).catch(function(){}); }
+  var lab=document.getElementById('sliceLockLabel'); if(lab)lab.textContent=lockEl.checked?'Tempo lock: slices follow the master BPM':'Tempo lock off: slices play at their own speed (pitch shift still applies)';
+ });
+ var sensEl2=document.getElementById('sliceSens');
+ if(sensEl2)sensEl2.addEventListener('input',function(){ var o=document.getElementById('sliceSensOut'); if(o)o.textContent=sensEl2.value+'%'; });
+ refreshSliceSources();
+}
+
+/* ---------- 5. Expansion pack manager (.madi bundles) ----------
+   A pack is a small JSON bundle: a voicing (the same per-track
+   multipliers pk() already understands), featured grooves, KS
+   string settings and a soundscape scene. Registering a pack adds
+   it to PACK_INFO and the tweak registry, so it behaves exactly
+   like Classic / Roots / Modern everywhere — setPack, saved beats
+   and share links included. Built-ins ship below; user packs load
+   from .madi / .json files and persist on this device. */
+var X_TWEAKS={};
+var X_PACKS={};
+var X_PACKS_KEY='madi-beat-studio-xpacks-v1';
+var xpackOpenId=null;
+function xpackSanitizeTweaks(tw){
+ var out={};
+ if(!tw||typeof tw!=='object')return out;
+ var known={}; TRACKS.forEach(function(t){ known[t.id]=1; });
+ for(var id in tw){
+  if(!known[id])continue;
+  var src=tw[id]; if(!src||typeof src!=='object')continue;
+  var dst={};
+  ['fMul','decMul','peakMul','noiseMul'].forEach(function(k){
+   var v=Number(src[k]);
+   if(isFinite(v))dst[k]=Math.max(0.3,Math.min(2.5,Math.round(v*100)/100));
+  });
+  if(Object.keys(dst).length)out[id]=dst;
+ }
+ return out;
+}
+function registerXPack(bundle,opts){
+ if(!bundle||typeof bundle!=='object')return 'That file is not a pack.';
+ if(bundle.format&&bundle.format!=='madi-pack')return 'That file is not a .madi pack (its format tag says otherwise).';
+ var id=String(bundle.id||'').toLowerCase().replace(/[^a-z0-9\-]/g,'').slice(0,40);
+ if(!id)return 'The pack has no usable id.';
+ if(id==='classic'||id==='roots'||id==='modern')return 'That id belongs to a built-in sound pack.';
+ var name=String(bundle.name||id).slice(0,60);
+ var pack={
+  format:'madi-pack', version:1, id:id, name:name,
+  series:String(bundle.series||'Custom series').slice(0,48),
+  desc:String(bundle.desc||'').slice(0,420),
+  tweaks:xpackSanitizeTweaks(bundle.tweaks),
+  grooves:(Array.isArray(bundle.grooves)?bundle.grooves.filter(function(g){ return PRESETS.some(function(p){ return p.id===g; }); }):[]).slice(0,8),
+  scape:(['nile','birds','market','fire'].indexOf(bundle.scape)>=0)?bundle.scape:null,
+  strings:(bundle.strings&&typeof bundle.strings==='object'&&Array.isArray(bundle.strings.odi)&&Array.isArray(bundle.strings.adungu))?{odi:bundle.strings.odi.slice(0,5),adungu:bundle.strings.adungu.slice(0,5)}:null,
+  builtin:!!(opts&&opts.builtin)
+ };
+ if(!Object.keys(pack.tweaks).length&&!pack.grooves.length)return 'The pack carries no voicing and no grooves — nothing to load.';
+ X_PACKS[id]=pack; X_TWEAKS[id]=pack.tweaks;
+ PACK_INFO[id]={name:name,desc:'Now playing: '+name+(pack.desc?(' — '+pack.desc):'')};
+ return null;
+}
+var X_BUILTIN_PACKS=[
+ {format:'madi-pack',version:1,id:'nile-series',name:'Nile Series',series:'Nile Series · River',
+  desc:'The river kit: long-ringing adungu and o’di, water-air underneath, the kengere breathing slow and deep. Built for the ferry crossings and the borderlands grooves.',
+  tweaks:{adungu:{decMul:1.35,peakMul:1.02},odi:{decMul:1.3},ambience:{decMul:1.5,noiseMul:1.25,peakMul:1.1},kengere:{decMul:1.25},kalimba:{decMul:1.2},bass:{decMul:1.15},pad:{decMul:1.3},kick:{decMul:1.1,fMul:0.94},hand:{decMul:1.15},log:{decMul:1.15},ture:{decMul:1.2},lobule:{decMul:1.3},oluru:{decMul:1.3},pewere:{decMul:1.15},shaker:{noiseMul:0.8},hat:{noiseMul:0.75}},
+  grooves:['laropi','nileborder','nimule'],scape:'nile',strings:{odi:[72,58,38,68,12],adungu:[40,24,55,60,34]}},
+ {format:'madi-pack',version:1,id:'egypt-series',name:'Egypt Series',series:'Egypt Series · Desert & Delta',
+  desc:'The northern road: bright winds and trumpets up front, dry bells and clave cutting through, the kirikire leaner and hotter. Pairs with the Arabic (Hijaz) scale in Harmony.',
+  tweaks:{ture:{peakMul:1.12,decMul:1.1},pewere:{peakMul:1.1},oliko:{peakMul:1.08},windhorn:{peakMul:1.1,decMul:1.1},hat:{noiseMul:1.25},clave:{fMul:1.08},agogo:{fMul:1.05},adungu:{decMul:1.1},kirikire:{peakMul:1.05},shaker:{noiseMul:1.15},snare:{noiseMul:1.15},synth:{peakMul:1.05}},
+  grooves:['sudan','nileborder','kajokeji'],scape:null,strings:{odi:[80,50,44,60,16],adungu:[54,26,58,48,22]}},
+ {format:'madi-pack',version:1,id:'usa-series',name:'USA Series',series:'USA Series · Hip Hop / R&B / Pop',
+  desc:'The diaspora kit: a heavier kick and sub, cracking clap, sizzling hats and a forward synth — the Ma’di kit voiced for American rap, R&B and pop sessions.',
+  tweaks:{kick:{fMul:1.08,peakMul:1.12,decMul:0.9},snare:{noiseMul:1.35,peakMul:1.1},subbass:{peakMul:1.15,decMul:1.05},bass:{peakMul:1.08},hat:{noiseMul:1.3},lead:{peakMul:1.06},synth:{peakMul:1.1,decMul:1.05},clave:{fMul:1.1},pad:{decMul:0.95},talkdrum:{fMul:1.06}},
+  grooves:['hiphop','rnb','pop'],scape:null,strings:null}
+];
+function saveUserXpacks(){
+ try{
+  var arr=[];
+  for(var id in X_PACKS){ if(!X_PACKS[id].builtin)arr.push(X_PACKS[id]); }
+  localStorage.setItem(X_PACKS_KEY,JSON.stringify(arr));
+ }catch(e){}
+}
+function loadUserXpacks(){
+ try{
+  var raw=localStorage.getItem(X_PACKS_KEY);
+  if(!raw)return;
+  var arr=JSON.parse(raw);
+  if(Array.isArray(arr))arr.forEach(function(b){ registerXPack(b,{}); });
+ }catch(e){}
+}
+function xpackMulText(tw){
+ var parts=[];
+ if(tw.fMul!=null&&tw.fMul!==1)parts.push('pitch ×'+tw.fMul);
+ if(tw.decMul!=null&&tw.decMul!==1)parts.push('decay ×'+tw.decMul);
+ if(tw.peakMul!=null&&tw.peakMul!==1)parts.push('level ×'+tw.peakMul);
+ if(tw.noiseMul!=null&&tw.noiseMul!==1)parts.push('noise ×'+tw.noiseMul);
+ return parts.join(' · ')||'unchanged';
+}
+function renderXpacks(){
+ var list=document.getElementById('xpackList'); if(!list)return;
+ list.innerHTML='';
+ var ids=Object.keys(X_PACKS).sort(function(a,b){
+  var pa=X_PACKS[a], pb=X_PACKS[b];
+  if(pa.builtin!==pb.builtin)return pa.builtin?-1:1;
+  return pa.name.localeCompare(pb.name);
+ });
+ if(!ids.length){ list.innerHTML='<p class="saved-empty">No expansion packs registered.</p>'; return; }
+ ids.forEach(function(id){
+  var pack=X_PACKS[id];
+  var active=(state.pack===id);
+  var item=document.createElement('div'); item.className='xpack-item'+(active?' active-pack':'');
+  var head=document.createElement('div'); head.className='xpack-head';
+  var titleWrap=document.createElement('div');
+  var b=document.createElement('b'); b.textContent=pack.name;
+  var ser=document.createElement('div'); ser.className='xpack-series'; ser.textContent=pack.series+(pack.builtin?' · built in':' · on this device');
+  titleWrap.appendChild(b); titleWrap.appendChild(ser);
+  var stat=document.createElement('span'); stat.className='xpack-series'; stat.style.color=active?'var(--ochre)':'var(--muted)';
+  stat.textContent=active?'● Loaded — your current pack':'Not loaded';
+  head.appendChild(titleWrap); head.appendChild(stat);
+  var meta=document.createElement('p'); meta.className='xpack-meta';
+  meta.textContent=(pack.desc?pack.desc+' ':'')+'Voices '+Object.keys(pack.tweaks).length+' instruments'+(pack.grooves.length?(' · features '+pack.grooves.length+' groove'+(pack.grooves.length===1?'':'s')):'')+(pack.strings?' · string settings':'')+(pack.scape?' · soundscape scene':'')+'.';
+  var actions=document.createElement('div'); actions.className='xpack-actions';
+  function mkBtn(label,cls){ var btn=document.createElement('button'); btn.type='button'; btn.className='btn'+(cls?' '+cls:''); btn.textContent=label; return btn; }
+  var loadBtn=mkBtn(active?'Loaded ✓':'Load pack',active?'':'btn-dark');
+  loadBtn.disabled=active;
+  loadBtn.addEventListener('click',function(){ setPack(id); renderXpacks(); var st=document.getElementById('xpackStatus'); if(st)st.textContent='“'+pack.name+'” is loaded — the whole kit is re-voiced. It saves with your beats and travels in share links like any sound pack.'; });
+  var inspBtn=mkBtn(xpackOpenId===id?'Hide contents':'Inspect');
+  inspBtn.addEventListener('click',function(){ xpackOpenId=(xpackOpenId===id)?null:id; renderXpacks(); });
+  var dlBtn=mkBtn('Download .madi');
+  dlBtn.addEventListener('click',function(){
+   var bundle={format:pack.format,version:pack.version,id:pack.id,name:pack.name,series:pack.series,desc:pack.desc,tweaks:pack.tweaks,grooves:pack.grooves,scape:pack.scape,strings:pack.strings};
+   var blob=new Blob([JSON.stringify(bundle,null,1)],{type:'application/json'});
+   var url=URL.createObjectURL(blob);
+   var a=document.createElement('a'); a.href=url; a.download=pack.id+'.madi'; document.body.appendChild(a); a.click(); a.remove();
+   setTimeout(function(){ URL.revokeObjectURL(url); },4000);
+   toast('Downloaded '+pack.id+'.madi');
+  });
+  actions.appendChild(loadBtn); actions.appendChild(inspBtn); actions.appendChild(dlBtn);
+  if(!pack.builtin){
+   var rmBtn=mkBtn('Remove pack');
+   rmBtn.addEventListener('click',function(){
+    if(state.pack===id)setPack('classic',true);
+    delete X_PACKS[id]; delete X_TWEAKS[id]; delete PACK_INFO[id];
+    saveUserXpacks(); renderXpacks();
+    toast('Removed “'+pack.name+'” from this device');
+   });
+   actions.appendChild(rmBtn);
+  }else if(active){
+   var unBtn=mkBtn('Unload (back to Classic)');
+   unBtn.addEventListener('click',function(){ setPack('classic'); renderXpacks(); });
+   actions.appendChild(unBtn);
+  }
+  item.appendChild(head); item.appendChild(meta); item.appendChild(actions);
+  if(xpackOpenId===id){
+   var det=document.createElement('div'); det.className='xpack-detail';
+   var tbl=document.createElement('table');
+   var rowsHtml='<tr><th>Instrument</th><th>Voicing in this pack</th></tr>';
+   Object.keys(pack.tweaks).forEach(function(tid){
+    var tr=null; TRACKS.forEach(function(t){ if(t.id===tid)tr=t; });
+    rowsHtml+='<tr><td>'+(tr?tr.name:tid)+'</td><td>'+xpackMulText(pack.tweaks[tid])+'</td></tr>';
+   });
+   tbl.innerHTML=rowsHtml;
+   det.appendChild(tbl);
+   if(pack.grooves.length){
+    var gp=document.createElement('p'); gp.style.margin='10px 0 6px'; gp.innerHTML='<b style="color:var(--ink)">Featured grooves</b> — tap to load one onto the sequencer:';
+    det.appendChild(gp);
+    var gRow=document.createElement('div'); gRow.className='xpack-actions';
+    pack.grooves.forEach(function(gid){
+     var pr=null; PRESETS.forEach(function(p){ if(p.id===gid)pr=p; });
+     if(!pr)return;
+     var gb=mkBtn(pr.name+' · '+pr.bpm+' BPM');
+     gb.addEventListener('click',function(){ loadPreset(pr); ensureCtx(); toast(pr.name+' loaded — press Play'); });
+     gRow.appendChild(gb);
+    });
+    det.appendChild(gRow);
+   }
+   var exRow=document.createElement('div'); exRow.className='xpack-actions';
+   if(pack.strings){
+    var sBtn=mkBtn('Apply its string settings');
+    sBtn.addEventListener('click',function(){ applyStringSnapshot(pack.strings); toast(pack.name+' string settings applied to the O’di & Adungu'); });
+    exRow.appendChild(sBtn);
+   }
+   if(pack.scape){
+    var scBtn=mkBtn('Use its soundscape scene');
+    scBtn.addEventListener('click',function(){ applyScapeSnapshot({on:true,scene:pack.scape,vol:45,auto:false}); toast('Soundscape: '+pack.scape+' scene on'); });
+    exRow.appendChild(scBtn);
+   }
+   if(exRow.children.length)det.appendChild(exRow);
+   item.appendChild(det);
+  }
+  list.appendChild(item);
+ });
+}
+function buildXpackUI(){
+ X_BUILTIN_PACKS.forEach(function(b){ registerXPack(b,{builtin:true}); });
+ loadUserXpacks();
+ var fileEl=document.getElementById('xpackFile');
+ var loadBtn=document.getElementById('xpackLoadBtn');
+ if(loadBtn)loadBtn.addEventListener('click',function(){
+  var f=(fileEl&&fileEl.files&&fileEl.files[0])?fileEl.files[0]:null;
+  var st=document.getElementById('xpackStatus');
+  if(!f){ toast('Choose a .madi or .json pack file first'); return; }
+  f.text().then(function(txt){
+   var bundle=null;
+   try{ bundle=JSON.parse(txt); }catch(e){ if(st)st.textContent='That file is not valid JSON — a .madi pack is a JSON bundle. Nothing was loaded.'; toast('Pack file is not valid JSON'); return; }
+   var err=registerXPack(bundle,{});
+   if(err){ if(st)st.textContent='Pack refused: '+err; toast('Pack refused — see the note below the manager'); return; }
+   saveUserXpacks(); renderXpacks();
+   var sid=String(bundle.id||'').toLowerCase().replace(/[^a-z0-9\-]/g,'').slice(0,40);
+   if(st&&X_PACKS[sid])st.textContent='“'+X_PACKS[sid].name+'” is registered on this device — tap Load pack on it to hear it.';
+   toast('Pack loaded — find it in the list');
+  }).catch(function(){ if(st)st.textContent='That file could not be read.'; });
+ });
+ document.querySelectorAll('[data-pack]').forEach(function(b){
+  b.addEventListener('click',function(){ setTimeout(renderXpacks,0); });
+ });
+ renderXpacks();
+}
+
+/* ---------- DSP tier init ---------- */
+syncSynthUI();
+updateSynthEngineStatus();
+buildStageUI();
+buildAutoUI();
+buildSlicerUI();
+buildXpackUI();
+
 updateLyricsCount();
 renderArrangement();
 loadPreset(PRESETS[0]);
