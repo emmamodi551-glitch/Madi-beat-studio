@@ -14,7 +14,7 @@
 :root{
   --bg:#fdf6ea; --bg2:#f7ead2; --surface:#fffdf8; --surface2:#fff6e6; --ink:#1d150c; --muted:#6f5d49; --line:#e7d5b8;
   --terra:#c2491d; --terra2:#9e3512; --ochre:#d9920d; --olive:#5f6f2a; --teal:#147a6e; --brown:#7a4a21;
-  --kick:#c2491d; --hand:#d97706; --clave:#ca8a04; --agogo:#64748b; --log:#7a4a21; --snare:#b83a5e; --shaker:#5f6f2a; --hat:#147a6e; --adungu:#8a5aa8; --kalimba:#1f7a8c; --bass:#2456a6; --subbass:#1b3a6b; --lead:#d6336c; --pad:#b7791f; --talk:#4e7a3a; --odi:#a05a2c; --kirikire:#7c4a12; --windhorn:#b45309; --guitar:#0e7490; --chant:#9d2c4a; --ambience:#2f6f4f;
+  --kick:#c2491d; --hand:#d97706; --clave:#ca8a04; --agogo:#64748b; --log:#7a4a21; --snare:#b83a5e; --shaker:#5f6f2a; --hat:#147a6e; --adungu:#8a5aa8; --kalimba:#1f7a8c; --bass:#2456a6; --subbass:#1b3a6b; --lead:#d6336c; --pad:#b7791f; --talk:#4e7a3a; --odi:#a05a2c; --kirikire:#7c4a12; --windhorn:#b45309; --guitar:#0e7490; --chant:#9d2c4a; --ambience:#2f6f4f; --kengere:#5e2f1c; --ture:#c96a1e; --pewere:#2f7d5f; --lobule:#9a3412; --oliko:#4d7c0f; --oluru:#0891b2;
   --radius:18px; --shadow:0 10px 30px rgba(80,45,10,.10);
 }
 @media (prefers-color-scheme: dark){
@@ -177,7 +177,43 @@ canvas#viz{width:100%;height:54px;display:block;background:#1d150c;border-radius
 .step.on[data-track="guitar"]{background:var(--guitar);border-color:var(--guitar)}
 .step.on[data-track="chant"]{background:var(--chant);border-color:var(--chant)}
 .step.on[data-track="ambience"]{background:var(--ambience);border-color:var(--ambience)}
+.step.on[data-track="kengere"]{background:var(--kengere);border-color:var(--kengere)}
+.step.on[data-track="ture"]{background:var(--ture);border-color:var(--ture)}
+.step.on[data-track="pewere"]{background:var(--pewere);border-color:var(--pewere)}
+.step.on[data-track="lobule"]{background:var(--lobule);border-color:var(--lobule)}
+.step.on[data-track="oliko"]{background:var(--oliko);border-color:var(--oliko)}
+.step.on[data-track="oluru"]{background:var(--oluru);border-color:var(--oluru)}
 .step.now{box-shadow:inset 0 0 0 2px var(--ink), 0 0 0 2px var(--surface);transform:scale(1.06)}
+/* Lore cards (Ma’ditii instrument & dance lore) */
+.lore-btn{width:30px;height:30px;min-height:30px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--terra);font-weight:800;font-style:italic;font-family:Georgia,serif;font-size:.92rem;line-height:1;cursor:pointer;flex:none;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.lore-btn:hover{border-color:var(--terra)}
+.groove-lore-btn{position:absolute;top:8px;right:54px;width:38px;height:38px;min-height:38px;z-index:2;background:var(--surface)}
+.lore-panel{border:1.5px solid var(--ochre);background:var(--surface2);border-radius:14px;padding:14px 16px;margin:0 0 14px}
+.lore-panel[hidden]{display:none}
+.lore-panel h3{font-size:1.12rem;margin:0 0 2px}
+.lore-panel .lore-meta{font-family:"DM Mono",monospace;font-size:.78rem;color:var(--terra);margin:0 0 6px;text-transform:uppercase;letter-spacing:.06em}
+.lore-panel p.lore-body{margin:0;color:var(--muted);font-size:.94rem}
+.lore-panel p.lore-body b{color:var(--ink)}
+/* O’di pentatonic lock */
+.odi-lock{margin-top:16px;border:1.5px solid var(--ochre);background:var(--surface2);border-radius:16px;padding:16px 18px}
+.odi-lock-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.odi-lock-head h3{font-size:1.22rem;margin:0}
+#odiLockBtn.active{background:var(--terra);border-color:var(--terra);color:#fff}
+.odi-strings{display:grid;gap:6px;margin-top:14px}
+.odi-string{display:grid;grid-template-columns:86px 1fr 44px;gap:10px;align-items:center}
+.odi-string span{font-size:.82rem;font-weight:700;color:var(--muted)}
+.odi-string b{font-family:"Bricolage Grotesque",sans-serif;font-size:1.05rem;text-align:right;color:var(--terra)}
+.odi-string-line{height:5px;border-radius:99px;background:linear-gradient(90deg,var(--ochre),var(--terra))}
+.odi-lock-status{color:var(--muted);font-size:.92rem;margin:10px 0 0}
+/* Ad-lib pads & proverb spark */
+.adlib-pads{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:560px){.adlib-pads{grid-template-columns:repeat(2,1fr)}}
+.proverb-box{border:1.5px solid var(--line);background:var(--surface2);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.proverb-box .pv-mad{font-family:"Bricolage Grotesque",sans-serif;font-size:1.3rem;line-height:1.25;margin:0}
+.proverb-box .pv-en{color:var(--muted);margin:6px 0 0;font-size:.98rem}
+.proverb-box .pv-theme{margin:12px 0 0;font-size:.95rem}
+.proverb-box .pv-theme b{color:var(--terra)}
+.proverb-box .pv-hook{margin:6px 0 0;font-size:.95rem}
 .seq-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .pads{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .pad{border-radius:16px;border:1px solid var(--line);background:var(--surface2);padding:16px 12px;text-align:left;cursor:pointer;color:var(--ink);min-height:84px}
@@ -451,10 +487,10 @@ html.unlocked #passGate{display:none}
       <p class="eyebrow">Sudan · Uganda · South Sudan</p>
       <h1>Madi Beat <span>Studio</span></h1>
       <p class="lede">Make your own Madi fusion instrumental — the way the Flyer Studio makes a flyer. Pick a hometown groove, tap the drums, harp and bass into a 16-step loop, play it, then download it as a WAV to sing or rap over.</p>
-      <div class="flags"><span class="flag">🥁 Hand &amp; log drums</span><span class="flag">Adungu harp</span><span class="flag">Kalimba &amp; shaker</span><span class="flag">Modern bass &amp; hats</span><span class="flag">Clave &amp; agogo bell</span><span class="flag">Sub bass &amp; lead synth</span><span class="flag">Warm pad &amp; talking drum</span><span class="flag">O’di bowl lyre</span><span class="flag">Kirikire fiddle</span><span class="flag">Wind &amp; horn calls</span><span class="flag">Soukous guitar</span><span class="flag">Chant &amp; breath</span><span class="flag">River &amp; market air</span></div>
+      <div class="flags"><span class="flag">🥁 Hand &amp; log drums</span><span class="flag">Adungu harp</span><span class="flag">Kalimba &amp; shaker</span><span class="flag">Modern bass &amp; hats</span><span class="flag">Clave &amp; agogo bell</span><span class="flag">Sub bass &amp; lead synth</span><span class="flag">Warm pad &amp; talking drum</span><span class="flag">O’di bowl lyre</span><span class="flag">Kirikire fiddle</span><span class="flag">Ma’di Winds &amp; Horns bank</span><span class="flag">Soukous guitar</span><span class="flag">Chant &amp; breath</span><span class="flag">River &amp; market air</span><span class="flag">Kengere ceremonial drum</span><span class="flag">Ture trumpet</span><span class="flag">Lobule trumpet</span><span class="flag">Pewere flute</span><span class="flag">Oliko horn</span><span class="flag">Oluru flute</span></div>
       <div class="stats">
-        <div class="stat"><b>25</b><span>Starter grooves</span></div>
-        <div class="stat"><b>21</b><span>Instruments</span></div>
+        <div class="stat"><b>30</b><span>Starter grooves</span></div>
+        <div class="stat"><b>27</b><span>Instruments</span></div>
         <div class="stat"><b>16</b><span>Steps per loop</span></div>
       </div>
     </div>
@@ -499,13 +535,21 @@ html.unlocked #passGate{display:none}
   <!-- HARMONY -->
   <section class="card" aria-label="Key, scale and chord progression">
     <h2>Harmony — key, scale &amp; chords</h2>
-    <p class="sub">Pick the key, the scale and a chord progression. The adungu and kalimba melodies and the bassline follow your choices — live when you play, and in every WAV and MP3 export, including the beat + vocal mixes. Each chord holds for four steps of the loop. Pick <strong>Arabic (Hijaz)</strong> and everything moves in its semitone steps — 0 · 1 · 4 · 5 · 7 · 8 · 10 — the half-step squeeze after the root that gives Arabic melodies their flavour, on the sequencer, the on-screen piano and in MIDI too.</p>
+    <p class="sub">Pick the key, the scale and a chord progression. The adungu and kalimba melodies and the bassline follow your choices — live when you play, and in every WAV and MP3 export, including the beat + vocal mixes. Each chord holds for four steps of the loop. Pick <strong>Arabic (Hijaz)</strong> and everything moves in its semitone steps — 0 · 1 · 4 · 5 · 7 · 8 · 10 — the half-step squeeze after the root that gives Arabic melodies their flavour, on the sequencer, the on-screen piano and in MIDI too. Or lock the whole studio to the <strong>O’di Pentatonic</strong> below — the 5-string tuning of the o’di bowl lyre itself.</p>
     <div class="harmony-controls">
       <div class="control"><label for="keySel">Key</label><select id="keySel"><option value="45">A</option><option value="44">A♭</option><option value="47">B</option><option value="46">B♭</option><option value="48">C</option><option value="49">C♯</option><option value="50">D</option><option value="51">E♭</option><option value="40">E</option><option value="41">F</option><option value="42">F♯</option><option value="43">G</option></select></div>
-      <div class="control"><label for="scaleSel">Scale</label><select id="scaleSel"><option value="pentatonic">Pentatonic</option><option value="major">Major</option><option value="minor">Minor</option><option value="arabic">Arabic (Hijaz)</option></select></div>
+      <div class="control"><label for="scaleSel">Scale</label><select id="scaleSel"><option value="pentatonic">Pentatonic</option><option value="major">Major</option><option value="minor">Minor</option><option value="arabic">Arabic (Hijaz)</option><option value="odi">O’di Pentatonic (5-string)</option></select></div>
       <div class="control"><label for="progSel">Chord progression</label><select id="progSel"><option value="classic">Classic loop · 1–6–4–5</option><option value="pop">Pop loop · 1–5–6–4</option><option value="rising">Rising loop · 6–4–1–5</option><option value="call">Call &amp; response · 1–4–1–5</option><option value="drive">Driving loop · 1–4–5–5</option><option value="journey">Journey loop · 1–3–4–5</option></select></div>
     </div>
     <div class="chord-strip" id="chordStrip" aria-live="polite"></div>
+    <div class="odi-lock">
+      <div class="odi-lock-head">
+        <h3>O’di Pentatonic Scale Lock</h3>
+        <button id="odiLockBtn" class="btn" type="button" aria-pressed="false">Lock to the O’di tuning</button>
+      </div>
+      <p class="odi-lock-status" id="odiLockStatus" role="status">One tap tunes the whole studio to the 5-string o’di pentatonic tuning — the layout below is the lyre’s open strings in your current key. The on-screen piano becomes the five strings, and notes from your Glarry GDP-105 snap into the tuning too, so nothing you play can leave traditional Ma’di harmony.</p>
+      <div class="odi-strings" id="odiStrings" aria-label="O’di five-string layout"></div>
+    </div>
   </section>
 
   <!-- EFFECTS -->
@@ -587,7 +631,7 @@ html.unlocked #passGate{display:none}
           <h3>Compressor</h3>
           <span class="switch" style="margin-left:auto"><input type="checkbox" id="mstCompToggle" checked aria-label="Mastering compressor on or off" /><span class="track" aria-hidden="true"></span></span>
         </div>
-        <p class="fx-desc">Glue compression that holds the 21 instruments together and evens out the groove before the limiter.</p>
+        <p class="fx-desc">Glue compression that holds the 27 instruments together and evens out the groove before the limiter.</p>
         <div class="control"><label for="mstCompAmt">Drive <output id="mstCompAmtOut">30%</output></label><input id="mstCompAmt" type="range" min="0" max="100" step="1" value="30" /></div>
         <p class="fx-status" id="mstCompStatus">Threshold −13 dB · ratio 3.4:1.</p>
       </div>
@@ -687,6 +731,7 @@ html.unlocked #passGate{display:none}
       <button type="button" data-gfilter="dance">Dance 115+ BPM</button>
     </div>
     <p class="groove-count" id="grooveCount" role="status"></p>
+    <div id="grooveLorePanel" class="lore-panel" hidden></div>
     <div class="presets" id="presets"></div>
   </section>
 
@@ -772,6 +817,7 @@ html.unlocked #passGate{display:none}
       <p class="fx-status" id="accentStatus">Tap steps to turn sounds on and off.</p>
     </div>
     <div id="sequencer"></div>
+    <div id="lorePanel" class="lore-panel" hidden></div>
     <div class="seq-actions">
       <button id="generateBtn" class="btn btn-dark" type="button">✨ Generate a new beat</button>
       <button id="clearBtn" class="btn" type="button">Clear all steps</button>
@@ -801,6 +847,31 @@ html.unlocked #passGate{display:none}
     </div>
     <div class="piano-keys" id="pianoKeys" role="group" aria-label="Piano keys"></div>
     <p class="piano-status" id="pianoStatus" role="status">The piano is set to the Adungu Harp. Tap a key to hear it.</p>
+  </section>
+
+  <!-- VOCAL AD-LIBS & ULULATION -->
+  <section class="card" aria-label="Vocal ad-libs and ululation pad">
+    <h2>Vocal ad-libs &amp; ululation</h2>
+    <p class="sub">The human sparks that set a Ma’di chorus alight — celebration ululations, longo call-and-response shouts and rhythmic breaths, synthesized live in the studio. Tap a pad to drop one over your beat, in the studio key, through your effects. Perfect on chorus entries, transitions and the last bar before a drop.</p>
+    <div class="adlib-pads" id="adlibPads"></div>
+    <p class="fx-status" id="adlibStatus" role="status" style="margin-top:12px">Tap a pad — it plays once, over whatever is playing.</p>
+  </section>
+
+  <!-- PROVERB & SONG-THEME SPARK -->
+  <section class="card" aria-label="Proverb and song-theme generator">
+    <h2>Proverb &amp; song-theme spark</h2>
+    <p class="sub">Stuck for a song idea? Draw a Ma’di proverb, a theme — harvest, the Nile crossing, unity, resilience — and a Ma’ditii / English hook phrase to sing over any beat. Send the hook straight into your Song lyrics pad when one catches fire.</p>
+    <div class="proverb-box" id="proverbBox">
+      <p class="pv-mad" id="pvMad">Tap the button — a proverb, a theme and a hook are waiting.</p>
+      <p class="pv-en" id="pvEn"></p>
+      <p class="pv-theme" id="pvTheme"></p>
+      <p class="pv-hook" id="pvHook"></p>
+    </div>
+    <div class="section-actions" style="margin-top:0">
+      <button id="proverbBtn" class="btn btn-primary" type="button">✦ New proverb &amp; theme</button>
+      <button id="proverbHookBtn" class="btn" type="button" disabled>Add hook to lyrics pad</button>
+    </div>
+    <p class="fx-status" id="proverbStatus" role="status" style="margin-top:10px"></p>
   </section>
 
   <!-- IMPORT AUDIO -->
@@ -1066,6 +1137,13 @@ Till the drums fade away, make we dance, make we turn</textarea>
       <article><h3>Lead synth</h3><p>A bright saw lead riding an octave above the adungu, playing the same melody with an electronic edge. In the Madi Roots pack it softens into a mellow triangle tone.</p></article>
       <article><h3>Warm pad</h3><p>Soft chord tones that swell under the whole loop — each pad step sounds the chord of that part of the progression, filling the space between drums and melody.</p></article>
       <article><h3>Talking drum</h3><p>The drum that bends its pitch like a voice — squeezed up and released down as it plays. Here it answers the hand drum with rising and falling calls across the loop.</p></article>
+      <article><h3>O’di bowl lyre</h3><p>The Ma’di 5-string bowl lyre — river-turtle shell resonator and mobio hardwood arms, giving a dry, poetic pentatonic pluck for storytelling, courtship and harvest gatherings. Not the adungu: the o’di is its own instrument, and UNESCO lists it as heritage in need of urgent safeguarding.</p></article>
+      <article><h3>Kirikire tube fiddle</h3><p>A single-string bowed fiddle made from a hollowed trunk with python or goat skin and a sisal string — raw, vocal and raspy. It carries praise melodies and bridges the way a voice would.</p></article>
+      <article><h3>Kengere ceremonial drum</h3><p>The longest drum of the Mure ensemble, played by women alongside three companion drums played by men. In this kit it is the deep ceremonial floor under the beat — weight you feel before you hear it.</p></article>
+      <article><h3>Ma’di Winds &amp; Horns</h3><p>The bank that ignites Mure dances and festival celebrations — five distinct voices, each with its own row in the sequencer, plus the blended ensemble row: the ture and lobule wooden trumpets, the pewere flute, the oliko horn and the oluru flute. Breathy calls and bright stabs instead of generic synth brass.</p></article>
+      <article><h3>Lobule wooden trumpet</h3><p>The ture’s deeper partner — a long wooden trumpet with a hollow, low ceremonial voice. Where the ture calls bright and high, the lobule answers from below, the sound that grounds a Mure dance.</p></article>
+      <article><h3>Oliko horn</h3><p>A warm mid-register horn that answers on the fifth of the chord — the call-and-response voice between the trumpets and the flutes, made to carry across a festival ground.</p></article>
+      <article><h3>Oluru flute</h3><p>A soft, breathy flute that weaves a low, gentle line under the pewere’s sparkle — the quiet voice of the winds bank, heard at storytelling fires as much as at dances.</p></article>
     </div>
   </section>
 
@@ -1142,10 +1220,16 @@ var TRACKS=[
  {id:'talkdrum',name:'Talking Drum',short:'Talk',color:'var(--talk)',hex:'#4e7a3a',desc:'Bending pitch drum'},
  {id:'odi',name:'O’di Lyre',short:'O’di',color:'var(--odi)',hex:'#a05a2c',desc:'Ma’di 5-string bowl lyre — dry woody pluck',melodic:true},
  {id:'kirikire',name:'Kirikire Fiddle',short:'Kiri',color:'var(--kirikire)',hex:'#7c4a12',desc:'Tube fiddle — raw, raspy bowed line',melodic:true},
- {id:'windhorn',name:'Wind / Horn',short:'Horn',color:'var(--windhorn)',hex:'#b45309',desc:'Breathy ture / pewere horn calls & stabs'},
+ {id:'windhorn',name:'Ma’di Winds & Horns',short:'Winds',color:'var(--windhorn)',hex:'#b45309',desc:'The winds bank — breathy ture / lobule & pewere ensemble calls'},
  {id:'guitar',name:'Soukous Guitar',short:'Guitar',color:'var(--guitar)',hex:'#0e7490',desc:'Bright interlocking clean electric ostinato',melodic:true},
  {id:'chant',name:'Chant & Breath',short:'Chant',color:'var(--chant)',hex:'#9d2c4a',desc:'Group chants, ululation & rhythmic breath'},
- {id:'ambience',name:'River & Market',short:'Air',color:'var(--ambience)',hex:'#2f6f4f',desc:'Nile water, ferry air & distant market chatter'}
+ {id:'ambience',name:'River & Market',short:'Air',color:'var(--ambience)',hex:'#2f6f4f',desc:'Nile water, ferry air & distant market chatter'},
+ {id:'kengere',name:'Kengere Drum',short:'Kengere',color:'var(--kengere)',hex:'#5e2f1c',desc:'Long ceremonial Mure drum — the women’s bass drum'},
+ {id:'ture',name:'Ture Trumpet',short:'Ture',color:'var(--ture)',hex:'#c96a1e',desc:'Wooden trumpet (ture) — long, bright festival calls'},
+ {id:'pewere',name:'Pewere Flute',short:'Pewere',color:'var(--pewere)',hex:'#2f7d5f',desc:'Pewere flute — bright, sparkling dance calls an octave up',melodic:true},
+ {id:'lobule',name:'Lobule Trumpet',short:'Lobule',color:'var(--lobule)',hex:'#9a3412',desc:'Wooden trumpet (lobule) — deep, hollow ceremonial calls below the ture'},
+ {id:'oliko',name:'Oliko Horn',short:'Oliko',color:'var(--oliko)',hex:'#4d7c0f',desc:'Oliko horn — warm mid-register calls answering on the chord fifth'},
+ {id:'oluru',name:'Oluru Flute',short:'Oluru',color:'var(--oluru)',hex:'#0891b2',desc:'Oluru flute — soft, breathy low flute line under the pewere',melodic:true}
 ];
 function A(s){return s.split('').map(function(c){return c==='1'?1:0;});}
 var PRESETS=[
@@ -1251,7 +1335,7 @@ PRESETS.push(
 );
 /* ---------- Four Ma'di ceremonial & dance presets ----------
    Gayi Bounce, Kejua Circle, Mure Royal and Vuli War Chant — full
-   16-step patterns for all 21 instruments, authored to their spec:
+   16-step patterns authored to their spec (the later instrument generations are layered in below):
    Gayi's syncopated kick (1·4·7·11·14), continuous shaker and
    mgbiri accents (3·7·11·15); Kejua's rolling leri polyrhythm and
    agogo cycle (1·4·7·10·13); Mure Royal's regal leri pulse, bell
@@ -1273,6 +1357,113 @@ PRESETS.push(
   pat:{kick:A('1000100010001000'),hand:A('0010010000100100'),log:A('1001001010001000'),snare:A('0000100000001111'),shaker:A('1111111111111111'),hat:A('1111111111111111'),adungu:A('0000100000001000'),kalimba:A('0000000000000000'),bass:A('1000000100001001'),clave:A('0010001000100010'),agogo:A('1000000000001000'),subbass:A('1000100010001000'),lead:A('0000100000001000'),pad:A('1000000010000000'),talkdrum:A('0000001000000010'),odi:A('1000000010000000'),kirikire:A('1010101010101010'),windhorn:A('1000000000000000'),guitar:A('0000000000000000'),chant:A('1000100010001000'),ambience:A('0000000000000000')},
   mel:[0,3,0,5,3,0,3,5,0,3,0,5,7,5,3,0],bassN:[0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,1]}
 );
+/* ---------- Kengere + the Ma'di Winds bank on the existing grooves ----------
+   The kengere and the two dedicated wind voices (ture trumpet, pewere
+   flute) get authored patterns on every groove that predates them, the
+   same way the o'di generation was layered in: ceremonial weight on the
+   Roots grooves, dancefloor calls on the Modern ones, near-silence
+   where a groove is meant to stay bare. */
+var CULT_TRACK_DEFAULTS={kengere:'1000000010000000',ture:'0000000000000000',pewere:'0000000000000000'};
+var CULT_TRACK_OVERRIDES={
+ moyo:{ture:'1000000000000000',pewere:'0000001000000010'},
+ nimule:{kengere:'1000000000000000',pewere:'0001000000001000'},
+ adjumani:{kengere:'1000100010001000',ture:'0000100000001000',pewere:'0010001000100000'},
+ opari:{ture:'1000000010000000'},
+ juba:{pewere:'0000001000000000'},
+ sudan:{kengere:'1000001010000000',ture:'1000000000100000'},
+ kajokeji:{pewere:'0001000000010000'},
+ metu:{ture:'1000000000000000'},
+ laropi:{kengere:'1000000001000000',pewere:'0000000000001000'},
+ pageri:{ture:'1000000010000000'},
+ nileborder:{ture:'1000000010000000'},
+ dufile:{kengere:'1000100010001000',pewere:'0010000000100000'},
+ hiphop:{},
+ rnb:{kengere:'1000000000000000'},
+ awilo:{kengere:'1000100010001000',ture:'0000100000001000',pewere:'0001001000000000'},
+ reggae:{kengere:'0000000010000000'},
+ dancehall:{pewere:'0000001000000000'},
+ pop:{kengere:'1000100010001000'},
+ 'juba-piano':{kengere:'1000000010000010',pewere:'0000001000100000'},
+ 'nimule-lofi':{kengere:'1000000000000000'},
+ 'awilo-highlife':{kengere:'1000100010001000',ture:'0000100000001000',pewere:'0001000000010000'},
+ gayi:{kengere:'1001001000100100',ture:'1000000000000000',pewere:'0010001000100010'},
+ kejua:{ture:'1000000000000000'},
+ mure:{kengere:'1010000010100000',ture:'0000000000101110',pewere:'0000100000001000'},
+ vuli:{kengere:'1000100010001000',ture:'1000000000000000'}
+};
+PRESETS.forEach(function(p){
+ var ov=CULT_TRACK_OVERRIDES[p.id]||{};
+ for(var tid in CULT_TRACK_DEFAULTS){ if(!p.pat[tid])p.pat[tid]=A(ov[tid]||CULT_TRACK_DEFAULTS[tid]); }
+});
+/* ---------- Five traditional dance & storytelling presets ----------
+   Lubu, Jenyi, Ayije, Goliba and the O'di Fireplace — full 16-step
+   patterns for all 27 instruments (the lobule, oliko and oluru patterns are layered in below), flowing through Generate, the song
+   arrangement, stems, WAV/MP3 and MIDI exports and the Afro lyrics
+   generator like every other groove. */
+PRESETS.push(
+ {id:'lubu',name:'Lubu Dance',origin:'Pageri & Moyo · Ma’di',desc:'Women’s dance — the o’di bowl lyre leads, intricate buoyant steps underneath, the kengere heartbeat below and communal vocal refrains answering around the circle.',bpm:108,blend:30,key:43,chords:'G — Em — C — D',
+  pat:{kick:A('1000000010000000'),hand:A('0010010000100100'),log:A('1001001001001000'),snare:A('0000100000001000'),shaker:A('1011101110111011'),hat:A('0010001000100010'),adungu:A('1010010110100100'),kalimba:A('0001001000010010'),bass:A('1000000010000010'),clave:A('0010001000100010'),agogo:A('1001001001001000'),subbass:A('1000000010000000'),lead:A('0000000000000000'),pad:A('1000000010000000'),talkdrum:A('0010001000100000'),odi:A('1011010010110100'),kirikire:A('0000001000000000'),windhorn:A('1000000000000000'),guitar:A('0000000000000000'),chant:A('0000100100001001'),ambience:A('0000000000000000'),kengere:A('1000000010000000'),ture:A('1000000000000000'),pewere:A('0010001000100100')},
+  mel:[0,2,4,5,4,2,4,2,0,2,4,5,4,2,1,0],bassN:[0,0,0,0,0,0,0,0,-4,0,0,0,-2,0,0,0]},
+ {id:'jenyi',name:'Jenyi Dirge',origin:'Ma’di Heartland · Memorial',desc:'Memorial & dirge groove — deep, solemn and slow-burning. O’di and Mure accompaniment honour elders and ancestors; made for cinematic, reflective tracks and spoken tributes.',bpm:72,blend:15,key:50,chords:'Dm — B♭ — Gm — A',
+  pat:{kick:A('1000000000000000'),hand:A('0000001000000000'),log:A('1000000010000000'),snare:A('0000000000000000'),shaker:A('1000000010000000'),hat:A('0000000000000000'),adungu:A('1000001000100000'),kalimba:A('0000000000001000'),bass:A('1000000010000000'),clave:A('0000000000000000'),agogo:A('1000000000000000'),subbass:A('1000000010000000'),lead:A('0000000000000000'),pad:A('1000000010000000'),talkdrum:A('0000000000100000'),odi:A('1000010010000100'),kirikire:A('0010000000100000'),windhorn:A('1000000010000000'),guitar:A('0000000000000000'),chant:A('0000000010000000'),ambience:A('1010000010100000'),kengere:A('1000000010000000'),ture:A('1000000010000000'),pewere:A('0000000000000000')},
+  mel:[0,0,1,0,2,0,1,0,0,0,1,0,2,1,0,0],bassN:[0,0,0,0,0,0,0,0,0,0,0,0,-2,0,0,0]},
+ {id:'ayije',name:'Ayije Groove',origin:'Moyo & Adjumani · Ma’di',desc:'Contemporary-traditional celebration — traditional percussion pockets under modern upbeat dance energy, a Moyo–Adjumani dancefloor favourite with bright pewere calls riding on top.',bpm:116,blend:62,key:41,chords:'F — Dm — B♭ — C',
+  pat:{kick:A('1000100010010000'),hand:A('0010001000100010'),log:A('1000100100010010'),snare:A('0000100000001000'),shaker:A('1110111011101110'),hat:A('1010101010101010'),adungu:A('1010101010101001'),kalimba:A('0101010001010100'),bass:A('1010001010100001'),clave:A('0010001000100010'),agogo:A('1000100010001000'),subbass:A('1000100010001000'),lead:A('0000010000000100'),pad:A('1000000010000000'),talkdrum:A('0010001000100010'),odi:A('1000100010001000'),kirikire:A('0000000000000000'),windhorn:A('0000100000001000'),guitar:A('1001001010010010'),chant:A('0000100000001000'),ambience:A('0000000000000000'),kengere:A('1000100010001000'),ture:A('0000100000001000'),pewere:A('0010010001001000')},
+  mel:[0,4,2,4,5,4,2,4,0,4,2,4,5,4,2,0],bassN:[0,0,-2,0,0,0,3,0,0,0,-2,0,5,0,0,0]},
+ {id:'goliba',name:'Goliba Groove',origin:'Adjumani & Juba · Ma’di',desc:'Contemporary-traditional celebration from the Adjumani–Juba road — driving drums, interlocking guitar, ture stabs and a chorus-ready chant pocket built for the dancefloor.',bpm:120,blend:68,key:45,chords:'A — F♯m — D — E',
+  pat:{kick:A('1000100010001000'),hand:A('0010010000100100'),log:A('1001001010010000'),snare:A('0000100000001001'),shaker:A('1011101110111011'),hat:A('1110111011101110'),adungu:A('1001001010010010'),kalimba:A('1010001010100010'),bass:A('1010101010010100'),clave:A('0010001000100010'),agogo:A('1000001010000010'),subbass:A('1010001010100000'),lead:A('0010001000100100'),pad:A('1000000010000000'),talkdrum:A('0010010000100100'),odi:A('1000100010010000'),kirikire:A('0000000000000000'),windhorn:A('0000100000001000'),guitar:A('1011010110110101'),chant:A('0000100100001000'),ambience:A('0000000000000000'),kengere:A('1000100010001000'),ture:A('1000000000100000'),pewere:A('0001001000100000')},
+  mel:[4,4,2,4,0,2,4,2,4,5,4,2,1,2,0,0],bassN:[0,0,0,7,0,0,12,0,0,0,5,0,0,7,0,0]},
+ {id:'fireplace',name:'O’di Fireplace',origin:'Pageri · Ma’di',desc:'O’di Fireplace Storytelling (Unplugged) — solo o’di pentatonic plucks by the fire, subtle kirikire swells and warm night air. Stripped back for spoken word, ballads and elders’ stories.',bpm:84,blend:12,key:48,chords:'C — Am — F — G',
+  pat:{kick:A('0000000000000000'),hand:A('0000001000000010'),log:A('1000000000000000'),snare:A('0000000000000000'),shaker:A('1000100010001000'),hat:A('0000000000000000'),adungu:A('0000100000001000'),kalimba:A('0000000000000000'),bass:A('1000000010000000'),clave:A('0000000000000000'),agogo:A('0000000000000000'),subbass:A('1000000010000000'),lead:A('0000000000000000'),pad:A('1000000010000000'),talkdrum:A('0000000000000000'),odi:A('1011010010110101'),kirikire:A('0010000000100000'),windhorn:A('0000000000000000'),guitar:A('0000000000000000'),chant:A('0000000000000000'),ambience:A('1010101010101010'),kengere:A('0000000000000000'),ture:A('0000000000000000'),pewere:A('0000000000000000')},
+  mel:[0,1,2,4,2,1,0,1,2,4,5,4,2,1,0,0],bassN:[0,0,0,0,0,0,0,0,-4,0,0,0,-2,0,0,0]}
+);
+/* ---------- Lobule, Oliko & Oluru on every groove ----------
+   The three voices that complete the Ma'di Winds & Horns bank.
+   Until now the lobule was folded into the ture row and the oliko
+   and oluru were folded into the pewere row, so none of them could
+   be played, muted, exported or heard on its own. Each now has its
+   own authored pattern on all 30 grooves: the lobule answers the
+   ture an octave below on ceremonial and Roots grooves, the oliko
+   calls on the chord fifth in the dance grooves, and the oluru
+   weaves its soft flute line under the pewere — near-silence where
+   a groove is meant to stay bare (Jenyi, the Fireplace). */
+var WINDS2_DEFAULTS={lobule:'1000000000000000',oliko:'0000000000000000',oluru:'0000001000000000'};
+var WINDS2_OVERRIDES={
+ moyo:{lobule:'1000000000000000',oluru:'0000100000001000'},
+ nimule:{oluru:'0001000000010000'},
+ adjumani:{lobule:'0000100000001000',oliko:'0010001000100000',oluru:'0001001000100000'},
+ opari:{lobule:'1000000000000000',oluru:'0000100000001000'},
+ juba:{oliko:'0000001000000000',oluru:'0000001000100000'},
+ sudan:{lobule:'1000000000100000',oliko:'0000100000001000',oluru:'0000001000000000'},
+ kajokeji:{oliko:'0001000000010000',oluru:'0010001000100000'},
+ metu:{lobule:'1000000000000000',oluru:'0000001000000000'},
+ laropi:{oliko:'0000100000000000',oluru:'0000000000001000'},
+ pageri:{lobule:'1000000000000000',oluru:'0000100000001000'},
+ nileborder:{lobule:'1000000010000000',oliko:'0000001000000000'},
+ dufile:{lobule:'1000100010001000',oliko:'0010001000100000',oluru:'0001001000100000'},
+ hiphop:{lobule:'1000000000000000',oliko:'0000000000000000',oluru:'0000001000000000'},
+ rnb:{lobule:'1000000000000000',oluru:'0001000000001000'},
+ awilo:{lobule:'0000100000001000',oliko:'0010001000100010',oluru:'0001001000100000'},
+ reggae:{oliko:'0000100000001000',oluru:'0000001000000000'},
+ dancehall:{oliko:'0000001000100000',oluru:'0001000001000000'},
+ pop:{oliko:'0010001000100000',oluru:'0001001000010000'},
+ 'juba-piano':{oliko:'0000001000100000',oluru:'0001001000100000'},
+ 'nimule-lofi':{lobule:'1000000000000000',oluru:'0001000000010000'},
+ 'awilo-highlife':{lobule:'0000100000001000',oliko:'0001001000100000',oluru:'0001001000100000'},
+ gayi:{lobule:'1000000000000000',oliko:'0010001000100010',oluru:'0001000010000100'},
+ kejua:{lobule:'1000000010000000',oluru:'0010001000100010'},
+ mure:{lobule:'1000000000101110',oliko:'0000100000001000',oluru:'0000001000000000'},
+ vuli:{lobule:'1000000000000000',oliko:'1000000010000000',oluru:'0000000000000000'},
+ lubu:{lobule:'1000000000000000',oliko:'0000100000001000',oluru:'0010001000100100'},
+ jenyi:{lobule:'1000000000000000',oliko:'0000000000000000',oluru:'0000001000000000'},
+ ayije:{lobule:'0000100000001000',oliko:'0010010001001000',oluru:'0001001000100000'},
+ goliba:{lobule:'1000000000100000',oliko:'0001001000100000',oluru:'0001001000100000'},
+ fireplace:{lobule:'0000000000000000',oliko:'0000000000000000',oluru:'0000000000100000'}
+};
+PRESETS.forEach(function(p){
+ var ov=WINDS2_OVERRIDES[p.id]||{};
+ for(var tid in WINDS2_DEFAULTS){ if(!p.pat[tid])p.pat[tid]=A(ov[tid]||WINDS2_DEFAULTS[tid]); }
+});
 var state={preset:PRESETS[0],pattern:{},mel:[],bassN:[],muted:{},bpm:92,playing:false,blend:50,scale:'pentatonic',prog:'classic',pack:'classic'};
 /* ---------- Velocity accents ----------
    Every step of every instrument carries a velocity multiplier:
@@ -1307,7 +1498,9 @@ var PACK_TWEAKS={
   clave:{fMul:0.85,decMul:1.15}, agogo:{fMul:0.94,decMul:1.2,peakMul:0.9},
   subbass:{decMul:1.25}, lead:{decMul:1.15,peakMul:0.88}, pad:{decMul:1.25,peakMul:0.95}, talkdrum:{fMul:0.92,decMul:1.2},
   odi:{decMul:1.3,peakMul:0.95}, kirikire:{decMul:1.25,peakMul:0.9}, windhorn:{decMul:1.2,peakMul:0.9},
-  guitar:{decMul:1.15,peakMul:0.9}, chant:{decMul:1.15,noiseMul:0.7}, ambience:{decMul:1.3,noiseMul:0.7}
+  guitar:{decMul:1.15,peakMul:0.9}, chant:{decMul:1.15,noiseMul:0.7}, ambience:{decMul:1.3,noiseMul:0.7},
+  kengere:{decMul:1.3,peakMul:0.95}, ture:{decMul:1.25,peakMul:0.9}, pewere:{decMul:1.2,peakMul:0.9},
+  lobule:{decMul:1.35,peakMul:0.92}, oliko:{decMul:1.25,peakMul:0.9}, oluru:{decMul:1.3,peakMul:0.9}
  },
  modern:{
   kick:{fMul:1.1,decMul:0.85,peakMul:1.05,noiseMul:1.3}, hand:{noiseMul:1.3,decMul:0.9}, log:{fMul:1.08,decMul:0.9},
@@ -1316,7 +1509,9 @@ var PACK_TWEAKS={
   clave:{fMul:1.15,decMul:0.9}, agogo:{fMul:1.06,decMul:0.95},
   subbass:{decMul:0.95,peakMul:1.05}, lead:{decMul:0.9,peakMul:1.05}, pad:{decMul:0.95}, talkdrum:{fMul:1.1,decMul:0.9},
   odi:{decMul:0.9,peakMul:1.05}, kirikire:{decMul:0.9,peakMul:1.05}, windhorn:{decMul:0.95,peakMul:1.05},
-  guitar:{decMul:0.9,peakMul:1.05}, chant:{decMul:0.9,noiseMul:1.4}, ambience:{decMul:0.9,noiseMul:1.2}
+  guitar:{decMul:0.9,peakMul:1.05}, chant:{decMul:0.9,noiseMul:1.4}, ambience:{decMul:0.9,noiseMul:1.2},
+  kengere:{decMul:0.95,peakMul:1.05}, ture:{decMul:0.95,peakMul:1.05}, pewere:{decMul:0.9,peakMul:1.05},
+  lobule:{decMul:0.9,peakMul:1.05}, oliko:{decMul:0.9,peakMul:1.05}, oluru:{decMul:0.85,peakMul:1.05}
  }
 };
 function pk(track){
@@ -1584,6 +1779,7 @@ function loadPreset(p){
  state.scale='pentatonic'; state.prog='classic';
  state.bassAuthored=p.bassN.slice(); if(state.bassCounter)state.bassN=counterBassFrom(state.bassAuthored);
  var ssEl=document.getElementById('scaleSel'); if(ssEl)ssEl.value='pentatonic';
+ if(typeof odiLock!=='undefined'&&odiLock){ state.scale='odi'; if(ssEl)ssEl.value='odi'; }
  var psEl=document.getElementById('progSel'); if(psEl)psEl.value='classic';
  if(typeof p.blend==='number'){state.blend=p.blend;applyBlend();}
  document.getElementById('nowPreset').textContent=p.name; updateTheoryUI();
@@ -1610,8 +1806,8 @@ function toggleFavGroove(id){
  saveFavGrooves(); renderGrooves();
 }
 var GROOVE_CATS={
- roots:['moyo','opari','pageri','metu','sudan','nileborder','laropi','nimule','kejua','mure'],
- modern:['juba','dufile','adjumani','awilo','dancehall','pop','vuli'],
+ roots:['moyo','opari','pageri','metu','sudan','nileborder','laropi','nimule','kejua','mure','lubu','jenyi','fireplace'],
+ modern:['juba','dufile','adjumani','awilo','dancehall','pop','vuli','ayije','goliba'],
  fusion:['kajokeji','hiphop','rnb','reggae','juba-piano','nimule-lofi','awilo-highlife','gayi']
 };
 var grooveFilter='all';
@@ -1642,7 +1838,9 @@ function renderGrooves(){
   star.title=isFavGroove(p.id)?('Remove '+p.name+' from favorites'):('Make '+p.name+' a favorite');
   star.setAttribute('aria-label',star.title); star.setAttribute('aria-pressed',isFavGroove(p.id)?'true':'false');
   star.addEventListener('click',function(ev){ ev.stopPropagation(); var wasFav=isFavGroove(p.id); toggleFavGroove(p.id); toast(wasFav?(p.name+' removed from favorites'):(p.name+' starred — it jumps to the front of the grid')); });
-  wrap.appendChild(b); wrap.appendChild(star);
+  var lb=document.createElement('button');lb.type='button';lb.className='lore-btn groove-lore-btn';lb.textContent='i';lb.title='Dance lore: '+p.name;lb.setAttribute('aria-label','About the '+p.name+' dance');
+  lb.addEventListener('click',function(ev){ ev.stopPropagation(); showGrooveLore(p.id); });
+  wrap.appendChild(b); wrap.appendChild(star); wrap.appendChild(lb);
   presetsEl.appendChild(wrap);
  });
  if(grooveCountEl){
@@ -1692,7 +1890,9 @@ function renderSeq(){
   lab.querySelector('.full').textContent=t.name; lab.querySelector('.short').textContent=t.short||t.name;
   var m=document.createElement('button');m.type='button';m.className='mute'+(state.muted[t.id]?' off':'');m.textContent='M';m.title='Mute '+t.name;m.setAttribute('aria-label','Mute '+t.name);
   m.addEventListener('click',function(){state.muted[t.id]=!state.muted[t.id];m.classList.toggle('off',state.muted[t.id]);});
-  lab.appendChild(m); row.appendChild(lab);
+  var ib=document.createElement('button');ib.type='button';ib.className='lore-btn';ib.textContent='i';ib.title='Lore: '+t.name;ib.setAttribute('aria-label','About '+t.name);
+  ib.addEventListener('click',function(){showTrackLore(t.id);});
+  lab.appendChild(ib); lab.appendChild(m); row.appendChild(lab);
   for(var s=0;s<16;s++){
    (function(track,step){
     var btn=document.createElement('button');btn.type='button';btn.className='step'+(state.pattern[track.id][step]?' on':'')+(step%4===0?' beat-start':'')+(state.pattern[track.id][step]?velClassOf(velOf(track.id,step)):'');btn.dataset.track=track.id;btn.dataset.step=step;
@@ -1852,7 +2052,8 @@ var SCALES={
  pentatonic:{name:'Pentatonic',intervals:[0,2,4,7,9]},
  major:{name:'Major',intervals:[0,2,4,5,7,9,11]},
  minor:{name:'Minor',intervals:[0,2,3,5,7,8,10]},
- arabic:{name:'Arabic (Hijaz)',intervals:[0,1,4,5,7,8,10]}
+ arabic:{name:'Arabic (Hijaz)',intervals:[0,1,4,5,7,8,10]},
+ odi:{name:'O’di Pentatonic',intervals:[0,2,4,7,9]}
 };
 var NOTE_NAMES=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
 var PROGS=[
@@ -1911,6 +2112,7 @@ function updateTheoryUI(){
   });
  }
  renderPiano();
+ if(typeof updateOdiUI==='function')updateOdiUI();
 }
 /* When the progression (or the mode behind it) changes, shift the
    stored bassline by the chord-root movement and transpose the melody
@@ -2053,6 +2255,51 @@ function playTrack(ctx,dest,t,track,step,vel){
    /* River & market air: a long low water swell with distant chatter
       sparkle — ear candy that sits under the groove, never on top. */
    noise(ctx,out,t,0.5,'lowpass',520*P.noiseMul,0.12*P.peakMul,0.5*P.decMul); noise(ctx,out,t,0.22,'bandpass',1500*P.noiseMul,0.05*P.peakMul,0.22*P.decMul);
+ }
+ if(track==='kengere'){
+   /* Kengere: the long ceremonial drum — the deepest voice of the
+      Mure ensemble, played by women alongside the men's companion
+      drums. A slow-falling skin thump with real low-end weight:
+      sub sine drop, shell knock and a soft skin-noise edge. */
+   tone(ctx,out,t,'sine',96*P.fMul,34*P.fMul,0.85*P.decMul,1.0*P.peakMul); tone(ctx,out,t,'sine',150*P.fMul,70*P.fMul,0.3*P.decMul,0.3*P.peakMul); noise(ctx,out,t,0.09,'lowpass',420*P.noiseMul,0.3*P.peakMul,0.09);
+ }
+ if(track==='ture'){
+   /* Ture / lobule wooden trumpet: a long, breathy ceremonial call
+      on the chord root — reed body, soft upper harmonic and real
+      breath at the attack, the sound that opens a Mure dance. */
+   var tg=Math.floor((step%16)/4); var tf=midiFreq(rootMidi()+12+progSemis()[tg])*P.fMul;
+   tone(ctx,out,t,'sawtooth',tf,null,0.95*P.decMul,0.13*P.peakMul); tone(ctx,out,t,'triangle',tf,null,0.95*P.decMul,0.3*P.peakMul); tone(ctx,out,t,'sine',tf*2,null,0.6*P.decMul,0.08*P.peakMul); noise(ctx,out,t,0.4,'bandpass',640*P.noiseMul,0.12*P.peakMul,0.4*P.decMul);
+ }
+ if(track==='pewere'){
+   /* Pewere flute: the bright top voice of the winds bank — quick
+      calls an octave up, answering the melody line a few steps
+      later, made to ignite the circle. */
+   var pdeg=state.mel[(step+5)%16]||0; var pf=midiFreq(rootMidi()+24+scaleSemi(pdeg))*P.fMul;
+   tone(ctx,out,t,'sine',pf,null,0.34*P.decMul,0.34*P.peakMul); tone(ctx,out,t,'triangle',pf*2,null,0.16*P.decMul,0.07*P.peakMul); noise(ctx,out,t,0.12,'bandpass',2100*P.noiseMul,0.06*P.peakMul,0.12);
+ }
+ if(track==='lobule'){
+   /* Lobule wooden trumpet: the ture's deeper partner — the same
+      chord-root ceremonial call an octave below, hollower and
+      longer, with a low breath roar under it. Where the ture
+      opens the dance bright, the lobule grounds it. */
+   var lg=Math.floor((step%16)/4); var lf2=midiFreq(rootMidi()+progSemis()[lg])*P.fMul;
+   tone(ctx,out,t,'triangle',lf2,null,1.15*P.decMul,0.36*P.peakMul); tone(ctx,out,t,'sine',lf2*2,null,0.7*P.decMul,0.09*P.peakMul); tone(ctx,out,t,'square',lf2,null,0.5*P.decMul,0.045*P.peakMul); noise(ctx,out,t,0.5,'bandpass',430*P.noiseMul,0.13*P.peakMul,0.5*P.decMul);
+ }
+ if(track==='oliko'){
+   /* Oliko horn: a warm, reedy mid-register horn that answers the
+      trumpets on the fifth of the chord — shorter and rounder
+      than a ture call, built for call-and-response. */
+   var og=Math.floor((step%16)/4); var of3=midiFreq(rootMidi()+12+progSemis()[og]+7)*P.fMul;
+   tone(ctx,out,t,'sawtooth',of3,null,0.6*P.decMul,0.14*P.peakMul); tone(ctx,out,t,'triangle',of3,null,0.62*P.decMul,0.24*P.peakMul); tone(ctx,out,t,'sine',of3*2,null,0.3*P.decMul,0.06*P.peakMul); noise(ctx,out,t,0.18,'bandpass',1250*P.noiseMul,0.08*P.peakMul,0.18);
+ }
+ if(track==='oluru'){
+   /* Oluru flute: the soft under-voice of the winds bank — a
+      breathy sine flute an octave below the pewere, gliding up
+      into its note and weaving its own line through the melody
+      (it reads the melody seven steps on, so it never doubles
+      the pewere). */
+   var udeg=state.mel[(step+7)%16]||0; var uf=midiFreq(rootMidi()+12+scaleSemi(udeg))*P.fMul;
+   tone(ctx,out,t,'sine',uf*0.97,uf,0.52*P.decMul,0.3*P.peakMul); tone(ctx,out,t,'sine',uf*2,null,0.22*P.decMul,0.05*P.peakMul); noise(ctx,out,t,0.24,'bandpass',2600*P.noiseMul,0.07*P.peakMul,0.24*P.decMul);
  }
 }
 /* ---------- Producer tag ---------- */
@@ -2671,6 +2918,12 @@ document.getElementById('generateBtn').addEventListener('click',function(){
  state.pattern.guitar=Array.from({length:16},function(){return rnd(0.3);});
  state.pattern.chant=Array.from({length:16},function(_,i){return rnd(i===4||i===12?0.7:0.08);});
  state.pattern.ambience=Array.from({length:16},function(_,i){return rnd(i%4===0?0.35:0.1);});
+ state.pattern.kengere=Array.from({length:16},function(_,i){return rnd(i%4===0?0.8:0.1);});
+ state.pattern.ture=Array.from({length:16},function(_,i){return rnd(i%8===0?0.55:0.04);});
+ state.pattern.pewere=Array.from({length:16},function(_,i){return rnd(i%4===2?0.4:0.08);});
+ state.pattern.lobule=Array.from({length:16},function(_,i){return rnd(i%8===0?0.5:0.03);});
+ state.pattern.oliko=Array.from({length:16},function(_,i){return rnd(i%4===2?0.35:0.05);});
+ state.pattern.oluru=Array.from({length:16},function(_,i){return rnd(i%4===2?0.3:0.06);});
  state.mel=Array.from({length:16},function(){return Math.floor(Math.random()*6);});
  state.bassN=Array.from({length:16},function(_,i){return progSemis()[Math.floor(i/4)]+[0,0,0,7,12][Math.floor(Math.random()*5)];});
  state.bassAuthored=state.bassN.slice(); if(state.bassCounter)state.bassN=counterBassFrom(state.bassAuthored);
@@ -2846,6 +3099,12 @@ function jsRenderPlan(segments,noTag){
   if(track==='guitar'){var gdeg2=sg.mel[(step+1)%16]||0;var gf2=midiFreq(rootMidi()+24+scaleSemi(gdeg2))*P.fMul;addTone(t,'triangle',gf2,null,0.17*P.decMul,0.3*P.peakMul);addTone(t,'sine',gf2*2,null,0.09*P.decMul,0.1*P.peakMul);addNoise(t,'highpass',3200*P.noiseMul,0.02,0.07*P.peakMul,0.02);}
   if(track==='chant'){var cf2=midiFreq(rootMidi()+((step%8)<4?0:7))*P.fMul;addTone(t,'sawtooth',cf2,null,0.14*P.decMul,0.12*P.peakMul);addTone(t,'square',cf2*1.5,null,0.1,0.045*P.peakMul);addNoise(t,'bandpass',1150*P.noiseMul,0.1,0.2*P.peakMul,0.1*P.decMul);}
   if(track==='ambience'){addNoise(t,'lowpass',520*P.noiseMul,0.5,0.12*P.peakMul,0.5*P.decMul);addNoise(t,'bandpass',1500*P.noiseMul,0.22,0.05*P.peakMul,0.22*P.decMul);}
+  if(track==='kengere'){addTone(t,'sine',96*P.fMul,34*P.fMul,0.85*P.decMul,1.0*P.peakMul);addTone(t,'sine',150*P.fMul,70*P.fMul,0.3*P.decMul,0.3*P.peakMul);addNoise(t,'lowpass',420*P.noiseMul,0.09,0.3*P.peakMul,0.09);}
+  if(track==='ture'){var tg3=Math.floor((step%16)/4);var tf3=midiFreq(rootMidi()+12+progSemis()[tg3])*P.fMul;addTone(t,'sawtooth',tf3,null,0.95*P.decMul,0.13*P.peakMul);addTone(t,'triangle',tf3,null,0.95*P.decMul,0.3*P.peakMul);addTone(t,'sine',tf3*2,null,0.6*P.decMul,0.08*P.peakMul);addNoise(t,'bandpass',640*P.noiseMul,0.4,0.12*P.peakMul,0.4*P.decMul);}
+  if(track==='pewere'){var pdeg2=sg.mel[(step+5)%16]||0;var pf3=midiFreq(rootMidi()+24+scaleSemi(pdeg2))*P.fMul;addTone(t,'sine',pf3,null,0.34*P.decMul,0.34*P.peakMul);addTone(t,'triangle',pf3*2,null,0.16*P.decMul,0.07*P.peakMul);addNoise(t,'bandpass',2100*P.noiseMul,0.12,0.06*P.peakMul,0.12);}
+  if(track==='lobule'){var lg2=Math.floor((step%16)/4);var lf3=midiFreq(rootMidi()+progSemis()[lg2])*P.fMul;addTone(t,'triangle',lf3,null,1.15*P.decMul,0.36*P.peakMul);addTone(t,'sine',lf3*2,null,0.7*P.decMul,0.09*P.peakMul);addTone(t,'square',lf3,null,0.5*P.decMul,0.045*P.peakMul);addNoise(t,'bandpass',430*P.noiseMul,0.5,0.13*P.peakMul,0.5*P.decMul);}
+  if(track==='oliko'){var og2=Math.floor((step%16)/4);var of4=midiFreq(rootMidi()+12+progSemis()[og2]+7)*P.fMul;addTone(t,'sawtooth',of4,null,0.6*P.decMul,0.14*P.peakMul);addTone(t,'triangle',of4,null,0.62*P.decMul,0.24*P.peakMul);addTone(t,'sine',of4*2,null,0.3*P.decMul,0.06*P.peakMul);addNoise(t,'bandpass',1250*P.noiseMul,0.18,0.08*P.peakMul,0.18);}
+  if(track==='oluru'){var udeg2=sg.mel[(step+7)%16]||0;var uf2=midiFreq(rootMidi()+12+scaleSemi(udeg2))*P.fMul;addTone(t,'sine',uf2*0.97,uf2,0.52*P.decMul,0.3*P.peakMul);addTone(t,'sine',uf2*2,null,0.22*P.decMul,0.05*P.peakMul);addNoise(t,'bandpass',2600*P.noiseMul,0.24,0.07*P.peakMul,0.24*P.decMul);}
  }
  /* Producer tag at the very start, before the beat drops */
  if(tagEnabled&&!noTag){
@@ -3068,7 +3327,7 @@ if(stemMp3Btn)stemMp3Btn.addEventListener('click',function(){startStemExport('mp
    and bass become pitched notes on their own channels/tracks, using the
    exact same key/scale/chord math as playback and the audio exports,
    at the current tempo, swing and chosen export length. */
-var MIDI_DRUM_NOTES={kick:36,hand:63,log:60,snare:39,shaker:70,hat:42,clave:75,talkdrum:61,ambience:82};
+var MIDI_DRUM_NOTES={kick:36,hand:63,log:60,snare:39,shaker:70,hat:42,clave:75,talkdrum:61,ambience:82,kengere:35};
 function midiClampNote(n){ return Math.max(0,Math.min(127,Math.round(n))); }
 function midiVarLen(v){
  var bytes=[v&0x7F]; v>>=7;
@@ -3095,7 +3354,7 @@ function buildMidiFile(){
  var swing=parseInt(document.getElementById('swing').value,10)/100;
  function tickOf(absStep){ var s=absStep%16; return absStep*STEP + (s%2===1 ? Math.round(swing*STEP) : 0); }
  var root=rootMidi();
- var drumEv=[], adunguEv=[], kalimbaEv=[], bassEv=[], subEv=[], leadEv=[], padEv=[], odiEv=[], kiriEv=[], guitarEv=[], hornEv=[], chantEv=[];
+ var drumEv=[], adunguEv=[], kalimbaEv=[], bassEv=[], subEv=[], leadEv=[], padEv=[], odiEv=[], kiriEv=[], guitarEv=[], hornEv=[], chantEv=[], tureEv=[], pewereEv=[], lobuleEv=[], olikoEv=[], oluruEv=[];
  function pushNote(list,tick,chan,note,vel,dur){
   list.push({tick:tick,bytes:[0x90|chan,note,vel]});
   list.push({tick:tick+dur,bytes:[0x80|chan,note,64]});
@@ -3124,6 +3383,16 @@ function buildMidiFile(){
     pushNote(guitarEv,tk,8,midiClampNote(root+24+scaleSemi(state.mel[(s+1)%16]||0)),V(88),STEP/2);
    }else if(tr.id==='windhorn'){
     pushNote(hornEv,tk,10,midiClampNote(root+12+progSemis()[Math.floor(s/4)]),V(86),STEP*3);
+   }else if(tr.id==='ture'){
+    pushNote(tureEv,tk,12,midiClampNote(root+12+progSemis()[Math.floor(s/4)]),V(88),STEP*3);
+   }else if(tr.id==='pewere'){
+    pushNote(pewereEv,tk,13,midiClampNote(root+24+scaleSemi(state.mel[(s+5)%16]||0)),V(90),STEP);
+   }else if(tr.id==='lobule'){
+    pushNote(lobuleEv,tk,14,midiClampNote(root+progSemis()[Math.floor(s/4)]),V(92),STEP*4);
+   }else if(tr.id==='oliko'){
+    pushNote(olikoEv,tk,15,midiClampNote(root+12+progSemis()[Math.floor(s/4)]+7),V(86),STEP*2);
+   }else if(tr.id==='oluru'){
+    pushNote(oluruEv,tk,13,midiClampNote(root+12+scaleSemi(state.mel[(s+7)%16]||0)),V(88),STEP);
    }else if(tr.id==='chant'){
     pushNote(chantEv,tk,11,midiClampNote(root+((s%8)<4?0:7)),V(92),STEP/2);
    }else if(tr.id==='pad'){
@@ -3138,7 +3407,7 @@ function buildMidiFile(){
   });
  }
  function byTick(x,y){ return x.tick-y.tick; }
- drumEv.sort(byTick); adunguEv.sort(byTick); kalimbaEv.sort(byTick); bassEv.sort(byTick); subEv.sort(byTick); leadEv.sort(byTick); padEv.sort(byTick); odiEv.sort(byTick); kiriEv.sort(byTick); guitarEv.sort(byTick); hornEv.sort(byTick); chantEv.sort(byTick);
+ drumEv.sort(byTick); adunguEv.sort(byTick); kalimbaEv.sort(byTick); bassEv.sort(byTick); subEv.sort(byTick); leadEv.sort(byTick); padEv.sort(byTick); odiEv.sort(byTick); kiriEv.sort(byTick); guitarEv.sort(byTick); hornEv.sort(byTick); chantEv.sort(byTick); tureEv.sort(byTick); pewereEv.sort(byTick); lobuleEv.sort(byTick); olikoEv.sort(byTick); oluruEv.sort(byTick);
  var beatTitle=(document.getElementById('beatName').value||'My Madi Beat').trim()||'My Madi Beat';
  var tempoUs=Math.round(60000000/state.bpm);
  var conductor=[
@@ -3158,6 +3427,11 @@ function buildMidiFile(){
  if(guitarEv.length)tracks.push(midiTrackChunk([{tick:0,bytes:[0xC8,27]}].concat(guitarEv),'Soukous Guitar'));
  if(hornEv.length)tracks.push(midiTrackChunk([{tick:0,bytes:[0xCA,60]}].concat(hornEv),'Wind Horn'));
  if(chantEv.length)tracks.push(midiTrackChunk([{tick:0,bytes:[0xCB,52]}].concat(chantEv),'Chant and Breath'));
+ if(tureEv.length)tracks.push(midiTrackChunk([{tick:0,bytes:[0xCC,60]}].concat(tureEv),'Ture Trumpet'));
+ if(pewereEv.length)tracks.push(midiTrackChunk([{tick:0,bytes:[0xCD,73]}].concat(pewereEv),'Pewere Flute'));
+ if(lobuleEv.length)tracks.push(midiTrackChunk([{tick:0,bytes:[0xCE,58]}].concat(lobuleEv),'Lobule Trumpet'));
+ if(olikoEv.length)tracks.push(midiTrackChunk([{tick:0,bytes:[0xCF,60]}].concat(olikoEv),'Oliko Horn'));
+ if(oluruEv.length)tracks.push(midiTrackChunk([{tick:0,bytes:[0xCD,75]}].concat(oluruEv),'Oluru Flute'));
  var ntrk=tracks.length;
  var bytes=[0x4D,0x54,0x68,0x64,0,0,0,6,0,1,(ntrk>>>8)&0xFF,ntrk&0xFF,(PPQ>>>8)&0xFF,PPQ&0xFF];
  tracks.forEach(function(t){ bytes=bytes.concat(t); });
@@ -3176,7 +3450,7 @@ if(exportMidiBtn)exportMidiBtn.addEventListener('click',function(){
   var url=URL.createObjectURL(blob);
   var a=document.createElement('a'); a.href=url; a.download=name+'.mid'; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function(){URL.revokeObjectURL(url);},60000);
-  status.textContent='Downloaded '+name+'.mid — '+bars+' bars at '+state.bpm+' BPM, '+built.trackCount+' tracks (drums on channel 10, adungu, kalimba, bass, sub bass, lead synth, warm pad, o’di lyre, kirikire, soukous guitar, wind horn and chant as notes and chords in your key and scale, with your velocity accents written into the note velocities). Open it in BandLab or FL Studio Mobile and put your own sounds on each track.';
+  status.textContent='Downloaded '+name+'.mid — '+bars+' bars at '+state.bpm+' BPM, '+built.trackCount+' tracks (drums on channel 10, adungu, kalimba, bass, sub bass, lead synth, warm pad, o’di lyre, kirikire, soukous guitar, wind horn, ture trumpet, pewere flute, lobule trumpet, oliko horn, oluru flute and chant as notes and chords, with the kengere on the drum track, in your key and scale, with your velocity accents written into the note velocities). Open it in BandLab or FL Studio Mobile and put your own sounds on each track.';
   toast('MIDI downloaded');
  }catch(e){
   status.textContent='MIDI download failed in this browser — please try again.';
@@ -3187,7 +3461,7 @@ if(exportMidiBtn)exportMidiBtn.addEventListener('click',function(){
    pitch, high keys the kalimba — live through the studio's own synths. */
 var midiStatusEl=document.getElementById('midiStatus');
 var midiLastEl=document.getElementById('midiLast');
-var MIDI_LIVE_DRUMS={35:'kick',36:'kick',38:'hand',40:'log',39:'snare',42:'hat',44:'hat',46:'shaker',70:'shaker',75:'clave',67:'agogo',68:'agogo',61:'talkdrum',45:'odi',47:'chant'};
+var MIDI_LIVE_DRUMS={35:'kick',36:'kick',38:'hand',40:'log',39:'snare',42:'hat',44:'hat',46:'shaker',70:'shaker',75:'clave',67:'agogo',68:'agogo',61:'talkdrum',45:'odi',47:'chant',34:'kengere',41:'ture',43:'pewere',29:'lobule',31:'oliko',33:'oluru'};
 var MIDI_LIVE_DRUM_SEQ=['kick','hand','log','snare','shaker','hat','clave','agogo','talkdrum'];
 var MIDI_TRACK_NAMES={}; TRACKS.forEach(function(t){ MIDI_TRACK_NAMES[t.id]=t.name; });
 function midiNoteName(n){ return NOTE_NAMES[((n%12)+12)%12]+(Math.floor(n/12)-1); }
@@ -3200,17 +3474,17 @@ function playLiveMidiNote(note,vel){
   playTrack(audioCtx,filterNode,t,tr,note,0.35+0.85*v);
   played=MIDI_TRACK_NAMES[tr]||tr;
  }else if(note<72){
-  var f=midiFreq(note);
+  var f=midiFreq(snapToOdi(note));
   var Pa=pk('adungu');
   tone(audioCtx,filterNode,t,'triangle',f,null,0.55*Pa.decMul,0.42*v*Pa.peakMul); tone(audioCtx,filterNode,t,'sine',f*2,null,0.3*Pa.decMul,0.12*v*Pa.peakMul);
   played='Adungu Harp';
  }else if(note<84){
-  var kf=midiFreq(note);
+  var kf=midiFreq(snapToOdi(note));
   var Pk2=pk('kalimba');
   tone(audioCtx,filterNode,t,'sine',kf,null,0.28*Pk2.decMul,0.4*v*Pk2.peakMul); tone(audioCtx,filterNode,t,'triangle',kf*3,null,0.08,0.08*v*Pk2.peakMul);
   played='Kalimba';
  }else{
-  var lf=midiFreq(note);
+  var lf=midiFreq(snapToOdi(note));
   var Pl=pk('lead');
   var lw2=(state.pack==='roots')?'triangle':'sawtooth';
   tone(audioCtx,filterNode,t,lw2,lf,null,0.38*Pl.decMul,0.3*v*Pl.peakMul); tone(audioCtx,filterNode,t,'sawtooth',lf*1.004,null,0.3*Pl.decMul,0.1*v*Pl.peakMul);
@@ -3368,7 +3642,7 @@ function renderPiano(){
    b.className='piano-key'+(d%len===0?' root':'');
    b.setAttribute('aria-label',PIANO_NAMES[pianoInst]+' — note '+NOTE_NAMES[pc]+', scale degree '+(d+1));
    var nm=document.createElement('span'); nm.className='pk-note'; nm.textContent=NOTE_NAMES[pc];
-   var dg=document.createElement('span'); dg.className='pk-deg'; dg.textContent='♪ '+(d+1);
+   var dg=document.createElement('span'); dg.className='pk-deg'; dg.textContent=(state.scale==='odi')?((d<len)?('String '+(d+1)):'String 1 ↑'):('♪ '+(d+1));
    b.appendChild(nm); b.appendChild(dg);
    var lastPlay=0;
    function hit(ev){
@@ -3423,6 +3697,267 @@ if(pianoClearBtn)pianoClearBtn.addEventListener('click',function(){
  toast(PIANO_NAMES[pianoInst]+' melody cleared — record a new one');
 });
 renderPiano();
+/* ---------- Ma'ditii lore cards ----------
+   A small (i) on every sequencer row and every groove card opens the
+   instrument's or dance's lore: its Ma'ditii name, its home region and
+   its cultural role — so the next generation can tell the o'di from
+   the adungu, and the kengere's story is never lost. */
+var TRACK_LORE={
+ kick:{mad:'Leri — the big drum',region:'Ma’di heartland',role:'The heartbeat of the dance ground. In the drum ensembles the big drums set the pulse every other instrument obeys.'},
+ hand:{mad:'Leri — hand drum',region:'Ma’di heartland',role:'The talking hand drum — slaps and open tones that answer the singers and push the dancers’ feet.'},
+ log:{mad:'Log drum',region:'Riverine Ma’di country',role:'A hollowed log struck for a woody, pitched knock — the bridge between drum and bass in the Roots grooves.'},
+ snare:{mad:'Hand clap',region:'Every dance ground',role:'Hands clapping together on the backbeat — the sound a whole circle makes when it agrees.'},
+ shaker:{mad:'Mgbiri — ankle bells & shaker',region:'Ma’di heartland',role:'Bells and shakers tied at the dancers’ ankles: the rhythm you hear is the dance itself, not an accompaniment to it.'},
+ hat:{mad:'Bell / hat',region:'Modern fusion layer',role:'The bright modern edge of the kit — hats and bells that lift Roots rhythms into Afro-fusion.'},
+ adungu:{mad:'Adungu',region:'West Nile & Ma’di country',role:'The arched bow harp of the region, played with both hands. Not the o’di: the adungu is bigger and brighter, built to carry melody over dances.'},
+ kalimba:{mad:'Kalimba — thumb piano',region:'Across the region',role:'Metal tines on wood with a bell-like sparkle — answering notes above the harp.'},
+ bass:{mad:'Bassline',region:'Modern fusion layer',role:'The low, round bass that turns a traditional rhythm into an instrumental an artist can record over.'},
+ clave:{mad:'Clave sticks',region:'Every dance ground',role:'Two hardwood sticks struck together — the timekeeper pattern every other instrument locks onto.'},
+ agogo:{mad:'Agogo bell',region:'Ma’di heartland',role:'Twin metal bells, one high and one low, played with a stick — the bell that keeps a big circle together.'},
+ subbass:{mad:'Sub bass',region:'Modern fusion layer',role:'Pure low weight under the bassline, felt in the chest — the sound-system side of the fusion.'},
+ lead:{mad:'Lead synth',region:'Modern fusion layer',role:'The electronic top line — in the Roots pack it softens toward the woody tones of home.'},
+ pad:{mad:'Warm pad',region:'Modern fusion layer',role:'A soft chord wash under the loop, standing in for the hum of voices gathered around a fire.'},
+ talkdrum:{mad:'Talking drum',region:'Ma’di heartland',role:'The drum that bends its pitch like a voice — squeezed up and released down, answering the hand drum in calls.'},
+ odi:{mad:'O’di',region:'Metu · Laropi · Dufile · Pageri',role:'The Ma’di 5-string bowl lyre: river-turtle shell resonator, mobio hardwood arms, a dry poetic pentatonic pluck for evening storytelling, courtship and harvest gatherings. UNESCO lists it as heritage in need of urgent safeguarding — and it is not the adungu, however often the two are confused.'},
+ kirikire:{mad:'Kirikire',region:'Ma’di heartland',role:'Single-string tube fiddle of hollowed trunk and python or goat skin, strung with sisal — a raw, vocal bowed line for intros, bridges and praise melodies.'},
+ windhorn:{mad:'Ture · Pewere · Oliko · Oluru',region:'Mure festival grounds',role:'The Ma’di Winds & Horns bank as one ensemble voice — wooden trumpet and horn / flute calls blended the way they sound across a festival ground, blown to ignite Mure dances and celebrations.'},
+ guitar:{mad:'Soukous guitar',region:'Congo road · pan-African layer',role:'Bright, interlocking clean electric ostinatos — the soukous influence, layered over Ma’di rhythms.'},
+ chant:{mad:'Longo — chant & breath',region:'Mure · Kore · Lubu dances',role:'Group chants, ululations and rhythmic breath locked to the groove — the call-and-response heart of Ma’di dance.'},
+ ambience:{mad:'River & market air',region:'Laropi ferry · Kajo-Keji market',role:'Nile water under the ferry crossing and distant market chatter — the air of the places these grooves are named for.'},
+ kengere:{mad:'Kengere',region:'Mure ensembles · Ma’di heartland',role:'The longest drum of the traditional Mure ensemble — historically played exclusively by women, alongside three companion drums played by men. Its deep ceremonial weight is the floor this whole kit stands on, and this dedicated patch gives the low end that authentic gravity.'},
+ ture:{mad:'Ture',region:'Mure festival grounds',role:'The wooden trumpet of the Ma’di Winds & Horns bank — long, breathy, bright calls that open ceremonies and ignite Mure dances. Given its own row here so its voice is never buried inside generic brass.'},
+ pewere:{mad:'Pewere',region:'Mure festival grounds',role:'The bright flute of the winds bank — quick, sparkling calls an octave up that answer the melody line and set the circle alight at festival celebrations.'},
+ lobule:{mad:'Lobule',region:'Mure festival grounds',role:'The second wooden trumpet of the winds bank, and the ture’s deeper partner — a long, hollow, low ceremonial voice that answers the ture an octave below and grounds the dance. It was folded into the ture’s sound for too long; here it speaks with its own row, its own steps and its own name.'},
+ oliko:{mad:'Oliko',region:'Mure festival grounds',role:'The warm mid-register horn of the winds bank — it answers the trumpets on the fifth of the chord, the call-and-response voice built to carry across a festival ground. Distinct from both flutes: shorter, rounder and reedier than a ture call.'},
+ oluru:{mad:'Oluru',region:'Mure festival grounds · storytelling fires',role:'The soft flute of the winds bank — a breathy, low line that glides into its notes and weaves under the pewere’s sparkle, as much at home by a storytelling fire as on the dance ground.'}
+};
+var GROOVE_LORE={
+ moyo:'A village-roots groove in the Moyo style — log drum and hand drum lead, the adungu answers. The home sound of this studio.',
+ nimule:'Nimule, the border town on the Juba road — a late-night, spacious groove for travelling stories.',
+ adjumani:'Adjumani celebration energy — the dance that fills a compound when the drums start and nobody stays seated.',
+ opari:'Opari sunrise — slow, warm and hopeful. A storytelling groove for morning light and new beginnings.',
+ juba:'The Nimule–Juba road as a groove — modern fusion for the journey to the capital.',
+ sudan:'The Sudan borderlands — the northern Ma’di country, where the same dances cross the border with the people.',
+ kajokeji:'Kajo-Keji market day — chatter, trade and rhythm in one groove; here the market itself is an instrument.',
+ metu:'Metu hills — high ground above Moyo, where the o’di carries far in the evening air.',
+ laropi:'Laropi ferry — the Nile crossing. River air runs under this groove the way the water runs under the boat.',
+ pageri:'Pageri dawn — first light, the first o’di notes of the day; storytelling before the heat.',
+ nileborder:'The Nile borderlands — where the river itself is the border, and the music ignores it.',
+ dufile:'Dufile — the old fort ground by the Nile, danced on for generations; Adjumani’s neighbour and partner in call-and-response.',
+ hiphop:'Boom-bap bounce under Ma’di harp lines — the city chapter of the fusion story.',
+ rnb:'Velvet and slow — the riverside at moonlight, harp and space.',
+ awilo:'In the soukous / ndombolo style of Awilo Longomba — Congolese dancefloor fire under Ma’di percussion.',
+ reggae:'One drop — the heartbeat landing on the third beat, Ma’di style.',
+ dancehall:'Riddim energy for the dancefloor, by way of the Adjumani–Juba road.',
+ pop:'Hook-first and radio-bright — the Ma’di sound dressed for the main stage.',
+ 'juba-piano':'Ma’di × Amapiano — Juba Road energy rebuilt with deep log-drum glides and airy pads.',
+ 'nimule-lofi':'Ma’di × boom bap / lo-fi — Nimule nights, dusty and swung.',
+ 'awilo-highlife':'Ma’di × soukous / highlife — interlocking clean guitars over Adjumani dance energy.',
+ gayi:'Gayi — the youth courtship dance of Moyo & Pageri: high-stepping footwork, ankle bells ringing, o’di and harp trading nimble calls over a springy bassline.',
+ kejua:'Kejua — the graceful women’s circle dance of Adjumani & Magwi: rolling leri drums and a warm sway, made for movement in a ring.',
+ mure:'Mure — the grand ceremonial dance itself: royal and communal gatherings, ture and pbere horn calls, bright mgbiri bells and the full drum ensemble, kengere included.',
+ vuli:'Vuli — the warrior and victory chant of the Ma’di heartland: stomping kicks, horn blasts, and drum rolls into the drop.',
+ lubu:'Lubu — the women’s dance, traditionally accompanied by the o’di bowl lyre: intricate, buoyant step patterns and communal vocal refrains sung around the circle.',
+ jenyi:'Jenyi — memorial and dirge: a deep, solemn, slow-burning rhythm performed with o’di and Mure accompaniment to honour elders and ancestors — for cinematic and reflective songs.',
+ ayije:'Ayije — a contemporary-traditional celebration rhythm popular across Moyo, Adjumani and Juba dancefloors: traditional percussion pockets with modern upbeat dance energy.',
+ goliba:'Goliba — contemporary-traditional celebration from the Adjumani–Juba road: traditional pockets, driving drums and chorus-ready energy.',
+ fireplace:'Fireplace storytelling — not a dance but a seat by the fire: solo o’di pentatonic plucks, subtle kirikire swells and warm night air, made for spoken word and ballads.'
+};
+function fillLorePanel(panel,title,meta,bodyHtml){
+ if(!panel)return;
+ panel.innerHTML='';
+ var h=document.createElement('h3'); h.textContent=title;
+ var m=document.createElement('p'); m.className='lore-meta'; m.textContent=meta;
+ var b=document.createElement('p'); b.className='lore-body'; b.innerHTML=bodyHtml;
+ panel.appendChild(h); panel.appendChild(m); panel.appendChild(b);
+ panel.hidden=false;
+ try{ panel.scrollIntoView({block:'nearest',behavior:'smooth'}); }catch(e){}
+}
+function showTrackLore(id){
+ var t=null; TRACKS.forEach(function(x){ if(x.id===id)t=x; });
+ var L=TRACK_LORE[id]; if(!t||!L)return;
+ fillLorePanel(document.getElementById('lorePanel'), t.name+' — '+L.mad, 'Ma’ditii lore · '+L.region, '<b>Cultural role.</b> '+L.role);
+}
+function showGrooveLore(id){
+ var pr=null; PRESETS.forEach(function(x){ if(x.id===id)pr=x; });
+ if(!pr)return;
+ var body=GROOVE_LORE[id]||pr.desc;
+ fillLorePanel(document.getElementById('grooveLorePanel'), pr.name, 'Dance lore · '+pr.origin+' · '+pr.bpm+' BPM · '+pr.chords, body);
+}
+/* ---------- O'di Pentatonic Scale Lock ----------
+   One tap tunes the whole studio to the 5-string o'di tuning: the
+   scale becomes O'di Pentatonic (0 · 2 · 4 · 7 · 9 in the current
+   key), Harmony draws the lyre's five open strings, the on-screen
+   piano labels its keys String 1–5, and melodic notes arriving from
+   a MIDI keyboard (the Glarry GDP-105 included) snap to the nearest
+   string pitch — so a player physically cannot leave traditional
+   Ma'di harmony. The lock is remembered on this device, holds across
+   groove loads, and travels inside saved beats and share links. */
+var ODI_LOCK_KEY='madi-beat-studio-odi-lock-v1';
+var odiLock=false;
+try{ odiLock=localStorage.getItem(ODI_LOCK_KEY)==='1'; }catch(e){}
+function odiAllowedPcs(){
+ var root=rootMidi();
+ return [0,2,4,7,9].map(function(iv){ return (((root+iv)%12)+12)%12; });
+}
+function snapToOdi(note){
+ if(!odiLock)return note;
+ var pcs=odiAllowedPcs();
+ for(var d=0;d<=6;d++){
+  if(pcs.indexOf(((note-d)%12+12)%12)>=0)return note-d;
+  if(pcs.indexOf(((note+d)%12+12)%12)>=0)return note+d;
+ }
+ return note;
+}
+function updateOdiUI(){
+ var btn=document.getElementById('odiLockBtn');
+ if(btn){ btn.classList.toggle('active',!!odiLock); btn.setAttribute('aria-pressed',odiLock?'true':'false'); btn.textContent=odiLock?'O’di lock is ON — tap to release':'Lock to the O’di tuning'; }
+ var keyName=NOTE_NAMES[(((rootMidi()%12)+12)%12)];
+ var st=document.getElementById('odiLockStatus');
+ if(st){ st.textContent=odiLock?('Locked — every melody, the on-screen piano and your MIDI keyboard now speak the 5-string o’di tuning in the key of '+keyName+'. The lock holds when you load a new groove, and it saves with your beats.'):('One tap tunes the whole studio to the 5-string o’di pentatonic tuning — the layout below is the lyre’s open strings in the key of '+keyName+'. The on-screen piano becomes the five strings, and notes from your Glarry GDP-105 snap into the tuning too, so nothing you play can leave traditional Ma’di harmony.'); }
+ var box=document.getElementById('odiStrings');
+ if(box){
+  box.innerHTML='';
+  var root=rootMidi(), iv=[0,2,4,7,9];
+  for(var i=4;i>=0;i--){
+   var pc=(((root+iv[i])%12)+12)%12;
+   var row=document.createElement('div'); row.className='odi-string';
+   var lab=document.createElement('span'); lab.textContent='String '+(i+1);
+   var line=document.createElement('div'); line.className='odi-string-line'; line.style.opacity=String(0.45+i*0.13);
+   var nm=document.createElement('b'); nm.textContent=NOTE_NAMES[pc];
+   row.appendChild(lab); row.appendChild(line); row.appendChild(nm); box.appendChild(row);
+  }
+ }
+}
+function setOdiLock(on,silent){
+ on=!!on;
+ odiLock=on;
+ try{ localStorage.setItem(ODI_LOCK_KEY,on?'1':'0'); }catch(e){}
+ var ss=document.getElementById('scaleSel');
+ if(on){ setScale('odi'); if(ss)ss.value='odi'; }
+ else if(state.scale==='odi'){ setScale('pentatonic'); if(ss)ss.value='pentatonic'; }
+ updateOdiUI();
+ if(!silent)toast(on?'O’di lock on — the whole studio is tuned to the 5-string lyre':'O’di lock off — all scales open again');
+}
+var odiLockBtnEl=document.getElementById('odiLockBtn');
+if(odiLockBtnEl)odiLockBtnEl.addEventListener('click',function(){ setOdiLock(!odiLock); });
+var odiScaleSelEl=document.getElementById('scaleSel');
+if(odiScaleSelEl)odiScaleSelEl.addEventListener('change',function(){
+ if(odiLock&&odiScaleSelEl.value!=='odi'){ odiLock=false; try{ localStorage.setItem(ODI_LOCK_KEY,'0'); }catch(e){} updateOdiUI(); }
+});
+if(odiLock){ state.scale='pentatonic'; setOdiLock(true,true); }
+updateOdiUI();
+/* ---------- Vocal ad-lib & ululation pad ----------
+   One-shot Ma'di celebration voices, synthesized live in the studio
+   key through the effects chain (filterNode), like the pads and the
+   MIDI controller: the women's ululation trill, longo call and
+   response shouts, rhythmic breath puffs, a full-group celebration
+   stab and a two-note women's refrain. Drop them over choruses and
+   transitions while the beat plays — or on their own. */
+var ADLIBS=[
+ {id:'ululation',name:'Ululation',desc:'Women’s celebration trill — choruses & drops'},
+ {id:'longo-call',name:'Longo Call',desc:'Lead shout — the caller opens'},
+ {id:'longo-response',name:'Longo Response',desc:'The circle answers back'},
+ {id:'breath',name:'Rhythmic Breath',desc:'Three breath puffs in the pocket'},
+ {id:'shout',name:'Celebration Shout',desc:'Full-group “Eh!” stab'},
+ {id:'refrain',name:'Women’s Refrain',desc:'Two-note sung answer, Lubu style'}
+];
+var adlibStatusEl=document.getElementById('adlibStatus');
+function playAdlib(id){
+ ensureCtx(); if(!audioCtx||!filterNode)return;
+ var t=audioCtx.currentTime+0.01, root=rootMidi(), P=pk('chant');
+ if(id==='ululation'){
+  try{
+   var o=audioCtx.createOscillator(); o.type='sawtooth'; o.frequency.value=midiFreq(root+31);
+   var f=audioCtx.createBiquadFilter(); f.type='bandpass'; f.frequency.value=1800; f.Q.value=2;
+   var g=audioCtx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.15,t+0.07); g.gain.setValueAtTime(0.15,t+0.68); g.gain.exponentialRampToValueAtTime(0.0001,t+0.95);
+   var lfo=audioCtx.createOscillator(); lfo.frequency.value=13; var lg=audioCtx.createGain(); lg.gain.value=0.12; lfo.connect(lg); lg.connect(g.gain);
+   o.connect(f); f.connect(g); g.connect(filterNode); o.start(t); lfo.start(t); o.stop(t+1); lfo.stop(t+1);
+  }catch(e){
+   tone(audioCtx,filterNode,t,'sawtooth',midiFreq(root+31),null,0.6,0.12);
+  }
+ }else if(id==='longo-call'){
+  var cf=midiFreq(root+19);
+  tone(audioCtx,filterNode,t,'sawtooth',cf,null,0.28*P.decMul,0.2*P.peakMul); tone(audioCtx,filterNode,t,'square',cf*1.5,null,0.18,0.07*P.peakMul); noise(audioCtx,filterNode,t,0.16,'bandpass',1250*P.noiseMul,0.26*P.peakMul,0.16);
+ }else if(id==='longo-response'){
+  var rf=midiFreq(root+12);
+  tone(audioCtx,filterNode,t,'sawtooth',rf,null,0.32*P.decMul,0.17*P.peakMul); tone(audioCtx,filterNode,t+0.02,'sawtooth',rf*1.007,null,0.3*P.decMul,0.13*P.peakMul); tone(audioCtx,filterNode,t,'square',rf*1.5,null,0.2,0.05*P.peakMul); noise(audioCtx,filterNode,t,0.2,'bandpass',1050*P.noiseMul,0.22*P.peakMul,0.2);
+ }else if(id==='breath'){
+  [0,0.19,0.38].forEach(function(off,i){ noise(audioCtx,filterNode,t+off,0.11,'bandpass',900*P.noiseMul,(i===1?0.3:0.22)*P.peakMul,0.11); });
+ }else if(id==='shout'){
+  var sf=midiFreq(root+12);
+  tone(audioCtx,filterNode,t,'sawtooth',sf,null,0.2*P.decMul,0.22*P.peakMul); tone(audioCtx,filterNode,t,'sawtooth',sf*1.5,null,0.16,0.1*P.peakMul); tone(audioCtx,filterNode,t,'square',sf*2,null,0.1,0.05*P.peakMul); noise(audioCtx,filterNode,t,0.14,'bandpass',1150*P.noiseMul,0.28*P.peakMul,0.14);
+ }else if(id==='refrain'){
+  var f1=midiFreq(root+24+scaleSemi(4)), f2=midiFreq(root+24+scaleSemi(2));
+  tone(audioCtx,filterNode,t,'triangle',f1,null,0.3*P.decMul,0.3*P.peakMul); tone(audioCtx,filterNode,t,'sine',f1*2,null,0.15,0.08*P.peakMul);
+  tone(audioCtx,filterNode,t+0.24,'triangle',f2,null,0.42*P.decMul,0.3*P.peakMul); tone(audioCtx,filterNode,t+0.24,'sine',f2*2,null,0.2,0.08*P.peakMul);
+ }
+ var found=null; ADLIBS.forEach(function(a){ if(a.id===id)found=a; });
+ if(adlibStatusEl&&found)adlibStatusEl.textContent=found.name+' — dropped in the key of '+NOTE_NAMES[(((root%12)+12)%12)]+'. Tap again any time; ad-libs layer over the beat and each other.';
+}
+var adlibPadsEl=document.getElementById('adlibPads');
+if(adlibPadsEl){
+ ADLIBS.forEach(function(a){
+  var b=document.createElement('button'); b.type='button'; b.className='pad';
+  b.innerHTML='<div class="swatch" style="background:var(--chant)"></div><b></b><span></span>';
+  b.querySelector('b').textContent=a.name; b.querySelector('span').textContent=a.desc;
+  b.addEventListener('click',function(){ playAdlib(a.id); });
+  adlibPadsEl.appendChild(b);
+ });
+}
+/* ---------- Proverb & song-theme generator ----------
+   A creative spark for songwriting over any beat: a Ma'di proverb
+   (Ma'ditii line with an English reading), a song theme, and a
+   Ma'ditii / English hook phrase. The hook can be sent straight into
+   the Song lyrics pad as a [Hook] block. */
+var PROVERBS=[
+ {mad:'Ama alu — dri alu.',en:'We are one — of one mind. Unity is the first instrument; every drum after it is decoration.'},
+ {mad:'O’di ni ama dri si.',en:'The o’di knows us by heart. An instrument remembers what the mouth forgets.'},
+ {mad:'Yi dri — ama dri.',en:'The river is deep, and so are we. Whoever crosses the Nile must respect the current — and carry their people with them.'},
+ {mad:'Mvu ni ama aci.',en:'The harvest knows our hands. What you plant in season, you will dance over in season.'},
+ {mad:'Dri ni ama, ama ni dri.',en:'The elder is ours, and we are the elder’s. Honour travels in both directions.'},
+ {mad:'Ama vuvu, ama eri.',en:'We bend, we do not break. The reed by the river survives every flood.'},
+ {mad:'Leri ni ama si eri.',en:'The drum knows how we rise. A people who can still hear the kengere can always find their feet again.'},
+ {mad:'Ovu alu, ama alu.',en:'One fire, one people. Around one fire there are no strangers — only stories not yet told.'}
+];
+var SONG_THEMES=['Harvest & first fruits','The Nile crossing','Unity of the three lands','Resilience after hard seasons','Honouring the elders & ancestors','Courtship at the dance ground','Homecoming from the road','The women’s circle'];
+var SONG_HOOKS=[
+ {mad:'Ama alu, ama alu!',en:'We are one, we are one!'},
+ {mad:'O’di, eri ama si!',en:'O’di, rise with us!'},
+ {mad:'Yi dri — ama dri!',en:'Deep river — deep people!'},
+ {mad:'Leri eri, ama eri!',en:'The drum rises, we rise!'},
+ {mad:'Ama ni Ma’di!',en:'We are Ma’di!'},
+ {mad:'Aci ama, dri ama!',en:'Our hearts, our minds — one!'},
+ {mad:'Eri, eri, ama eri!',en:'Rise, rise, we rise!'},
+ {mad:'Ovu alu, ama alu!',en:'One fire, one people!'}
+];
+var proverbCurrent=null;
+var proverbBtnEl=document.getElementById('proverbBtn');
+var proverbHookBtnEl=document.getElementById('proverbHookBtn');
+var proverbStatusEl=document.getElementById('proverbStatus');
+function drawProverb(){
+ var pv=PROVERBS[Math.floor(Math.random()*PROVERBS.length)];
+ var th=SONG_THEMES[Math.floor(Math.random()*SONG_THEMES.length)];
+ var hk=SONG_HOOKS[Math.floor(Math.random()*SONG_HOOKS.length)];
+ proverbCurrent={proverb:pv,theme:th,hook:hk};
+ var mEl=document.getElementById('pvMad'); if(mEl)mEl.textContent='“'+pv.mad+'”';
+ var eEl=document.getElementById('pvEn'); if(eEl)eEl.textContent=pv.en;
+ var tEl=document.getElementById('pvTheme'); if(tEl)tEl.innerHTML='Theme: <b></b>'; if(tEl)tEl.querySelector('b').textContent=th;
+ var hEl=document.getElementById('pvHook'); if(hEl)hEl.textContent='Hook: '+hk.mad+' — “'+hk.en+'”';
+ if(proverbHookBtnEl)proverbHookBtnEl.disabled=false;
+ if(proverbStatusEl)proverbStatusEl.textContent='Drawn for '+(state.preset?state.preset.name:'your beat')+' — sing the hook over the chorus and see if it catches.';
+}
+if(proverbBtnEl)proverbBtnEl.addEventListener('click',drawProverb);
+if(proverbHookBtnEl)proverbHookBtnEl.addEventListener('click',function(){
+ if(!proverbCurrent)return;
+ var lp=document.getElementById('lyricsPad');
+ if(!lp){ toast('Lyrics pad not found'); return; }
+ var hook=proverbCurrent.hook;
+ lp.value=(lp.value.replace(/\s+$/,'')+'\n\n[Hook]\n'+hook.mad+'\n'+hook.en+'\n');
+ if(typeof updateLyricsCount==='function')updateLyricsCount();
+ if(proverbStatusEl)proverbStatusEl.textContent='Hook added to your Song lyrics pad — it saves with the beat and shows on the teleprompter under [Hook].';
+ toast('Hook added to your lyrics');
+});
 /* ---------- Import audio (stored on this device in IndexedDB) ----------
    Your own WAV/MP3 loops and samples. Each import can be previewed,
    triggered as a one-shot from its pad, or switched on as a loop that
@@ -3851,6 +4386,7 @@ function applyBeatData(beat){
   saveTagSettings(); updateTagUI();
  }
  if(beat.fx)applyFxSnapshot(beat.fx);
+ if(typeof beat.odiLock==='boolean'&&typeof setOdiLock==='function')setOdiLock(beat.odiLock,true);
  if(beat.variation&&VARIATION_NAMES[beat.variation])state.variation=beat.variation;
  if(typeof beat.humanize==='number')state.humanize=Math.max(0,Math.min(60,beat.humanize));
  state.bassAuthored=state.bassN.slice();
@@ -3917,7 +4453,7 @@ function snapshotBeat(name){
   tagEnabled:tagEnabled,
   tagVolume:tagVolume,
   tagSource:tagSource,
-  fx:snapshotFx(),
+  fx:snapshotFx(), odiLock:(typeof odiLock!=='undefined'?!!odiLock:false),
   arrangement:serializeArrangement(),
   lyrics:(function(){ var el=document.getElementById('lyricsPad'); return el?el.value:''; })()
  };
@@ -4505,8 +5041,8 @@ if(exportMixMp3Btn)exportMixMp3Btn.addEventListener('click',function(){startMixe
 var ARR_TYPES=['Intro','Verse','Chorus','Bridge','Outro'];
 var ARR_TYPE_COLORS={Intro:'#d9920d',Verse:'#147a6e',Chorus:'#c2491d',Bridge:'#8a5aa8',Outro:'#5f6f2a'};
 var ARR_BAR_OPTIONS=[1,2,4,6,8,12,16];
-var DRUM_TRACKS={kick:1,hand:1,log:1,snare:1,shaker:1,hat:1,clave:1,agogo:1,talkdrum:1,odi:1,windhorn:1,chant:1,ambience:1,guitar:1};
-var SPARSE_TRACKS={kick:1,snare:1,shaker:1,bass:1,subbass:1,pad:1,odi:1,ambience:1,windhorn:1};
+var DRUM_TRACKS={kick:1,hand:1,log:1,snare:1,shaker:1,hat:1,clave:1,agogo:1,talkdrum:1,odi:1,windhorn:1,chant:1,ambience:1,guitar:1,kengere:1,ture:1,pewere:1,lobule:1,oliko:1,oluru:1};
+var SPARSE_TRACKS={kick:1,snare:1,shaker:1,bass:1,subbass:1,pad:1,odi:1,ambience:1,windhorn:1,kirikire:1,kengere:1,ture:1,lobule:1,oluru:1};
 function energyAllows(energy,trackId){
  if(energy==='drums')return !!DRUM_TRACKS[trackId];
  if(energy==='sparse')return !!SPARSE_TRACKS[trackId];
@@ -4528,10 +5064,10 @@ function energyAllows(energy,trackId){
    state.bassAuthored and restored when the switch goes off. */
 var VARIATION_NAMES={full:'Full Dance',pocket:'Verse / Vocal Pocket',break:'Break / Build'};
 state.variation='full'; state.humanize=35; state.bassCounter=false; state.bassAuthored=null;
-var BREAK_TRACKS={log:1,agogo:1,odi:1,subbass:1,pad:1,windhorn:1,ambience:1,shaker:1};
+var BREAK_TRACKS={log:1,agogo:1,odi:1,subbass:1,pad:1,windhorn:1,ambience:1,shaker:1,ture:1,kengere:1,lobule:1};
 function pocketRule(trackId,step){
  if(trackId==='lead')return false;
- if(trackId==='kick')return step%4===0;
+ if(trackId==='kick'||trackId==='kengere')return step%4===0;
  if(trackId==='clave')return step%4===2;
  if(trackId==='hat'&&step%2===1)return false;
  if((trackId==='hand'||trackId==='talkdrum'||trackId==='agogo'||trackId==='guitar')&&step%2===1)return false;
@@ -5172,7 +5708,12 @@ var LYRICS_PLACES={
  gayi:{p:'Pageri',p2:'Moyo'},
  kejua:{p:'Adjumani',p2:'Magwi'},
  mure:{p:'Moyo',p2:'Pageri'},
- vuli:{p:'the heartland',p2:'the hunting ground'}
+ vuli:{p:'the heartland',p2:'the hunting ground'},
+ lubu:{p:'Pageri',p2:'the dance circle'},
+ jenyi:{p:'the elders’ ground',p2:'the ancestors’ hill'},
+ ayije:{p:'Moyo',p2:'Adjumani'},
+ goliba:{p:'Juba',p2:'Adjumani'},
+ fireplace:{p:'the fireside',p2:'Pageri'}
 };
 var LYRIC_INTROS=[
  ['Oh na na, oh na na — {G} dey play tonight','Emmanuel Modi on the beat, {P} hold me tight'],
