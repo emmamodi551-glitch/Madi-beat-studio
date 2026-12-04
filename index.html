@@ -8744,7 +8744,23 @@ updateReleaseCard();
    with no connection at all. */
 var pwaStatusEl=document.getElementById('pwaStatus');
 if('serviceWorker' in navigator){
- navigator.serviceWorker.register('sw.js').then(function(){
+ /* If a previous worker is already in control, this visit may be
+    running an older cached page. When an updated worker takes over,
+    reload once so the newest studio is what is actually on screen —
+    without this, a phone could keep showing the first version it
+    ever downloaded (features added later, like uploading a producer
+    tag, would never appear). The flag keeps the reload to one per
+    update, and a first-ever install (no prior controller) never
+    reloads. */
+ var hadSwController=!!navigator.serviceWorker.controller;
+ var swReloaded=false;
+ navigator.serviceWorker.addEventListener('controllerchange',function(){
+  if(!hadSwController||swReloaded)return;
+  swReloaded=true;
+  window.location.reload();
+ });
+ navigator.serviceWorker.register('sw.js').then(function(reg){
+  if(reg&&reg.update)reg.update().catch(function(){});
   if(pwaStatusEl)pwaStatusEl.textContent='Offline worker registered — after this first full load, the studio opens with no internet, gate and all.';
  }).catch(function(){
   if(pwaStatusEl)pwaStatusEl.textContent='This browser would not register the offline worker here — the studio still installs as a home-screen app, and everything you save stays on the device.';
@@ -11355,7 +11371,55 @@ else init();
 (function(){
 "use strict";
 var KEY='madi-beat-studio-unlocked';
-var CORRECT='MADI-2026';
+/* Only the SHA-256 digest of the passcode ships in this page — the
+   passcode itself is never written into the source, so it cannot be
+   read out of the page by anyone who downloads it. The check stays
+   on-device: the typed passcode is hashed here and compared against
+   the digest. */
+var CORRECT_SHA256='62ddec292cdc899e6c00a4d7404eb096e4946c76a9178fc9cb1b1378324e0a86';
+function sha256hex(ascii){
+ function rr(v,a){return (v>>>a)|(v<<(32-a));}
+ var mp=Math.pow, mw=mp(2,32), i, j, result='';
+ var words=[], ab=ascii.length*8;
+ var hash=sha256hex.h=sha256hex.h||[], k=sha256hex.k=sha256hex.k||[];
+ for(var cand=2; hash.length<64; cand++){
+  var isC=true;
+  for(i=2;i*i<=cand;i++){if(cand%i===0){isC=false;break;}}
+  if(isC){hash[hash.length]=(mp(cand,0.5)*mw)|0; k[k.length]=(mp(cand,1/3)*mw)|0;}
+ }
+ ascii+='\x80';
+ while(ascii.length%64-56)ascii+='\x00';
+ for(i=0;i<ascii.length;i++){
+  j=ascii.charCodeAt(i); if(j>>8)return sha256hex(unescape(encodeURIComponent(ascii)));
+  words[i>>2]|=j<<((3-i)%4)*8;
+ }
+ words[words.length]=(ab/mw)|0;
+ words[words.length]=ab;
+ for(j=0;j<words.length;){
+  var w=words.slice(j,j+=16), oh=hash;
+  hash=hash.slice(0,8);
+  for(i=0;i<64;i++){
+   var w15=w[i-15], w2=w[i-2];
+   var a=hash[0], e=hash[4];
+   var temp1=hash[7]
+    +(rr(e,6)^rr(e,11)^rr(e,25))
+    +((e&hash[5])^((~e)&hash[6]))
+    +k[i]
+    +(w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+   var temp2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+   hash=[(temp1+temp2)|0].concat(hash);
+   hash[4]=(hash[4]+temp1)|0;
+  }
+  for(i=0;i<8;i++)hash[i]=(hash[i]+oh[i])|0;
+ }
+ for(i=0;i<8;i++){
+  for(j=3;j+1;j--){
+   var b=(hash[i]>>(j*8))&255;
+   result+=((b<16)?'0':'')+b.toString(16);
+  }
+ }
+ return result;
+}
 function isUnlocked(){try{return localStorage.getItem(KEY)==='1';}catch(e){return false;}}
 function showStudio(){
  document.documentElement.classList.add('unlocked');
@@ -11372,7 +11436,7 @@ if(form){
  form.addEventListener('submit',function(ev){
   ev.preventDefault();
   var val=input?input.value.trim():'';
-  if(val===CORRECT){
+  if(val&&sha256hex(val)===CORRECT_SHA256){
    try{localStorage.setItem(KEY,'1');}catch(e){}
    if(error)error.hidden=true;
    showStudio();
