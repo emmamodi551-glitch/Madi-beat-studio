@@ -1455,6 +1455,25 @@ html.unlocked #passGate{display:none}
     </div>
   </section>
 
+  <!-- AUDIO CONVERTER -->
+  <section class="card" aria-label="Audio converter — convert audio files to WAV">
+    <h2>Audio converter — to WAV</h2>
+    <p class="sub">Turn any audio file on this device — <strong>M4A, MP3, AAC, OGG, WebM or WAV</strong> — into a standard WAV file (16-bit PCM, 44.1 kHz) you can download. Handy for your M4A instrumentals: convert them here, then use the WAV anywhere. The conversion happens <strong>entirely on this device</strong> — your file is never uploaded and never leaves your phone or computer.</p>
+    <div class="import-controls">
+      <div>
+        <label for="convFile">Audio file — M4A, MP3, AAC, OGG, WebM or WAV</label>
+        <input id="convFile" type="file" accept=".m4a,.mp3,.aac,.ogg,.webm,.wav,audio/mp4,audio/x-m4a,audio/mpeg,audio/mp3,audio/aac,audio/ogg,audio/webm,audio/wav,audio/x-wav" style="width:100%;min-height:44px" />
+        <p class="import-file-name" id="convFileName">No file chosen yet.</p>
+      </div>
+      <div>
+        <label>Length</label>
+        <p class="import-file-name" id="convInfo" style="margin-top:0">Pick a file to see how long it is.</p>
+      </div>
+      <button id="convBtn" class="btn btn-primary" type="button" disabled>⬇ Download WAV</button>
+    </div>
+    <p class="import-status" id="convStatus" role="status">Pick a file above — the studio reads it right here on this device, shows its length, and switches on the Download WAV button.</p>
+  </section>
+
   <!-- LOOP SLICER & CHOPPER -->
   <section class="card" aria-label="Loop slicer and chopper — non-destructive slices on pads">
     <h2>Loop slicer &amp; chopper</h2>
@@ -5784,6 +5803,85 @@ if(importBtnEl)importBtnEl.addEventListener('click',function(){
    if(importStatusEl)importStatusEl.textContent='That file could not be read as audio in this browser. Try a standard WAV, MP3, M4A or AAC file.';
    toast('Could not import that file');
   }
+ });
+});
+/* ---------- Audio converter — any audio file to WAV, on this device ----------
+   Pick a file (.m4a, .mp3, .aac, .ogg, .webm or .wav), decode it in the
+   browser with decodeAudioData, and hand it back as a downloadable WAV:
+   16-bit PCM at 44.1 kHz, written by the same bufferToWav() the beat
+   exports use (stereo out; a mono source is carried on both channels),
+   at the source's own length. Nothing is uploaded — the file is read,
+   converted and downloaded entirely on this device. */
+var convFileEl=document.getElementById('convFile');
+var convFileNameEl=document.getElementById('convFileName');
+var convInfoEl=document.getElementById('convInfo');
+var convBtnEl=document.getElementById('convBtn');
+var convStatusEl=document.getElementById('convStatus');
+var convBuffer=null, convFileName='', convPickId=0;
+function convTo44100(buf){
+ if(buf.sampleRate===44100)return Promise.resolve(buf);
+ var frames=Math.max(1,Math.round(buf.duration*44100));
+ var off=new OfflineAudioContext(Math.max(1,buf.numberOfChannels),frames,44100);
+ var src=off.createBufferSource(); src.buffer=buf; src.connect(off.destination); src.start(0);
+ return off.startRendering();
+}
+if(convFileEl)convFileEl.addEventListener('change',function(){
+ var file=(convFileEl.files&&convFileEl.files[0])?convFileEl.files[0]:null;
+ var pickId=++convPickId;
+ convBuffer=null; convFileName='';
+ if(convBtnEl)convBtnEl.disabled=true;
+ if(!file){
+  if(convFileNameEl)convFileNameEl.textContent='No file chosen yet.';
+  if(convInfoEl)convInfoEl.textContent='Pick a file to see how long it is.';
+  return;
+ }
+ var lower=(file.name||'').toLowerCase();
+ var looksAudio=(file.type&&file.type.indexOf('audio/')===0)||/\.(m4a|mp3|aac|ogg|webm|wav)$/.test(lower);
+ if(convFileNameEl)convFileNameEl.textContent=file.name+' · '+importFmtSize(file.size);
+ if(!looksAudio){
+  if(convInfoEl)convInfoEl.textContent='—';
+  if(convStatusEl)convStatusEl.textContent='That file does not look like audio. Pick an M4A, MP3, AAC, OGG, WebM or WAV file.';
+  toast('Pick an audio file to convert');
+  return;
+ }
+ if(convInfoEl)convInfoEl.textContent='Reading…';
+ if(convStatusEl)convStatusEl.textContent='Reading “'+file.name+'” on this device…';
+ ensureCtx();
+ file.arrayBuffer().then(function(ab){ return audioCtx.decodeAudioData(ab.slice(0)); }).then(function(buf){
+  if(pickId!==convPickId)return;
+  convBuffer=buf; convFileName=file.name;
+  var secs=Math.round(buf.duration*10)/10;
+  if(convInfoEl)convInfoEl.textContent=secs+' seconds ('+fmtDur(buf.duration)+')';
+  if(convBtnEl)convBtnEl.disabled=false;
+  if(convStatusEl)convStatusEl.textContent='“'+file.name+'” is ready — '+secs+' seconds. Tap Download WAV to save it as a 16-bit, 44.1 kHz WAV. The conversion happens entirely on this device; your file never leaves it.';
+ }).catch(function(){
+  if(pickId!==convPickId)return;
+  convBuffer=null;
+  if(convInfoEl)convInfoEl.textContent='Could not be read.';
+  if(lower.slice(-4)==='.m4a'||lower.slice(-4)==='.aac'||file.type==='audio/mp4'||file.type==='audio/x-m4a'||file.type==='audio/aac'){
+   if(convStatusEl)convStatusEl.textContent='This browser can’t read that file type — it has no M4A/AAC decoder built in. Try Chrome or Safari, which can read M4A files.';
+   toast('This browser can’t read that file — try Chrome or Safari');
+  }else{
+   if(convStatusEl)convStatusEl.textContent='This browser can’t read that file type. Try a standard M4A, MP3, AAC, OGG, WebM or WAV file — or try Chrome or Safari.';
+   toast('Could not read that file — try Chrome or Safari');
+  }
+ });
+});
+if(convBtnEl)convBtnEl.addEventListener('click',function(){
+ if(!convBuffer){ toast('Pick an audio file first'); return; }
+ convBtnEl.disabled=true; convBtnEl.textContent='Converting…';
+ if(convStatusEl)convStatusEl.textContent='Converting “'+convFileName+'” to WAV on this device…';
+ convTo44100(convBuffer).then(function(buf){
+  var blob=bufferToWav(buf);
+  var base=(convFileName||'converted-audio').replace(/\.[^.]+$/,'')||'converted-audio';
+  downloadBlob(blob,base+'.wav');
+  convBtnEl.disabled=false; convBtnEl.textContent='⬇ Download WAV';
+  if(convStatusEl)convStatusEl.textContent='Done — “'+base+'.wav” downloaded ('+importFmtSize(blob.size)+', 16-bit, 44.1 kHz, '+fmtDur(buf.duration)+'). Converted entirely on this device; nothing was uploaded.';
+  toast('WAV downloaded');
+ }).catch(function(){
+  convBtnEl.disabled=false; convBtnEl.textContent='⬇ Download WAV';
+  if(convStatusEl)convStatusEl.textContent='The conversion failed in this browser — please try again, or try Chrome or Safari.';
+  toast('Conversion failed — try again');
  });
 });
 document.getElementById('copyBtn').addEventListener('click',function(){
