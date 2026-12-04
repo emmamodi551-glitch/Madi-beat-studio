@@ -679,6 +679,74 @@ html.unlocked #passGate{display:none}
 .cloud-steps li{margin-bottom:4px}
 .cloud-steps b{color:var(--ink)}
 @media(max-width:560px){.cloud-grid{grid-template-columns:1fr}.cloud-actions .btn{flex:1 1 42%}}
+/* ============ DAW overhaul — tabbed layout, sticky transport, mixer, timeline ============ */
+.daw-tabs{position:sticky;top:0;z-index:40;display:flex;gap:6px;background:var(--bg);padding:10px 0 8px;margin-top:14px}
+.daw-tab{flex:1 1 0;min-height:52px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;font-weight:800;font-family:"Bricolage Grotesque",sans-serif;font-size:1rem;cursor:pointer;padding:8px 4px}
+.daw-tab[aria-selected="true"]{background:var(--terra);border-color:var(--terra);color:#fff}
+@media(max-width:560px){.daw-tab{font-size:.88rem;min-height:50px}}
+.daw-panel[hidden]{display:none}
+.wrap{padding-bottom:168px}
+.toast{bottom:calc(118px + env(safe-area-inset-bottom))}
+/* Sequencer zoom / scroll well */
+.seq-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:8px;scrollbar-width:thin}
+.seq-zoom{display:flex;gap:8px;align-items:center;margin:0 0 10px;flex-wrap:wrap}
+.seq-zoom .zoom-btn{min-height:44px;padding:8px 16px}
+.seq-zoom .zoom-btn.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* Sticky transport bar */
+.daw-transport{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--surface);border-top:1.5px solid var(--line);box-shadow:0 -10px 30px rgba(60,30,5,.20);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+.daw-transport-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dt-btn{min-height:52px;min-width:52px;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:14px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;font-size:.95rem}
+.dt-play{min-width:68px;background:var(--terra);border-color:var(--terra);color:#fff;font-size:1.35rem;border-radius:16px}
+.dt-rec{color:#b3261e}
+.dt-rec.recording{background:#b3261e;border-color:#b3261e;color:#fff;animation:dtpulse 1.1s ease-in-out infinite}
+@keyframes dtpulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35)}}
+@media (prefers-reduced-motion: reduce){.dt-rec.recording{animation:none}}
+.dt-toggle[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dt-read{font-family:"DM Mono",monospace;font-size:.92rem;color:var(--ink);background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:52px;display:inline-flex;align-items:center;white-space:nowrap}
+.dt-read small{color:var(--muted);font-size:.78rem}
+.dt-bpm{display:inline-flex;align-items:center;gap:6px}
+.dt-bpm .dt-btn{min-width:48px;padding:8px 10px}
+.dt-spacer{flex:1 1 auto}
+@media(max-width:640px){.dt-read{font-size:.82rem;padding:8px}.dt-btn{font-size:.88rem;padding:8px 9px}.dt-play{min-width:60px}}
+/* Mixer */
+.mix-strip-row{display:flex;gap:10px;overflow-x:auto;padding:8px 2px 14px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.mix-strip{flex:0 0 108px;background:var(--surface2);border:1.5px solid var(--line);border-radius:14px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.mix-strip.master{border-color:var(--ochre);background:var(--surface)}
+.mix-strip.voice{border-color:var(--teal)}
+.mix-name{font-weight:800;font-size:.78rem;text-align:center;line-height:1.2;min-height:2.4em;display:flex;align-items:center;gap:5px}
+.mix-name .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.mix-mid{display:flex;gap:8px;align-items:stretch}
+.mix-fader{position:relative;width:46px;height:118px;background:var(--surface);border:1.5px solid var(--line);border-radius:10px;touch-action:none;cursor:pointer;flex:none}
+.mix-fader-fill{position:absolute;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--terra) 55%, transparent);border-radius:0 0 8px 8px;pointer-events:none}
+.mix-fader-thumb{position:absolute;left:3px;right:3px;height:14px;background:var(--ink);border-radius:4px;transform:translateY(50%);pointer-events:none}
+.mix-meter{position:relative;width:9px;height:118px;background:var(--line);border-radius:99px;overflow:hidden;flex:none}
+.mix-meter-fill{position:absolute;left:0;right:0;bottom:0;background:var(--olive);height:0%}
+.mix-val{font-family:"DM Mono",monospace;font-size:.74rem;color:var(--muted);min-height:1em}
+.mix-pan{width:100%;min-height:36px}
+.mix-pan-lab{font-size:.7rem;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.mix-ms{display:flex;gap:6px;width:100%}
+.mix-ms button{flex:1;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-weight:800;cursor:pointer;font-size:.9rem}
+.mix-ms button.on-m{background:var(--snare);border-color:var(--snare);color:#fff}
+.mix-ms button.on-s{background:var(--ochre);border-color:var(--ochre);color:#fff}
+.mix-strip.eff-muted{opacity:.55}
+.mix-vp-btn{width:100%;min-height:44px;font-size:.8rem;padding:8px 6px}
+/* Arrangement timeline (the original mini strip is superseded by this full timeline) */
+#arrTimeline{display:none}
+.daw-tl{margin:16px 0 4px}
+.daw-tl-ruler{position:relative;height:20px;font-family:"DM Mono",monospace;font-size:.66rem;color:var(--muted);cursor:pointer;border-bottom:1px solid var(--line);margin-bottom:6px}
+.daw-tl-ruler span{position:absolute;top:2px;transform:translateX(2px);pointer-events:none}
+.daw-tl-lane{position:relative;display:flex;gap:4px}
+.daw-tl-block{position:relative;border-radius:10px;color:#fff;padding:9px 10px;min-height:66px;cursor:pointer;overflow:hidden;min-width:58px;touch-action:none;user-select:none;-webkit-user-select:none}
+.daw-tl-block b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:.95rem;line-height:1.1;white-space:nowrap}
+.daw-tl-block span{display:block;font-size:.7rem;line-height:1.3;opacity:.92;white-space:nowrap}
+.daw-tl-block.sel{box-shadow:inset 0 0 0 3px rgba(255,255,255,.85),0 0 0 2px var(--ink)}
+.daw-tl-block.dragging{opacity:.88;z-index:3;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.daw-tl-playhead{position:absolute;top:-6px;bottom:-6px;width:3px;margin-left:-1px;background:var(--terra);border-radius:2px;pointer-events:none;display:none;box-shadow:0 0 0 1px rgba(255,255,255,.5);z-index:4}
+.daw-tl-edit{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-top:14px;border-top:1px dashed var(--line);padding-top:14px}
+.daw-tl-edit .control{min-width:128px;flex:1 1 128px}
+.daw-tl-edit .control label{display:flex;justify-content:space-between;font-size:.85rem;font-weight:700;margin-bottom:6px}
+.daw-tl-edit .btn{min-height:48px}
+@media(max-width:560px){.daw-tl-block span.g-name{display:none}}
 </style>
 <script>try{if(localStorage.getItem('madi-beat-studio-unlocked')==='1'){document.documentElement.classList.add('unlocked');}}catch(e){}</script>
 </head>
@@ -11446,6 +11514,596 @@ buildStageUI();
 buildAutoUI();
 buildSlicerUI();
 buildXpackUI();
+
+/* ================= DAW overhaul — tabs, sticky transport, mixer, timeline =================
+   Layout & navigation only. Every card, control and sound keeps its
+   existing behaviour; this block (1) moves the existing cards into
+   five tab panels, (2) adds a sticky transport that drives the
+   existing Play / Stop / BPM / tap-tempo / metronome controls,
+   (3) adds a channel-strip mixer — faders ride the existing pk()
+   voicing gains, so the live sound, the WebAudio exports and the
+   backup JS renderer all hear them, while pan is inserted at the
+   playTrack() door as a per-track StereoPanner (plus a live
+   analyser per strip for the meters), and mute/solo work through
+   the same state.muted flags every renderer already honours —
+   and (4) adds a timeline view of the same `arrangement` array the
+   list editor edits, so the two stay in sync through
+   renderArrangement(). Mixer settings ride along in saved beats
+   and share links as one extra optional field (mix / mx2); older
+   beats and links have no such field and load exactly as before. */
+var DAW_TABS=['make','mix','arrange','record','library'];
+var dawTab='make';
+try{ var _dawSavedTab=localStorage.getItem('madi-daw-tab-v1'); if(DAW_TABS.indexOf(_dawSavedTab)>=0)dawTab=_dawSavedTab; }catch(e){}
+
+/* ---------- Mixer state & audio hooks ---------- */
+var mixState={vol:{},pan:{},solo:{}};
+var MIX_FADER_DEFAULT=80;
+function mixFaderVal(id){ var v=mixState.vol[id]; return (typeof v==='number'&&isFinite(v))?Math.max(0,Math.min(100,v)):MIX_FADER_DEFAULT; }
+function mixGainOf(id){ var v=mixFaderVal(id); return Math.pow(v/MIX_FADER_DEFAULT,2); }
+function mixPanOf(id){ var p=mixState.pan[id]; return (typeof p==='number'&&isFinite(p))?Math.max(-1,Math.min(1,p)):0; }
+function mixAnySolo(){ for(var k in mixState.solo){ if(mixState.solo[k])return true; } return false; }
+var _pkDaw=pk;
+pk=function(track){ var o=_pkDaw(track); var g=mixGainOf(track); if(g!==1){ o={fMul:o.fMul,decMul:o.decMul,peakMul:o.peakMul*g,noiseMul:o.noiseMul*g}; } return o; };
+var mixNodes={};
+function mixDestFor(ctx,track,dest){
+ if(!ctx||!dest)return dest;
+ var live=(typeof audioCtx!=='undefined'&&audioCtx&&ctx===audioCtx);
+ var pan=mixPanOf(track);
+ if(!live&&pan===0)return dest;
+ var rec=mixNodes[track];
+ if(rec&&rec.ctx===ctx&&rec.dest===dest){ if(rec.panNode){ try{rec.panNode.pan.value=pan;}catch(e){} } return rec.input; }
+ try{
+  var input=ctx.createGain(); input.gain.value=1;
+  var node=input, an=null, pn=null;
+  if(live&&ctx.createAnalyser){ an=ctx.createAnalyser(); an.fftSize=256; node.connect(an); node=an; }
+  if(ctx.createStereoPanner){ pn=ctx.createStereoPanner(); try{pn.pan.value=pan;}catch(e){} node.connect(pn); node=pn; }
+  node.connect(dest);
+  mixNodes[track]={ctx:ctx,dest:dest,input:input,analyser:an,panNode:pn};
+  return input;
+ }catch(e){ return dest; }
+}
+var _playTrackDaw=playTrack;
+playTrack=function(ctx,dest,t,track,step,vel){ return _playTrackDaw(ctx,mixDestFor(ctx,track,dest),t,track,step,vel); };
+/* Mute & solo: solo is applied by rewriting state.muted from a
+   backup of the producer's own mute choices, so every existing
+   playback and export path honours it with no changes of its own. */
+var soloBackup=null;
+function dawPaintSeqMuteBtns(){
+ var btns=document.querySelectorAll('#sequencer .seq-row .mute');
+ TRACKS.forEach(function(t,i){ var b=btns[i]; if(b)b.classList.toggle('off',!!state.muted[t.id]); });
+}
+function applyMixMutes(){
+ if(mixAnySolo()){
+  if(!soloBackup){ soloBackup={}; TRACKS.forEach(function(t){ soloBackup[t.id]=!!state.muted[t.id]; }); }
+  TRACKS.forEach(function(t){ state.muted[t.id]= soloBackup[t.id] || !mixState.solo[t.id]; });
+ }else if(soloBackup){
+  TRACKS.forEach(function(t){ state.muted[t.id]=!!soloBackup[t.id]; });
+  soloBackup=null;
+ }
+ dawPaintSeqMuteBtns();
+}
+function snapshotMix(){
+ var v={},p={},s=[];
+ for(var a in mixState.vol){ if(mixFaderVal(a)!==MIX_FADER_DEFAULT)v[a]=Math.round(mixFaderVal(a)); }
+ for(var b in mixState.pan){ if(mixPanOf(b)!==0)p[b]=Math.round(mixPanOf(b)*100)/100; }
+ for(var c in mixState.solo){ if(mixState.solo[c])s.push(c); }
+ return {v:v,p:p,s:s};
+}
+function applyMixSnapshot(m){
+ mixState={vol:{},pan:{},solo:{}}; soloBackup=null;
+ if(m&&typeof m==='object'){
+  if(m.v)for(var a in m.v){ var nv=Number(m.v[a]); if(isFinite(nv))mixState.vol[a]=Math.max(0,Math.min(100,nv)); }
+  if(m.p)for(var b in m.p){ var np=Number(m.p[b]); if(isFinite(np))mixState.pan[b]=Math.max(-1,Math.min(1,np)); }
+  if(m.s&&m.s.length)m.s.forEach(function(id){ mixState.solo[id]=true; });
+ }
+ applyMixMutes();
+ dawBuildMixer(true);
+}
+var _snapBeatDaw=snapshotBeat;
+snapshotBeat=function(name){ var b=_snapBeatDaw(name); b.mix=snapshotMix(); return b; };
+var _applyBeatDaw=applyBeatData;
+applyBeatData=function(beat){ _applyBeatDaw(beat); applyMixSnapshot(beat?beat.mix:null); };
+var _encShareDaw=encodeBeatForShare;
+encodeBeatForShare=function(beat){ var s=_encShareDaw(beat); try{ var pl=JSON.parse(b64urlDecode(s)); pl.mx2=snapshotMix(); return b64urlEncode(JSON.stringify(pl)); }catch(e){ return s; } };
+var _decShareDaw=decodeSharedBeat;
+decodeSharedBeat=function(str){ var b=_decShareDaw(str); try{ var pl=JSON.parse(b64urlDecode(str)); if(pl&&pl.mx2)b.mix=pl.mx2; }catch(e){} return b; };
+
+/* ---------- Tab panels: move the existing cards ---------- */
+var wrapEl=document.getElementById('studioApp');
+function dawCardKey(el){
+ var al=el.getAttribute('aria-label'); if(al)return al;
+ if(el.id)return 'id:'+el.id;
+ var h=el.querySelector('h2'); return h?('h2:'+h.textContent.trim()):'';
+}
+var DAW_TAB_ORDER={
+ make:['h2:Start from a groove','h2:Fusion blend','Sound packs','Step sequencer','Piano roll and step velocity lane','Polyrhythm lane lengths and per-step probability','Key, scale and chord progression','Groove feel — pocket, variations and bass movement','Sections A, B and Drop, with a one-bar fill','Playback controls','Effects — reverb, delay and filter','Automation lanes — recorded and drawn parameter curves','Synth engine — FM and subtractive synthesis on an AudioWorklet','String voices — Karplus-Strong plucked string synthesis','Spatial stage — 3D placement in the Mure dance circle','Regional soundscape and foley layer','On-screen piano','h2:Tap the instruments','Live pads — MPC-style sampler and vocal chop triggers','Vocal ad-libs and ululation pad','XY gesture pad and spectrum visualizer','Loop slicer and chopper — non-destructive slices on pads','Custom sample slots — your own sounds in the sequencer','Co-producer — groove variations and chord mood remixer','Glarry GDP-105 practice and chord coach','Live notation strip — note names, scale degrees and fingerings'],
+ mix:['Mastering — EQ, compressor, limiter, loudness and stereo width','Pro audio — reference track, tuning calibration and spoken word bed'],
+ arrange:['Song arrangement','Song lyrics','Proverb and song-theme generator'],
+ record:['Vocal recording','Producer tag','Import audio','Audio converter — convert audio files to WAV','Hum to melody and beatbox to drum pattern capture'],
+ library:['Saved beats','h2:Finish & export','Share this beat','Expansion pack manager — JSON and .madi sound bundles','Cloud sync — your beats on your devices only','Visualizer and short-form video exporter','Beat-to-release metadata and license card','Collaboration — invite-only sessions','Beat licensing and custom groove requests','Deep work session timer and beat streak tracker','Live sync — phone controller and jam room link','Madi Fusion Music Encyclopedia bridge','h2:The sounds in the kit','h2:How to produce your first beat','Install the studio and use it offline']
+};
+var DAW_KEY_TAB={};
+DAW_TABS.forEach(function(t){ (DAW_TAB_ORDER[t]||[]).forEach(function(k){ DAW_KEY_TAB[k]=t; }); });
+var dawTabBar=document.createElement('nav');
+dawTabBar.className='daw-tabs'; dawTabBar.setAttribute('aria-label','Studio sections');
+var dawTabBtns={};
+DAW_TABS.forEach(function(t){
+ var b=document.createElement('button'); b.type='button'; b.className='daw-tab';
+ b.textContent=t.charAt(0).toUpperCase()+t.slice(1);
+ b.setAttribute('aria-selected',t===dawTab?'true':'false');
+ b.addEventListener('click',function(){ dawShowTab(t); });
+ dawTabBar.appendChild(b); dawTabBtns[t]=b;
+});
+var heroEl=wrapEl.querySelector('.hero');
+if(heroEl&&heroEl.parentNode===wrapEl)wrapEl.insertBefore(dawTabBar,heroEl.nextSibling);
+else wrapEl.insertBefore(dawTabBar,wrapEl.firstChild);
+var dawPanelWrap=document.createElement('div'); dawPanelWrap.className='daw-panels';
+wrapEl.insertBefore(dawPanelWrap,dawTabBar.nextSibling);
+var dawPanels={};
+DAW_TABS.forEach(function(t){
+ var p=document.createElement('div'); p.className='daw-panel'; p.id='dawPanel-'+t;
+ if(t!==dawTab)p.hidden=true;
+ dawPanelWrap.appendChild(p); dawPanels[t]=p;
+});
+var dawCardEls=[];
+Array.prototype.forEach.call(wrapEl.children,function(ch){
+ if(ch.tagName==='SECTION'&&ch.classList.contains('card'))dawCardEls.push(ch);
+ else if(ch.classList&&ch.classList.contains('grid2')){
+  Array.prototype.forEach.call(ch.children,function(gc){ if(gc.tagName==='SECTION')dawCardEls.push(gc); });
+ }
+});
+var dawPlaced=[];
+DAW_TABS.forEach(function(t){
+ (DAW_TAB_ORDER[t]||[]).forEach(function(key){
+  for(var i=0;i<dawCardEls.length;i++){
+   if(dawPlaced.indexOf(dawCardEls[i])<0&&dawCardKey(dawCardEls[i])===key){ dawPanels[t].appendChild(dawCardEls[i]); dawPlaced.push(dawCardEls[i]); break; }
+  }
+ });
+});
+dawCardEls.forEach(function(el){
+ if(dawPlaced.indexOf(el)>=0)return;
+ var tab=DAW_KEY_TAB[dawCardKey(el)]||'library';
+ dawPanels[tab].appendChild(el); dawPlaced.push(el);
+});
+var grid2El=wrapEl.querySelector('.grid2');
+if(grid2El&&!grid2El.children.length)grid2El.remove();
+
+/* ---------- Mix tab: mixer card, tape/DJ card, vocal polish ---------- */
+var dawMixerCard=document.createElement('section');
+dawMixerCard.className='card'; dawMixerCard.setAttribute('aria-label','Mixer — channel strips');
+dawMixerCard.innerHTML='<h2>Mixer</h2><p class="sub">One strip for every instrument with steps in this beat, plus your vocal bus and the master. Faders and pan drive the live sound and every export — they sit in front of the mastering chain below. Mute and solo work exactly like the M buttons on the sequencer.</p><div class="mix-strip-row" id="dawMixerRow"></div><p class="fx-status" id="dawMixerStatus" role="status" style="margin:0">Strips appear for the instruments playing in the current beat.</p>';
+dawPanels.mix.insertBefore(dawMixerCard,dawPanels.mix.firstChild);
+var dawTapeCard=document.createElement('section');
+dawTapeCard.className='card'; dawTapeCard.setAttribute('aria-label','Tape warmth and DJ filter');
+dawTapeCard.innerHTML='<h2>Tape warmth &amp; DJ filter</h2><p class="sub">Master character, moved here from Effects — same controls, same sound. The tape stage glues the beat at the end of the chain; the DJ sweep rides the whole mix.</p><div class="fx-grid" id="dawTapeGrid"></div>';
+var masteringCardEl=null;
+Array.prototype.forEach.call(dawPanels.mix.children,function(ch){ if(ch.getAttribute&&ch.getAttribute('aria-label')==='Mastering — EQ, compressor, limiter, loudness and stereo width')masteringCardEl=ch; });
+if(masteringCardEl&&masteringCardEl.nextSibling)dawPanels.mix.insertBefore(dawTapeCard,masteringCardEl.nextSibling);
+else dawPanels.mix.appendChild(dawTapeCard);
+var dawTapeGrid=document.getElementById('dawTapeGrid');
+var tapeUnitEl=document.getElementById('fxTapeOn'); tapeUnitEl=tapeUnitEl&&tapeUnitEl.closest?tapeUnitEl.closest('.fx-unit'):null;
+var sweepUnitEl=document.getElementById('fxSweepOn'); sweepUnitEl=sweepUnitEl&&sweepUnitEl.closest?sweepUnitEl.closest('.fx-unit'):null;
+if(tapeUnitEl)dawTapeGrid.appendChild(tapeUnitEl);
+if(sweepUnitEl)dawTapeGrid.appendChild(sweepUnitEl);
+var vpPanelEl=document.querySelector('.vp-panel');
+if(vpPanelEl)dawPanels.mix.insertBefore(vpPanelEl,dawTapeCard.nextSibling);
+
+/* ---------- Sequencer zoom / scroll well ---------- */
+var seqElDaw=document.getElementById('sequencer');
+var dawSeqZoom=720;
+try{ var _z=parseInt(localStorage.getItem('madi-daw-seqzoom'),10); if(_z===0||_z===720||_z===1040)dawSeqZoom=_z; }catch(e){}
+if(seqElDaw&&seqElDaw.parentNode){
+ var seqScroll=document.createElement('div'); seqScroll.className='seq-scroll';
+ seqElDaw.parentNode.insertBefore(seqScroll,seqElDaw); seqScroll.appendChild(seqElDaw);
+ var seqZoomBar=document.createElement('div'); seqZoomBar.className='seq-zoom';
+ var zoomLab=document.createElement('span'); zoomLab.style.fontWeight='700'; zoomLab.style.fontSize='.85rem'; zoomLab.textContent='Grid size'; seqZoomBar.appendChild(zoomLab);
+ [['Fit',0],['Medium',720],['Wide',1040]].forEach(function(pair){
+  var zb=document.createElement('button'); zb.type='button'; zb.className='btn zoom-btn'+(dawSeqZoom===pair[1]?' active':''); zb.textContent=pair[0];
+  zb.addEventListener('click',function(){
+   dawSeqZoom=pair[1];
+   seqElDaw.style.minWidth=pair[1]?pair[1]+'px':'';
+   try{localStorage.setItem('madi-daw-seqzoom',String(pair[1]));}catch(e){}
+   Array.prototype.forEach.call(seqZoomBar.querySelectorAll('.zoom-btn'),function(x){x.classList.remove('active');});
+   zb.classList.add('active');
+  });
+  seqZoomBar.appendChild(zb);
+ });
+ seqElDaw.style.minWidth=dawSeqZoom?dawSeqZoom+'px':'';
+ seqScroll.parentNode.insertBefore(seqZoomBar,seqScroll);
+}
+
+/* ---------- Mixer strips ---------- */
+var dawMixSig='';
+var dawLevels={};
+function dawActiveTracks(){
+ var out=[];
+ TRACKS.forEach(function(t){ var row=state.pattern[t.id]; if(row&&row.some(function(v){return !!v;}))out.push(t); });
+ return out;
+}
+function dawWireFader(fader,get,set){
+ function fromEvent(e){
+  var r=fader.getBoundingClientRect(); if(!r.height)return;
+  var p=1-(e.clientY-r.top)/r.height; p=Math.max(0,Math.min(1,p));
+  set(Math.round(p*100));
+ }
+ fader.addEventListener('pointerdown',function(e){
+  try{fader.setPointerCapture(e.pointerId);}catch(err){}
+  fromEvent(e);
+  var mv=function(ev){ fromEvent(ev); };
+  var up=function(){ fader.removeEventListener('pointermove',mv); fader.removeEventListener('pointerup',up); fader.removeEventListener('pointercancel',up); };
+  fader.addEventListener('pointermove',mv); fader.addEventListener('pointerup',up); fader.addEventListener('pointercancel',up);
+ });
+ fader.addEventListener('keydown',function(e){
+  var v=get();
+  if(e.key==='ArrowUp'||e.key==='ArrowRight'){ set(Math.min(100,v+2)); e.preventDefault(); }
+  else if(e.key==='ArrowDown'||e.key==='ArrowLeft'){ set(Math.max(0,v-2)); e.preventDefault(); }
+ });
+}
+function dawPaintFader(strip,val){
+ var fill=strip.querySelector('.mix-fader-fill'), thumb=strip.querySelector('.mix-fader-thumb'), fader=strip.querySelector('.mix-fader'), valEl=strip.querySelector('.mix-val');
+ if(fill)fill.style.height=val+'%';
+ if(thumb)thumb.style.bottom=val+'%';
+ if(fader){ fader.setAttribute('aria-valuenow',String(val)); }
+ if(valEl&&strip.dataset.track!=='master'&&strip.dataset.track!=='vocal')valEl.textContent=val+'%';
+}
+function dawMakeStrip(t){
+ var s=document.createElement('div'); s.className='mix-strip'; s.dataset.track=t.id;
+ s.innerHTML='<div class="mix-name"><span class="dot" style="background:'+t.hex+'"></span><span class="mix-name-txt"></span></div>'
+  +'<div class="mix-mid"><div class="mix-fader" role="slider" tabindex="0" aria-label="'+t.name+' volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80"><div class="mix-fader-fill"></div><div class="mix-fader-thumb"></div></div><div class="mix-meter"><div class="mix-meter-fill"></div></div></div>'
+  +'<div class="mix-val">80%</div>'
+  +'<label class="mix-pan-lab" style="width:100%">Pan<input class="mix-pan" type="range" min="-50" max="50" step="1" value="0" aria-label="'+t.name+' pan"></label>'
+  +'<div class="mix-ms"><button type="button" class="mix-m" aria-label="Mute '+t.name+'">M</button><button type="button" class="mix-s" aria-label="Solo '+t.name+'">S</button></div>';
+ s.querySelector('.mix-name-txt').textContent=t.name;
+ dawWireFader(s.querySelector('.mix-fader'),function(){ return mixFaderVal(t.id); },function(v){ mixState.vol[t.id]=v; dawPaintFader(s,v); });
+ var panEl=s.querySelector('.mix-pan');
+ panEl.value=String(Math.round(mixPanOf(t.id)*50));
+ panEl.addEventListener('input',function(){ mixState.pan[t.id]=parseInt(panEl.value,10)/50; });
+ s.querySelector('.mix-m').addEventListener('click',function(){
+  if(mixAnySolo()){ applyMixMutes(); if(soloBackup){ soloBackup[t.id]=!soloBackup[t.id]; applyMixMutes(); } }
+  else { state.muted[t.id]=!state.muted[t.id]; dawPaintSeqMuteBtns(); }
+  dawPaintMixer();
+ });
+ s.querySelector('.mix-s').addEventListener('click',function(){
+  mixState.solo[t.id]=!mixState.solo[t.id];
+  applyMixMutes(); dawPaintMixer();
+ });
+ return s;
+}
+var dawVocalMuted=false, dawVocalPrev=65, dawMasterMuted=false, dawMasterPrev=80;
+function dawMakeVocalStrip(){
+ var s=document.createElement('div'); s.className='mix-strip voice'; s.dataset.track='vocal';
+ s.innerHTML='<div class="mix-name"><span class="dot" style="background:var(--teal)"></span><span class="mix-name-txt">Vocal bus</span></div>'
+  +'<div class="mix-mid"><div class="mix-fader" role="slider" tabindex="0" aria-label="Vocal level against the beat" aria-valuemin="0" aria-valuemax="100" aria-valuenow="65"><div class="mix-fader-fill"></div><div class="mix-fader-thumb"></div></div><div class="mix-meter"><div class="mix-meter-fill"></div></div></div>'
+  +'<div class="mix-val">Vocal vs beat</div>'
+  +'<button type="button" class="btn mix-vp-btn" aria-label="Toggle Vocal Polish">Polish: off</button>'
+  +'<div class="mix-ms"><button type="button" class="mix-m" aria-label="Mute vocal bus">M</button><button type="button" class="mix-s" disabled style="opacity:.4" aria-label="Solo is per instrument">S</button></div>';
+ var mr=document.getElementById('mixRange');
+ dawWireFader(s.querySelector('.mix-fader'),function(){ return mr?parseInt(mr.value,10)||0:65; },function(v){
+  if(!mr)return; mr.value=String(v); mr.dispatchEvent(new Event('input',{bubbles:true})); dawPaintFader(s,v);
+ });
+ s.querySelector('.mix-vp-btn').addEventListener('click',function(){ var tg=document.getElementById('vpOnToggle'); if(tg)tg.click(); });
+ s.querySelector('.mix-m').addEventListener('click',function(){
+  if(!mr)return;
+  if(dawVocalMuted){ mr.value=String(dawVocalPrev); dawVocalMuted=false; }
+  else { dawVocalPrev=parseInt(mr.value,10)||65; mr.value='0'; dawVocalMuted=true; }
+  mr.dispatchEvent(new Event('input',{bubbles:true}));
+  dawPaintMixer();
+ });
+ return s;
+}
+function dawMakeMasterStrip(){
+ var s=document.createElement('div'); s.className='mix-strip master'; s.dataset.track='master';
+ s.innerHTML='<div class="mix-name"><span class="dot" style="background:var(--ochre)"></span><span class="mix-name-txt">Master</span></div>'
+  +'<div class="mix-mid"><div class="mix-fader" role="slider" tabindex="0" aria-label="Master volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80"><div class="mix-fader-fill"></div><div class="mix-fader-thumb"></div></div><div class="mix-meter"><div class="mix-meter-fill"></div></div></div>'
+  +'<div class="mix-val">Master out</div>'
+  +'<div class="mix-val daw-master-db" style="min-height:2.4em;text-align:center">— dB peak</div>'
+  +'<div class="mix-ms"><button type="button" class="mix-m" aria-label="Mute master">M</button><button type="button" class="mix-s" disabled style="opacity:.4" aria-label="Solo is per instrument">S</button></div>';
+ var volEl=document.getElementById('vol');
+ dawWireFader(s.querySelector('.mix-fader'),function(){ return volEl?parseInt(volEl.value,10)||0:80; },function(v){
+  if(!volEl)return; volEl.value=String(v); volEl.dispatchEvent(new Event('input',{bubbles:true})); dawPaintFader(s,v);
+ });
+ s.querySelector('.mix-m').addEventListener('click',function(){
+  if(!volEl)return;
+  if(dawMasterMuted){ volEl.value=String(dawMasterPrev); dawMasterMuted=false; }
+  else { dawMasterPrev=parseInt(volEl.value,10)||80; volEl.value='0'; dawMasterMuted=true; }
+  volEl.dispatchEvent(new Event('input',{bubbles:true}));
+  dawPaintMixer();
+ });
+ return s;
+}
+function dawBuildMixer(force){
+ var row=document.getElementById('dawMixerRow'); if(!row)return;
+ var tracks=dawActiveTracks();
+ var sig=tracks.map(function(t){ return t.id; }).join(',');
+ if(!force&&sig===dawMixSig)return;
+ dawMixSig=sig;
+ row.innerHTML='';
+ tracks.forEach(function(t){ row.appendChild(dawMakeStrip(t)); });
+ row.appendChild(dawMakeVocalStrip());
+ row.appendChild(dawMakeMasterStrip());
+ var st=document.getElementById('dawMixerStatus');
+ if(st)st.textContent=tracks.length?('Mixing '+tracks.length+' instrument'+(tracks.length===1?'':'s')+' — add steps on the sequencer and new strips appear here.'):'No instruments have steps yet — build the beat on the Make tab and its strips appear here.';
+ dawPaintMixer();
+}
+function dawPaintMixer(){
+ var row=document.getElementById('dawMixerRow'); if(!row)return;
+ var anySolo=mixAnySolo();
+ Array.prototype.forEach.call(row.children,function(s){
+  var id=s.dataset.track; if(!id)return;
+  if(id==='vocal'){
+   var mr=document.getElementById('mixRange');
+   dawPaintFader(s,mr?parseInt(mr.value,10)||0:65);
+   var mb=s.querySelector('.mix-m'); if(mb)mb.classList.toggle('on-m',dawVocalMuted);
+   s.classList.toggle('eff-muted',dawVocalMuted);
+   var vpBtn=s.querySelector('.mix-vp-btn');
+   if(vpBtn){ var lbl=(typeof vocalState!=='undefined'&&vocalState)?(vocalState.on?('Polish on · '+(vocalState.preset||'custom')):'Polish: off'):'Polish'; vpBtn.textContent=lbl.charAt(0).toUpperCase()+lbl.slice(1); }
+   return;
+  }
+  if(id==='master'){
+   var volEl=document.getElementById('vol');
+   dawPaintFader(s,volEl?parseInt(volEl.value,10)||0:80);
+   var mm=s.querySelector('.mix-m'); if(mm)mm.classList.toggle('on-m',dawMasterMuted);
+   s.classList.toggle('eff-muted',dawMasterMuted);
+   return;
+  }
+  dawPaintFader(s,mixFaderVal(id));
+  var panEl=s.querySelector('.mix-pan'); if(panEl&&document.activeElement!==panEl)panEl.value=String(Math.round(mixPanOf(id)*50));
+  var baseMuted=anySolo?(soloBackup?!!soloBackup[id]:!!state.muted[id]):!!state.muted[id];
+  var mB=s.querySelector('.mix-m'), sB=s.querySelector('.mix-s');
+  if(mB)mB.classList.toggle('on-m',baseMuted);
+  if(sB)sB.classList.toggle('on-s',!!mixState.solo[id]);
+  s.classList.toggle('eff-muted',!!state.muted[id]);
+ });
+}
+var dawMeterBuf=new Uint8Array(128);
+function dawStripLevel(id){
+ var rec=mixNodes[id];
+ if(!rec||!rec.analyser||typeof audioCtx==='undefined'||!audioCtx||rec.ctx!==audioCtx)return 0;
+ try{
+  rec.analyser.getByteTimeDomainData(dawMeterBuf);
+  var pk2=0;
+  for(var i=0;i<dawMeterBuf.length;i++){ var v=Math.abs(dawMeterBuf[i]-128)/128; if(v>pk2)pk2=v; }
+  return pk2;
+ }catch(e){ return 0; }
+}
+function dawMixerTick(){
+ dawBuildMixer(false);
+ if(dawTab!=='mix')return;
+ var row=document.getElementById('dawMixerRow'); if(!row)return;
+ Array.prototype.forEach.call(row.children,function(s){
+  var id=s.dataset.track; if(!id)return;
+  var fill=s.querySelector('.mix-meter-fill'); if(!fill)return;
+  var lvl=0;
+  if(id==='master'){ lvl=Math.max(0,Math.min(1,Math.pow(10,meterPeakDb/20))); var dbEl=s.querySelector('.daw-master-db'); if(dbEl)dbEl.textContent=(meterPeakDb<=-59?'— dB':meterPeakDb.toFixed(1)+' dB')+' peak · '+(meterRmsDb<=-59?'—':meterRmsDb.toFixed(0))+' LUFS'; }
+  else if(id==='vocal'){ var vf=document.getElementById('vpLvlFill'); lvl=vf?(parseFloat(vf.style.width)||0)/100:0; }
+  else { var raw=dawStripLevel(id); dawLevels[id]=Math.max(raw,(dawLevels[id]||0)*0.82); lvl=dawLevels[id]; }
+  fill.style.height=Math.round(Math.max(0,Math.min(1,lvl))*100)+'%';
+  fill.style.background=lvl>0.85?'var(--terra)':(lvl>0.6?'var(--ochre)':'var(--olive)');
+ });
+ dawPaintMixer();
+}
+
+/* ---------- Arrange tab: DAW timeline over the same arrangement ---------- */
+var tlState={sel:0};
+var tlWrap=document.createElement('div'); tlWrap.className='daw-tl';
+tlWrap.innerHTML='<div class="daw-tl-ruler" id="dawTlRuler" aria-label="Song ruler — tap to jump playback to a bar"></div><div class="daw-tl-lane" id="dawTlLane"><div class="daw-tl-playhead" id="dawTlPlayhead"></div></div><div class="daw-tl-edit" id="dawTlEdit"></div><p class="fx-status" style="margin:8px 0 0">Tap a block to select and edit it — drag a block sideways to reorder. Tap the ruler to jump playback to that bar. The list below edits the same song.</p>';
+var arrTlAnchor=document.getElementById('arrTimeline');
+if(arrTlAnchor&&arrTlAnchor.parentNode)arrTlAnchor.parentNode.insertBefore(tlWrap,arrTlAnchor);
+function dawTotalBars(){ var t=0; arrangement.forEach(function(s){ t+=s.bars; }); return t; }
+function dawBarStartOf(idx){ var t=0; for(var i=0;i<idx&&i<arrangement.length;i++)t+=arrangement[i].bars; return t; }
+function dawSeekToBar(barFloat){
+ if(!arrangement.length)return;
+ var target=Math.max(0,Math.floor(barFloat));
+ var acc=0, si=arrangement.length-1, bo=arrangement[si].bars-1;
+ for(var i=0;i<arrangement.length;i++){ if(target<acc+arrangement[i].bars){ si=i; bo=target-acc; break; } acc+=arrangement[i].bars; }
+ if(!(arrPlay&&arrPlay.playing)){ startArrangement(); stopTagPlayback(); }
+ if(!(arrPlay&&arrPlay.playing))return;
+ arrPlay.secIdx=si; arrPlay.bar=bo; arrPlay.step=0; arrPlay.queue=[];
+ if(audioCtx)arrPlay.nextTime=audioCtx.currentTime+0.08;
+ tlState.sel=si;
+ highlightArrSection(si);
+ dawRenderTimeline();
+}
+var dawTlRuler=document.getElementById('dawTlRuler');
+if(dawTlRuler)dawTlRuler.addEventListener('click',function(e){
+ var r=dawTlRuler.getBoundingClientRect(); if(!r.width)return;
+ dawSeekToBar((e.clientX-r.left)/r.width*dawTotalBars());
+});
+function dawTlBlockEvents(b,idx){
+ var sx=0, dx=0, dragging=false, pid=null;
+ b.addEventListener('pointerdown',function(e){ sx=e.clientX; dx=0; dragging=false; pid=e.pointerId; try{b.setPointerCapture(pid);}catch(err){} });
+ b.addEventListener('pointermove',function(e){
+  if(pid===null||e.pointerId!==pid)return;
+  dx=e.clientX-sx;
+  if(Math.abs(dx)>8){ dragging=true; b.classList.add('dragging'); b.style.transform='translateX('+dx+'px)'; }
+ });
+ function finish(e){
+  if(pid===null||e.pointerId!==pid)return;
+  pid=null; b.classList.remove('dragging'); b.style.transform='';
+  if(dragging){
+   var lane=b.parentNode;
+   var blocks=lane.querySelectorAll('.daw-tl-block');
+   var r=b.getBoundingClientRect(); var myC=r.left+r.width/2;
+   var target=0;
+   Array.prototype.forEach.call(blocks,function(ob){ if(ob===b)return; var or2=ob.getBoundingClientRect(); if(or2.left+or2.width/2<myC)target++; });
+   if(target!==idx){ var mv=arrangement.splice(idx,1)[0]; arrangement.splice(target,0,mv); tlState.sel=target; renderArrangement(); }
+   else dawRenderTimeline();
+  }else{
+   tlState.sel=idx;
+   if(arrPlay&&arrPlay.playing)dawSeekToBar(dawBarStartOf(idx));
+   else dawRenderTimeline();
+  }
+ }
+ b.addEventListener('pointerup',finish);
+ b.addEventListener('pointercancel',function(){ pid=null; b.classList.remove('dragging'); b.style.transform=''; });
+}
+function dawRenderTlEdit(){
+ var ed=document.getElementById('dawTlEdit'); if(!ed)return;
+ ed.innerHTML='';
+ if(!arrangement.length){ var p=document.createElement('p'); p.className='fx-status'; p.style.margin='0'; p.textContent='No sections yet — add one with the controls below the list.'; ed.appendChild(p); return; }
+ if(tlState.sel>=arrangement.length)tlState.sel=arrangement.length-1;
+ var sec=arrangement[tlState.sel]; if(!sec)return;
+ var grooveOptions=[{value:'current',label:'This beat (sequencer)'}].concat(PRESETS.map(function(p2){ return {value:p2.id,label:p2.name}; }));
+ function field(label,control){ var d=document.createElement('div'); d.className='control'; var l=document.createElement('label'); l.textContent=label; d.appendChild(l); d.appendChild(control); ed.appendChild(d); }
+ field('Section',mkArrSelect(ARR_TYPES.map(function(t){ return {value:t,label:t}; }),sec.type,function(v){ sec.type=v; renderArrangement(); }));
+ field('Groove',mkArrSelect(grooveOptions,sec.groove,function(v){ sec.groove=v; if(v==='current')sec.bpm=state.bpm; else { var p3=presetById(v); if(p3)sec.bpm=p3.bpm; } renderArrangement(); }));
+ field('Bars',mkArrSelect(ARR_BAR_OPTIONS.map(function(n){ return {value:String(n),label:n+' bars'}; }),String(sec.bars),function(v){ sec.bars=parseInt(v,10)||4; renderArrangement(); }));
+ field('Energy',mkArrSelect([{value:'full',label:'Full'},{value:'sparse',label:'Sparse'},{value:'drums',label:'Drums only'}],sec.energy,function(v){ sec.energy=v; renderArrangement(); }));
+ var dup=document.createElement('button'); dup.type='button'; dup.className='btn'; dup.textContent='Duplicate';
+ dup.addEventListener('click',function(){ var c=mkSection(sec.type,sec.bars,sec.groove,sec.energy); c.bpm=sec.bpm; arrangement.splice(tlState.sel+1,0,c); tlState.sel++; renderArrangement(); toast('Section duplicated'); });
+ var del=document.createElement('button'); del.type='button'; del.className='btn'; del.textContent='Delete section';
+ del.addEventListener('click',function(){ arrangement.splice(tlState.sel,1); if(arrPlay&&arrPlay.playing)stopArrangement(); renderArrangement(); toast('Section removed'); });
+ ed.appendChild(dup); ed.appendChild(del);
+}
+function dawRenderTimeline(){
+ var lane=document.getElementById('dawTlLane'); if(!lane)return;
+ var ph=document.getElementById('dawTlPlayhead');
+ var ruler=document.getElementById('dawTlRuler');
+ lane.innerHTML=''; if(ruler)ruler.innerHTML='';
+ var total=dawTotalBars();
+ if(tlState.sel>=arrangement.length)tlState.sel=Math.max(0,arrangement.length-1);
+ arrangement.forEach(function(sec,idx){
+  var b=document.createElement('div');
+  b.className='daw-tl-block'+(idx===tlState.sel?' sel':'');
+  b.style.background=ARR_TYPE_COLORS[sec.type]||'var(--terra)';
+  b.style.flexGrow=String(sec.bars);
+  b.setAttribute('role','button');
+  b.setAttribute('aria-label',sec.type+' section, '+sec.bars+' bars, '+secGrooveData(sec).name+'. Tap to select, drag to reorder.');
+  var bt=document.createElement('b'); bt.textContent=sec.type;
+  var bg=document.createElement('span'); bg.className='g-name'; bg.textContent=secGrooveData(sec).name;
+  var bn=document.createElement('span'); bn.textContent=sec.bars+' bars · '+energyLabel(sec.energy);
+  b.appendChild(bt); b.appendChild(bg); b.appendChild(bn);
+  lane.appendChild(b);
+  dawTlBlockEvents(b,idx);
+ });
+ if(ph)lane.appendChild(ph);
+ if(ruler&&total>0){
+  for(var bar=0;bar<total;bar+=4){ var s=document.createElement('span'); s.style.left=(bar/total*100)+'%'; s.textContent=String(bar+1); ruler.appendChild(s); }
+ }
+ dawRenderTlEdit();
+ dawTlPlayheadUpdate();
+}
+function dawTlPlayheadUpdate(){
+ var ph=document.getElementById('dawTlPlayhead'); if(!ph)return;
+ var total=dawTotalBars();
+ if(!total){ ph.style.display='none'; return; }
+ var pos=null;
+ if(arrPlay&&arrPlay.playing){
+  var sec=arrangement[arrPlay.secIdx];
+  var sd=sec?(60/sec.bpm/4):0.15, frac=0;
+  if(audioCtx&&sd>0)frac=Math.max(0,Math.min(1,1-(arrPlay.nextTime-audioCtx.currentTime)/sd));
+  pos=(dawBarStartOf(arrPlay.secIdx)+arrPlay.bar+(arrPlay.step+frac)/16)/total;
+ }else if(state.playing){
+  var st=lastAudibleStep>=0?lastAudibleStep:0;
+  pos=((perfBar%total)+st/16)/total;
+ }
+ if(pos===null||pos===undefined||isNaN(pos)){ ph.style.display='none'; return; }
+ ph.style.display='block';
+ ph.style.left=(Math.max(0,Math.min(1,pos))*100)+'%';
+}
+var _renderArrDaw=renderArrangement;
+renderArrangement=function(){ _renderArrDaw(); dawRenderTimeline(); };
+/* Sequencer M buttons stay the source of truth; while a solo is
+   active, a click there edits the underlying mute choices instead. */
+var seqWrapDaw=document.getElementById('sequencer');
+if(seqWrapDaw)seqWrapDaw.addEventListener('click',function(e){
+ if(!mixAnySolo())return;
+ var b=e.target&&e.target.closest?e.target.closest('.mute'):null; if(!b)return;
+ var row=b.closest?b.closest('.seq-row'):null; if(!row)return;
+ var rows=seqWrapDaw.querySelectorAll('.seq-row');
+ var idx=Array.prototype.indexOf.call(rows,row);
+ var t=TRACKS[idx]; if(!t)return;
+ setTimeout(function(){ if(soloBackup){ soloBackup[t.id]=!!state.muted[t.id]; applyMixMutes(); dawPaintMixer(); } },0);
+},true);
+
+/* ---------- Sticky transport ---------- */
+var dawLoopSong=false;
+try{ dawLoopSong=localStorage.getItem('madi-daw-loop-v1')==='1'; }catch(e){}
+var dawUserStopAt=0;
+var dawTransport=document.createElement('div');
+dawTransport.className='daw-transport'; dawTransport.id='dawTransport';
+dawTransport.setAttribute('aria-label','Transport — play, stop, record, tempo');
+dawTransport.innerHTML='<div class="daw-transport-in">'
+ +'<button type="button" class="dt-btn dt-play" id="dtPlay" aria-label="Play or pause">▶</button>'
+ +'<button type="button" class="dt-btn" id="dtStop" aria-label="Stop">■</button>'
+ +'<button type="button" class="dt-btn dt-rec" id="dtRec" aria-label="Record vocals">● Rec</button>'
+ +'<span class="dt-read" id="dtPos">Bar 1 · Beat 1</span>'
+ +'<span class="dt-read" id="dtTime">0:00</span>'
+ +'<span class="dt-spacer"></span>'
+ +'<span class="dt-bpm"><button type="button" class="dt-btn" id="dtBpmDown" aria-label="Tempo down">−</button><span class="dt-read" id="dtBpmVal">— BPM</span><button type="button" class="dt-btn" id="dtBpmUp" aria-label="Tempo up">+</button><button type="button" class="dt-btn" id="dtTap">Tap</button></span>'
+ +'<button type="button" class="dt-btn dt-toggle" id="dtMetro" aria-pressed="false" aria-label="Metronome on or off">Metro</button>'
+ +'<button type="button" class="dt-btn dt-toggle" id="dtLoop" aria-pressed="false" aria-label="Loop the whole song arrangement">Loop song</button>'
+ +'</div>';
+wrapEl.appendChild(dawTransport);
+var dtPlay=document.getElementById('dtPlay'), dtStop=document.getElementById('dtStop'), dtRec=document.getElementById('dtRec'),
+    dtPos=document.getElementById('dtPos'), dtTime=document.getElementById('dtTime'), dtBpmVal=document.getElementById('dtBpmVal'),
+    dtMetro=document.getElementById('dtMetro'), dtLoop=document.getElementById('dtLoop');
+dtLoop.setAttribute('aria-pressed',dawLoopSong?'true':'false');
+dtPlay.addEventListener('click',function(){
+ if(arrPlay&&arrPlay.playing){ dawUserStopAt=Date.now(); stopArrangement(); }
+ else document.getElementById('playBtn').click();
+});
+dtStop.addEventListener('click',function(){ dawUserStopAt=Date.now(); document.getElementById('stopBtn').click(); });
+dtRec.addEventListener('click',function(){
+ var rs=document.getElementById('recStopBtn'), rb=document.getElementById('recBtn');
+ if(rs&&!rs.disabled){ rs.click(); return; }
+ dawShowTab('record');
+ if(rb)rb.click();
+});
+document.getElementById('dtTap').addEventListener('click',function(){ document.getElementById('tapBtn').click(); });
+document.getElementById('dtBpmDown').addEventListener('click',function(){ setBpm(Math.max(70,Math.min(140,state.bpm-1))); });
+document.getElementById('dtBpmUp').addEventListener('click',function(){ setBpm(Math.max(70,Math.min(140,state.bpm+1))); });
+dtMetro.addEventListener('click',function(){ var mt=document.getElementById('metroToggle'); if(mt)mt.click(); });
+dtLoop.addEventListener('click',function(){
+ dawLoopSong=!dawLoopSong;
+ dtLoop.setAttribute('aria-pressed',dawLoopSong?'true':'false');
+ try{ localStorage.setItem('madi-daw-loop-v1',dawLoopSong?'1':'0'); }catch(e){}
+ toast(dawLoopSong?'Song loop on — the arrangement restarts when it ends':'Song loop off');
+});
+var arrPlayBtnDaw=document.getElementById('arrPlayBtn');
+if(arrPlayBtnDaw)arrPlayBtnDaw.addEventListener('click',function(){ dawUserStopAt=Date.now(); });
+function dawShowTab(t){
+ dawTab=t;
+ try{ localStorage.setItem('madi-daw-tab-v1',t); }catch(e){}
+ DAW_TABS.forEach(function(x){
+  dawPanels[x].hidden=(x!==t);
+  dawTabBtns[x].setAttribute('aria-selected',x===t?'true':'false');
+ });
+ if(t==='mix')dawBuildMixer(true);
+ if(t==='arrange')dawRenderTimeline();
+}
+var dawPrevArrPlaying=false;
+function dawUiTick(){
+ var playing=state.playing||(arrPlay&&arrPlay.playing);
+ dtPlay.textContent=playing?'❚❚':'▶';
+ dtPlay.setAttribute('aria-label',playing?'Pause':'Play');
+ var posTxt='Bar 1 · Beat 1', timeTxt='0:00';
+ if(arrPlay&&arrPlay.playing){
+  posTxt='Bar '+(dawBarStartOf(arrPlay.secIdx)+arrPlay.bar+1)+' · Beat '+(Math.floor(arrPlay.step/4)+1);
+  var el=0, sec=arrangement[arrPlay.secIdx];
+  for(var i=0;i<arrPlay.secIdx;i++)el+=secSeconds(arrangement[i]);
+  if(sec)el+=arrPlay.bar*(240/sec.bpm)+arrPlay.step*(60/sec.bpm/4);
+  timeTxt=fmtDur(el);
+ }else if(state.playing){
+  var st=lastAudibleStep>=0?lastAudibleStep:0;
+  posTxt='Bar '+(perfBar+1)+' · Beat '+(Math.floor(st/4)+1);
+  timeTxt=fmtDur((perfBar*16+st)*stepDur());
+ }
+ if(dtPos.textContent!==posTxt)dtPos.textContent=posTxt;
+ if(dtTime.textContent!==timeTxt)dtTime.textContent=timeTxt;
+ var bpmTxt=state.bpm+' BPM';
+ if(dtBpmVal.textContent!==bpmTxt)dtBpmVal.textContent=bpmTxt;
+ dtMetro.setAttribute('aria-pressed',metroOn?'true':'false');
+ var rs=document.getElementById('recStopBtn');
+ dtRec.classList.toggle('recording',!!(rs&&!rs.disabled));
+ if(dawPrevArrPlaying&&!(arrPlay&&arrPlay.playing)&&dawLoopSong&&Date.now()-dawUserStopAt>500){ startArrangement(); }
+ dawPrevArrPlaying=!!(arrPlay&&arrPlay.playing);
+ dawTlPlayheadUpdate();
+ dawMixerTick();
+}
+setInterval(dawUiTick,120);
+dawShowTab(dawTab);
+dawBuildMixer(true);
 
 updateLyricsCount();
 renderArrangement();
