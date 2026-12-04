@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<link rel="manifest" href="data:application/json;base64,eyJiYWNrZ3JvdW5kX2NvbG9yIjoiIzEzMTAwOSIsImRlc2NyaXB0aW9uIjoiRW1tYW51ZWwgTW9kaSdzIHByaXZhdGUgc3R1ZGlvIGZvciBNYWRpIGZ1c2lvbiBpbnN0cnVtZW50YWxzIGZyb20gU3VkYW4sIFVnYW5kYSBhbmQgU291dGggU3VkYW4uIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJpY29ucyI6W3sicHVycG9zZSI6ImFueSIsInNpemVzIjoiMTkyeDE5MiIsInNyYyI6Imljb24tMTkyLnBuZyIsInR5cGUiOiJpbWFnZS9wbmcifSx7InB1cnBvc2UiOiJhbnkiLCJzaXplcyI6IjUxMng1MTIiLCJzcmMiOiJpY29uLTUxMi5wbmciLCJ0eXBlIjoiaW1hZ2UvcG5nIn0seyJwdXJwb3NlIjoibWFza2FibGUiLCJzaXplcyI6IjUxMng1MTIiLCJzcmMiOiJpY29uLTUxMi5wbmciLCJ0eXBlIjoiaW1hZ2UvcG5nIn1dLCJuYW1lIjoiTWFkaSBCZWF0IFN0dWRpbyIsIm9yaWVudGF0aW9uIjoicG9ydHJhaXQiLCJzY29wZSI6Ii4uLyIsInNob3J0X25hbWUiOiJNYWRpIEJlYXRzIiwic3RhcnRfdXJsIjoiLi4vaW5kZXguaHRtbCIsInRoZW1lX2NvbG9yIjoiI2MyNDkxZCJ9" />
+<link rel="manifest" href="manifest.json" />
 <link rel="apple-touch-icon" href="data:image/png;base64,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" />
 <link rel="icon" type="image/png" href="data:image/png;base64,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" />
 <title>Madi Beat Studio</title>
@@ -377,6 +377,18 @@ canvas#viz{width:100%;height:54px;display:block;background:#1d150c;border-radius
 .vocal-mix label output{font-family:"DM Mono",monospace;color:var(--terra)}
 .mix-scale{display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted)}
 .mix-note{color:var(--muted);font-size:.86rem;margin:6px 0 0}
+/* Vocal Polish */
+.vp-panel{margin-top:18px;border:1.5px solid var(--ochre);background:var(--surface2);border-radius:16px;padding:16px 18px}
+.vp-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.vp-head h3{font-size:1.24rem;margin:0}
+.vp-sub{color:var(--muted);font-size:.92rem;margin:8px 0 0}
+.vp-sub b{color:var(--ink)}
+.vp-controls{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px}
+.vp-controls .control{margin-top:12px}
+.vp-controls .control label{display:flex;justify-content:space-between;font-size:.85rem;font-weight:700;margin-bottom:6px}
+.vp-controls .control label output{font-family:"DM Mono",monospace;color:var(--terra)}
+.vp-controls .fx-status{margin:4px 0 0}
+@media(max-width:560px){.vp-controls{grid-template-columns:1fr}}
 .vocal-item{flex-wrap:wrap}
 .vocal-item .saved-item-main{min-width:200px}
 .vocal-name-input{width:100%;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:7px 9px;min-height:40px;font-weight:700;font-family:"Bricolage Grotesque",sans-serif}
@@ -1818,6 +1830,51 @@ Till the drums fade away, make we dance, make we turn</textarea>
       <div class="mix-scale"><span>All beat</span><span>Balanced</span><span>All vocal</span></div>
       <p class="mix-note">The mix sets how loud the vocal sits against the beat when you play a take with the beat, and in the mixed export below. Playing a take on its own is always full volume.</p>
     </div>
+    <div class="vp-panel" aria-label="Vocal Polish">
+      <div class="vp-head">
+        <h3>Vocal Polish</h3>
+        <label class="tag-toggle-row">
+          <span class="switch"><input type="checkbox" id="vpOnToggle" aria-label="Vocal Polish on or off" /><span class="track" aria-hidden="true"></span></span>
+          <span id="vpOnLabel">Polish is off — takes play exactly as recorded</span>
+        </label>
+      </div>
+      <p class="vp-sub">A finishing chain for your voice: <strong>EQ</strong>, a one-knob <strong>glue compressor</strong> and a <strong>de-esser</strong>. Takes always <strong>record dry</strong> — the polish is never burned into a take, so you can re-polish any take later. It runs live when you play a take (alone or over the beat), and it is baked into the beat + vocal exports and the full-song exports. The producer tag and the stems never pass through it.</p>
+      <div class="mst-presets" role="group" aria-label="Vocal Polish presets" style="margin-top:14px">
+        <button class="mst-chip vp-chip active" type="button" data-vp-preset="off">Off</button>
+        <button class="mst-chip vp-chip" type="button" data-vp-preset="clean">Clean</button>
+        <button class="mst-chip vp-chip" type="button" data-vp-preset="warm">Warm</button>
+        <button class="mst-chip vp-chip" type="button" data-vp-preset="broadcast">Broadcast</button>
+      </div>
+      <div class="vp-controls">
+        <div class="control">
+          <label for="vpLowcut">Low cut — removes rumble <output id="vpLowcutOut">100 Hz</output></label>
+          <input id="vpLowcut" type="range" min="80" max="200" step="5" value="100" />
+        </div>
+        <div class="control">
+          <label for="vpPres">Presence — around 3 kHz <output id="vpPresOut">0 dB</output></label>
+          <input id="vpPres" type="range" min="-6" max="6" step="0.5" value="0" />
+        </div>
+        <div class="control">
+          <label for="vpAir">Air — around 12 kHz <output id="vpAirOut">0 dB</output></label>
+          <input id="vpAir" type="range" min="-6" max="6" step="0.5" value="0" />
+        </div>
+        <div class="control">
+          <label for="vpSib">Sibilance — de-esser, around 6 kHz <output id="vpSibOut">0%</output></label>
+          <input id="vpSib" type="range" min="0" max="100" step="1" value="0" />
+          <p class="fx-status">Bites only when S sounds get loud — the rest of the vocal stays bright.</p>
+        </div>
+        <div class="control">
+          <label for="vpGlue">Glue — vocal compressor <output id="vpGlueOut">0%</output></label>
+          <input id="vpGlue" type="range" min="0" max="100" step="1" value="0" />
+          <p class="fx-status" id="vpGlueStatus">No compression yet — turn Glue up to even the take out.</p>
+        </div>
+        <div>
+          <div class="meter-row"><span>Vocal</span><div class="meter-track"><div class="meter-fill lvl" id="vpLvlFill"></div></div><output id="vpLvlOut">— dB</output></div>
+          <p class="fx-status" id="vpGrOut" style="margin-top:8px">Gain reduction: —</p>
+        </div>
+      </div>
+      <p class="fx-status" id="vpStatus" role="status" style="margin-top:12px">Vocal Polish is off. Takes record dry and play back untouched — switch it on to polish playback and the exports.</p>
+    </div>
     <div id="vocalList" class="saved-list" aria-live="polite"></div>
     <p id="vocalEmpty" class="saved-empty">No vocal takes yet — press Play on your beat, then Record your first take.</p>
     <div class="vocal-export">
@@ -3149,6 +3206,9 @@ function wireMasterBus(){
   masterRevWet=audioCtx.createGain(); masterRevWet.gain.value=(masterState.revAmt/100)*0.55;
   master.connect(masterRevConv); masterRevConv.connect(masterRevWet); masterRevWet.connect(limiterNode||head);
  }
+ /* The vocal bus taps into the fresh chain (and the reverb send)
+    alongside the beat, so a take rides through the same mastering. */
+ if(typeof connectVocalBusToMaster==='function')connectVocalBusToMaster();
 }
 function updateLiveMasterParams(){
  if(!audioCtx||!liveMasterChain)return;
@@ -4504,7 +4564,7 @@ function applyJsFx(mix,sr,auto){
   }
  }
 }
-function jsRenderPlan(segments,noTag){
+function jsRenderPlan(segments,noTag,vocalMix){
  var tagDur=noTag?0:getTagDuration();
  var segSec=0; segments.forEach(function(sg){ segSec+=sg.bars*16*(60/sg.bpm/4); });
  var sr=44100, dur=tagDur+segSec+0.4+fxTailSeconds(), len=Math.ceil(sr*dur);
@@ -4631,6 +4691,16 @@ function jsRenderPlan(segments,noTag){
   jsAuto={spans:aSpans};
  }
  if(fxAnyOn())applyJsFx(mix,sr,jsAuto);
+ /* a vocal take rides over the plan when one is mixed in (the
+    full-song fallback): polished in plain JS first, then summed in
+    after the effects and before the master stage — the same seat
+    the WebAudio path gives it. Stems (noTag) never carry a vocal. */
+ if(vocalMix&&!noTag&&vocalMix.data&&vocalMix.data.length){
+  var vDat=new Float32Array(vocalMix.data);
+  applyJsVocalPolish(vDat,sr);
+  var vOff=Math.max(0,Math.floor((vocalMix.offsetSec||0)*sr)), vGn=(typeof vocalMix.gain==='number')?vocalMix.gain:1;
+  for(var vMi=0;vMi<vDat.length&&(vOff+vMi)<len;vMi++){ mix[vOff+vMi]+=vDat[vMi]*vGn; }
+ }
  /* and finally the master bus — limiter plus master reverb
     (stems, rendered with noTag, get the limiter only) */
  applyJsMaster(mix,sr,noTag);
@@ -6003,6 +6073,7 @@ function applyBeatData(beat){
  if(typeof applyMpcAssign==='function')applyMpcAssign(beat.mpc);
  if(typeof applyLaneSnapshot==='function')applyLaneSnapshot(beat.lane);
  if(beat.master)applyMasterSnapshot(beat.master);
+ if(beat.vocalPolish&&typeof applyVocalPolishSnapshot==='function')applyVocalPolishSnapshot(beat.vocalPolish);
  if(beat.section==='A'||beat.section==='B'||beat.section==='drop'){ state.section=beat.section; perfPendingSection=null; }
  if(typeof beat.fillAuto==='boolean')state.fillAuto=beat.fillAuto;
  updateSectionUI();
@@ -6058,6 +6129,7 @@ function snapshotBeat(name){
   mpc:(typeof mpcAssign!=='undefined')?mpcAssign.slice():null,
   lane:(typeof snapshotLane==='function')?snapshotLane():null,
   master:snapshotMaster(),
+  vocalPolish:(typeof snapshotVocalPolish==='function')?snapshotVocalPolish():null,
   section:state.section||'A', fillAuto:state.fillAuto!==false,
   pattern:clonePattern(state.pattern),
   mel:state.mel.slice(),
@@ -6122,7 +6194,7 @@ function encodeBeatForShare(beat){
   sw:beat.swing, vo:beat.vol, bl:beat.blend, pk:beat.pack, pat:pat, mel:beat.mel, bn:beat.bassN,
   mu:TRACKS.map(function(t){return beat.muted[t.id]?1:0;}).join(''),
   vr:beat.variation||'full', hu:(typeof beat.humanize==='number'?beat.humanize:35), bc:beat.bassCounter?1:0,
-  vl:beat.vel||{}, mx:[(beat.master&&beat.master.limiterOn)?1:0,(beat.master&&beat.master.revOn)?1:0,(beat.master&&typeof beat.master.revAmt==='number')?beat.master.revAmt:20,(beat.master&&beat.master.mstOn===false)?0:1,(beat.master&&typeof beat.master.eqLow==='number')?beat.master.eqLow:0,(beat.master&&typeof beat.master.eqMid==='number')?beat.master.eqMid:0,(beat.master&&typeof beat.master.eqHigh==='number')?beat.master.eqHigh:0,(beat.master&&beat.master.compOn===false)?0:1,(beat.master&&typeof beat.master.compAmt==='number')?beat.master.compAmt:30,(beat.master&&typeof beat.master.loud==='number')?beat.master.loud:-14,(beat.master&&typeof beat.master.width==='number')?beat.master.width:50,Math.max(0,MST_PRESET_IDS.indexOf((beat.master&&beat.master.preset)||'custom')),(beat.master&&beat.master.eqOn===false)?0:1], sc:beat.section||'A', fa:(beat.fillAuto===false)?0:1,
+  vl:beat.vel||{}, mx:[(beat.master&&beat.master.limiterOn)?1:0,(beat.master&&beat.master.revOn)?1:0,(beat.master&&typeof beat.master.revAmt==='number')?beat.master.revAmt:20,(beat.master&&beat.master.mstOn===false)?0:1,(beat.master&&typeof beat.master.eqLow==='number')?beat.master.eqLow:0,(beat.master&&typeof beat.master.eqMid==='number')?beat.master.eqMid:0,(beat.master&&typeof beat.master.eqHigh==='number')?beat.master.eqHigh:0,(beat.master&&beat.master.compOn===false)?0:1,(beat.master&&typeof beat.master.compAmt==='number')?beat.master.compAmt:30,(beat.master&&typeof beat.master.loud==='number')?beat.master.loud:-14,(beat.master&&typeof beat.master.width==='number')?beat.master.width:50,Math.max(0,MST_PRESET_IDS.indexOf((beat.master&&beat.master.preset)||'custom')),(beat.master&&beat.master.eqOn===false)?0:1], vp:[(beat.vocalPolish&&beat.vocalPolish.on)?1:0,(beat.vocalPolish&&typeof beat.vocalPolish.lowcut==='number')?beat.vocalPolish.lowcut:100,(beat.vocalPolish&&typeof beat.vocalPolish.presence==='number')?beat.vocalPolish.presence:0,(beat.vocalPolish&&typeof beat.vocalPolish.air==='number')?beat.vocalPolish.air:0,(beat.vocalPolish&&typeof beat.vocalPolish.glue==='number')?beat.vocalPolish.glue:0,(beat.vocalPolish&&typeof beat.vocalPolish.sib==='number')?beat.vocalPolish.sib:0,Math.max(0,VP_PRESET_IDS.indexOf((beat.vocalPolish&&beat.vocalPolish.preset)||'off'))], sc:beat.section||'A', fa:(beat.fillAuto===false)?0:1,
   te:beat.tagEnabled?1:0, tv:beat.tagVolume, ts:beat.tagSource,
   fx:[(beat.fx&&beat.fx.reverbOn)?1:0,(beat.fx&&beat.fx.reverbAmt!=null)?beat.fx.reverbAmt:35,(beat.fx&&beat.fx.reverbRoom)||'medium',(beat.fx&&beat.fx.delayOn)?1:0,(beat.fx&&beat.fx.delayTime!=null)?beat.fx.delayTime:280,(beat.fx&&beat.fx.delayFb!=null)?beat.fx.delayFb:35,(beat.fx&&beat.fx.delayMix!=null)?beat.fx.delayMix:25,(beat.fx&&beat.fx.filterOn)?1:0,(beat.fx&&beat.fx.filterCutoff!=null)?beat.fx.filterCutoff:6500,(beat.fx&&beat.fx.filterReso!=null)?beat.fx.filterReso:4.1,(beat.fx&&beat.fx.tapeOn)?1:0,(beat.fx&&beat.fx.tapeAmt!=null)?beat.fx.tapeAmt:35,(beat.fx&&beat.fx.sweepOn)?1:0,(beat.fx&&beat.fx.sweep!=null)?beat.fx.sweep:0],
   tn:beat.tune?[beat.tune.a4].concat(beat.tune.micro||[]):[440,0,0,0,0,0,0,0,0,0,0,0,0], spk:beat.spoken?[beat.spoken.on?1:0,beat.spoken.amt]:[0,60], pv:beat.padInv||0, su:beat.sus?1:0, st:beat.str?[beat.str.odi,beat.str.adungu]:null,
@@ -6168,6 +6240,7 @@ function decodeSharedBeat(str){
   variation:(typeof p.vr==='string'&&VARIATION_NAMES[p.vr])?p.vr:'full', humanize:shareClamp(p.hu,0,60,35), bassCounter:!!p.bc,
   vel:(p.vl&&typeof p.vl==='object')?p.vl:undefined,
   master:(Array.isArray(p.mx)&&p.mx.length>=3)?{limiterOn:!!p.mx[0],revOn:!!p.mx[1],revAmt:shareClamp(p.mx[2],0,100,20),mstOn:p.mx.length>=4?!!p.mx[3]:true,eqLow:shareClamp(p.mx[4],-12,12,0),eqMid:shareClamp(p.mx[5],-12,12,0),eqHigh:shareClamp(p.mx[6],-12,12,0),compOn:p.mx.length>=8?!!p.mx[7]:true,compAmt:shareClamp(p.mx[8],0,100,30),loud:shareClamp(p.mx[9],-24,-8,-14),width:shareClamp(p.mx[10],0,100,50),preset:(p.mx.length>=12&&MST_PRESET_IDS[p.mx[11]])?MST_PRESET_IDS[p.mx[11]]:'custom',eqOn:p.mx.length>=13?!!p.mx[12]:true}:undefined,
+  vocalPolish:(Array.isArray(p.vp)&&p.vp.length>=6)?{on:!!p.vp[0],lowcut:shareClamp(p.vp[1],80,200,100),presence:shareClamp(p.vp[2],-6,6,0),air:shareClamp(p.vp[3],-6,6,0),glue:shareClamp(p.vp[4],0,100,0),sib:shareClamp(p.vp[5],0,100,0),preset:(p.vp.length>=7&&VP_PRESET_IDS[p.vp[6]])?VP_PRESET_IDS[p.vp[6]]:'custom'}:undefined,
   section:(p.sc==='B'||p.sc==='drop')?p.sc:'A', fillAuto:p.fa!==0,
   pattern:pattern,
   mel:shareNumList(p.mel),
@@ -6268,8 +6341,261 @@ function updateMixOut(){
  var g=mixGains();
  if(mixOut)mixOut.textContent='Vocal '+g.mix+'% · Beat '+(100-g.mix)+'%';
 }
-if(mixRange)mixRange.addEventListener('input',function(){updateMixOut(); if(vocalAudio&&vocalWithBeat){applyBeatMix(); vocalAudio.volume=Math.max(0,Math.min(1,mixGains().vocal));}});
+if(mixRange)mixRange.addEventListener('input',function(){updateMixOut(); if(vocalAudio&&vocalWithBeat){applyBeatMix(); if(vocalRouted&&vocalBusOut)vocalBusOut.gain.value=Math.max(0,Math.min(1,mixGains().vocal)); else vocalAudio.volume=Math.max(0,Math.min(1,mixGains().vocal));}});
 updateMixOut();
+/* ---------- Vocal Polish: EQ, glue compressor and de-esser ----------
+   Takes always record DRY — the blob in IndexedDB is never touched,
+   so any take can be re-polished later. The chain is: high-pass low
+   cut -> presence peak (3 kHz) -> air shelf (12 kHz) -> split-band
+   de-esser (the band above 5 kHz, centred on the ~6 kHz sibilance
+   zone, compressed on its own so it only bites when S sounds are
+   loud) -> one-knob Glue compressor -> make-up gain. Live, takes
+   play through the vocal bus — polish chain, then the beat-vs-vocal
+   mix gain, then into the mastering chain's input alongside the
+   beat's master gain — so playback, the beat + vocal exports and
+   the full-song exports all hear the same chain. buildVocalChain()
+   serves the live context and the offline renderer alike;
+   applyJsVocalPolish() is the backup renderer's sample-by-sample
+   approximation, exactly like applyJsMaster() mirrors the mastering
+   chain. The producer tag never passes through it, and stems are
+   beat-only, so they never see it either. Settings save with beats
+   (snapshotVocalPolish) and travel in share links as vp=. Off by
+   default: until it is switched on every stage sits neutral and
+   takes sound exactly as recorded. */
+var VP_DEFAULTS={on:false,preset:'off',lowcut:100,presence:0,air:0,glue:0,sib:0};
+var VP_PRESET_IDS=['off','clean','warm','broadcast','custom'];
+var VP_PRESETS={
+ clean:{label:'Clean',lowcut:100,presence:1,air:1,glue:30,sib:25},
+ warm:{label:'Warm',lowcut:120,presence:-2,air:0,glue:55,sib:20},
+ broadcast:{label:'Broadcast',lowcut:110,presence:4,air:2,glue:75,sib:55}
+};
+var vocalState={};
+function resetVocalState(){ for(var k in VP_DEFAULTS)vocalState[k]=VP_DEFAULTS[k]; }
+resetVocalState();
+function vpNum(v,min,max,fb){ var n=Number(v); return isFinite(n)?Math.max(min,Math.min(max,n)):fb; }
+function vpCompThreshold(){ var g=vocalState.glue; return g<=0?0:-(4+g*0.26); }
+function vpCompRatio(){ var g=vocalState.glue; return g<=0?1:(1.5+g*0.045); }
+function vpCompAttack(){ var g=vocalState.glue; return Math.max(0.003,0.012-(g/100)*0.009); }
+function vpMakeupDb(){ var g=vocalState.glue; return g<=0?0:Math.round(g*0.09*10)/10; }
+function vpDeessThreshold(){ var s=vocalState.sib; return s<=0?0:-(2+s*0.22); }
+function vpDeessRatio(){ var s=vocalState.sib; return s<=0?1:(2+s*0.08); }
+function snapshotVocalPolish(){ return {on:!!vocalState.on,preset:vocalState.preset,lowcut:vocalState.lowcut,presence:vocalState.presence,air:vocalState.air,glue:vocalState.glue,sib:vocalState.sib}; }
+function applyVocalPolishSnapshot(v){
+ if(!v||typeof v!=='object')return;
+ vocalState.on=!!v.on;
+ if(typeof v.preset==='string'&&VP_PRESET_IDS.indexOf(v.preset)>=0)vocalState.preset=v.preset;
+ vocalState.lowcut=vpNum(v.lowcut,80,200,vocalState.lowcut);
+ vocalState.presence=vpNum(v.presence,-6,6,vocalState.presence);
+ vocalState.air=vpNum(v.air,-6,6,vocalState.air);
+ vocalState.glue=vpNum(v.glue,0,100,vocalState.glue);
+ vocalState.sib=vpNum(v.sib,0,100,vocalState.sib);
+ updateVocalPolishUI(); updateLiveVocalParams();
+}
+/* Build the polish processors in ctx (live or offline), fed from
+   input. Returns the node refs so the live chain can be updated in
+   place; when polish is off every stage sits neutral. The de-esser
+   is a Linkwitz-Riley-style split at 5 kHz: the low band passes
+   untouched, the high band runs through its own fast compressor,
+   and the two sum back together — so only loud sibilance is cut. */
+function buildVocalChain(ctx,input){
+ var nodes=[];
+ function add(n){ nodes.push(n); return n; }
+ var hp=add(ctx.createBiquadFilter()); hp.type='highpass'; hp.frequency.value=100; hp.Q.value=0.7;
+ var pres=add(ctx.createBiquadFilter()); pres.type='peaking'; pres.frequency.value=3000; pres.Q.value=1.0;
+ var air=add(ctx.createBiquadFilter()); air.type='highshelf'; air.frequency.value=12000; air.Q.value=0.7;
+ var deLp1=add(ctx.createBiquadFilter()); deLp1.type='lowpass'; deLp1.frequency.value=5000; deLp1.Q.value=0.707;
+ var deLp2=add(ctx.createBiquadFilter()); deLp2.type='lowpass'; deLp2.frequency.value=5000; deLp2.Q.value=0.707;
+ var deHp1=add(ctx.createBiquadFilter()); deHp1.type='highpass'; deHp1.frequency.value=5000; deHp1.Q.value=0.707;
+ var deHp2=add(ctx.createBiquadFilter()); deHp2.type='highpass'; deHp2.frequency.value=5000; deHp2.Q.value=0.707;
+ var deComp=add(ctx.createDynamicsCompressor()); deComp.attack.value=0.001; deComp.release.value=0.05; deComp.knee.value=6;
+ var deOut=add(ctx.createGain());
+ var comp=add(ctx.createDynamicsCompressor()); comp.knee.value=12; comp.release.value=0.18;
+ var makeup=add(ctx.createGain());
+ input.connect(hp); hp.connect(pres); pres.connect(air);
+ air.connect(deLp1); deLp1.connect(deLp2); deLp2.connect(deOut);
+ air.connect(deHp1); deHp1.connect(deHp2); deHp2.connect(deComp); deComp.connect(deOut);
+ deOut.connect(comp); comp.connect(makeup);
+ var chain={input:input,hp:hp,pres:pres,air:air,deComp:deComp,comp:comp,makeup:makeup,out:makeup,nodes:nodes};
+ applyVocalChainParams(chain,null);
+ return chain;
+}
+function applyVocalChainParams(chain,ctx){
+ var on=!!vocalState.on, t=ctx?ctx.currentTime:null;
+ function set(param,v){ if(t!==null&&param.setTargetAtTime)param.setTargetAtTime(v,t,0.03); else param.value=v; }
+ set(chain.hp.frequency,on?vocalState.lowcut:10);
+ set(chain.pres.gain,on?vocalState.presence:0);
+ set(chain.air.gain,on?vocalState.air:0);
+ if(on&&vocalState.sib>0){ set(chain.deComp.threshold,vpDeessThreshold()); set(chain.deComp.ratio,vpDeessRatio()); }
+ else { set(chain.deComp.threshold,0); set(chain.deComp.ratio,1); }
+ if(on&&vocalState.glue>0){ set(chain.comp.threshold,vpCompThreshold()); set(chain.comp.ratio,vpCompRatio()); set(chain.comp.attack,vpCompAttack()); }
+ else { set(chain.comp.threshold,0); set(chain.comp.ratio,1); }
+ set(chain.makeup.gain,on?Math.pow(10,vpMakeupDb()/20):1);
+}
+/* Backup-renderer version of the polish chain, on mono samples:
+   one-pole high-pass, one-pole presence / air approximations, a
+   split-band de-esser with an envelope follower on the high band,
+   then the glue compressor and its make-up gain. */
+function applyJsVocalPolish(data,sr){
+ if(!vocalState.on||!data||!data.length)return;
+ var len=data.length, i;
+ var aHp=1-Math.exp(-2*Math.PI*vocalState.lowcut/sr), lp=0;
+ for(i=0;i<len;i++){ var x=data[i]; lp+=aHp*(x-lp); data[i]=x-lp; }
+ var gP=Math.pow(10,vocalState.presence/20)-1, gA=Math.pow(10,vocalState.air/20)-1;
+ if(gP||gA){
+  var a1=1-Math.exp(-2*Math.PI*1200/sr), a2=1-Math.exp(-2*Math.PI*5000/sr), aA=1-Math.exp(-2*Math.PI*12000/sr);
+  var l1=0, l2=0, lA=0;
+  for(i=0;i<len;i++){ var x0=data[i]; l1+=a1*(x0-l1); l2+=a2*(x0-l2); lA+=aA*(x0-lA); data[i]=x0+gP*(l2-l1)+gA*(x0-lA); }
+ }
+ if(vocalState.sib>0){
+  var aS=1-Math.exp(-2*Math.PI*5000/sr), slp=0;
+  var thrS=Math.pow(10,vpDeessThreshold()/20), ratioS=vpDeessRatio();
+  var atkS=Math.exp(-1/(0.001*sr)), relS=Math.exp(-1/(0.05*sr)), envS=0, grS=1;
+  for(i=0;i<len;i++){
+   var x1=data[i]; slp+=aS*(x1-slp); var hi=x1-slp;
+   var ah=Math.abs(hi);
+   envS=ah>envS?atkS*envS+(1-atkS)*ah:relS*envS+(1-relS)*ah;
+   var tgtS=1;
+   if(envS>thrS){ var ovS=20*Math.log10(envS/thrS); tgtS=Math.pow(10,-(ovS*(1-1/ratioS))/20); }
+   grS+=(tgtS<grS?0.5:0.05)*(tgtS-grS);
+   data[i]=slp+hi*grS;
+  }
+ }
+ if(vocalState.glue>0){
+  var thr=Math.pow(10,vpCompThreshold()/20), ratio=vpCompRatio();
+  var atk=Math.exp(-1/(vpCompAttack()*sr)), rel=Math.exp(-1/(0.18*sr)), env=0, gr=1;
+  for(i=0;i<len;i++){
+   var ax=Math.abs(data[i]);
+   env=ax>env?atk*env+(1-atk)*ax:rel*env+(1-rel)*ax;
+   var target=1;
+   if(env>thr){ var ov=20*Math.log10(env/thr); target=Math.pow(10,-(ov*(1-1/ratio))/20); }
+   gr+=(target<gr?0.35:0.02)*(target-gr);
+   data[i]*=gr;
+  }
+  var mk=Math.pow(10,vpMakeupDb()/20);
+  if(mk!==1){ for(i=0;i<len;i++)data[i]*=mk; }
+ }
+}
+/* ----- the live vocal bus: polish chain -> mix gain -> analyser ->
+   the mastering chain's input (and its reverb send), wired by
+   connectVocalBusToMaster(), which wireMasterBus() re-calls every
+   time the master chain is rebuilt. ----- */
+var liveVocalChain=null, vocalBusIn=null, vocalBusOut=null, vocalAnalyser=null;
+var vocalSrcNode=null, vocalRouted=false;
+function ensureLiveVocalChain(){
+ if(!audioCtx)return null;
+ if(liveVocalChain)return liveVocalChain;
+ vocalBusIn=audioCtx.createGain();
+ liveVocalChain=buildVocalChain(audioCtx,vocalBusIn);
+ vocalBusOut=audioCtx.createGain();
+ vocalAnalyser=audioCtx.createAnalyser(); vocalAnalyser.fftSize=1024;
+ liveVocalChain.out.connect(vocalBusOut);
+ vocalBusOut.connect(vocalAnalyser);
+ connectVocalBusToMaster();
+ return liveVocalChain;
+}
+function connectVocalBusToMaster(){
+ if(!vocalAnalyser)return;
+ try{vocalAnalyser.disconnect();}catch(e){}
+ if(liveMasterChain){ vocalAnalyser.connect(liveMasterChain.eqLow); }
+ else if(master){ vocalAnalyser.connect(master); }
+ if(masterRevConv){ try{vocalAnalyser.connect(masterRevConv);}catch(e){} }
+}
+function updateLiveVocalParams(){
+ if(!audioCtx||!liveVocalChain)return;
+ applyVocalChainParams(liveVocalChain,audioCtx);
+}
+/* ----- Vocal Polish UI ----- */
+var vpOnToggleEl=document.getElementById('vpOnToggle'), vpOnLabelEl=document.getElementById('vpOnLabel');
+var vpLowcutEl=document.getElementById('vpLowcut'), vpLowcutOutEl=document.getElementById('vpLowcutOut');
+var vpPresEl=document.getElementById('vpPres'), vpPresOutEl=document.getElementById('vpPresOut');
+var vpAirEl=document.getElementById('vpAir'), vpAirOutEl=document.getElementById('vpAirOut');
+var vpGlueEl=document.getElementById('vpGlue'), vpGlueOutEl=document.getElementById('vpGlueOut'), vpGlueStatusEl=document.getElementById('vpGlueStatus');
+var vpSibEl=document.getElementById('vpSib'), vpSibOutEl=document.getElementById('vpSibOut');
+var vpStatusEl=document.getElementById('vpStatus');
+function vpDbLabel(v){ return (v>0?'+':'')+v+' dB'; }
+function vpPresetLabel(){
+ if(vocalState.preset==='off')return 'Off';
+ if(vocalState.preset==='custom')return 'Custom';
+ var p=VP_PRESETS[vocalState.preset]; return p?p.label:'Custom';
+}
+function updateVocalPolishUI(){
+ if(vpOnToggleEl)vpOnToggleEl.checked=!!vocalState.on;
+ if(vpOnLabelEl)vpOnLabelEl.textContent=vocalState.on?'Polish is on':'Polish is off — takes play exactly as recorded';
+ document.querySelectorAll('.vp-chip').forEach(function(ch){ ch.classList.toggle('active',ch.dataset.vpPreset===vocalState.preset); });
+ if(vpLowcutEl)vpLowcutEl.value=vocalState.lowcut;
+ if(vpLowcutOutEl)vpLowcutOutEl.textContent=Math.round(vocalState.lowcut)+' Hz';
+ if(vpPresEl)vpPresEl.value=vocalState.presence;
+ if(vpPresOutEl)vpPresOutEl.textContent=vpDbLabel(vocalState.presence);
+ if(vpAirEl)vpAirEl.value=vocalState.air;
+ if(vpAirOutEl)vpAirOutEl.textContent=vpDbLabel(vocalState.air);
+ if(vpGlueEl)vpGlueEl.value=vocalState.glue;
+ if(vpGlueOutEl)vpGlueOutEl.textContent=Math.round(vocalState.glue)+'%';
+ if(vpGlueStatusEl)vpGlueStatusEl.textContent=vocalState.glue>0?('Threshold '+Math.round(vpCompThreshold())+' dB · ratio '+vpCompRatio().toFixed(1)+':1 · make-up gain +'+vpMakeupDb().toFixed(1)+' dB.'):'No compression yet — turn Glue up to even the take out.';
+ if(vpSibEl)vpSibEl.value=vocalState.sib;
+ if(vpSibOutEl)vpSibOutEl.textContent=Math.round(vocalState.sib)+'%';
+ if(vpStatusEl)vpStatusEl.textContent=!vocalState.on
+  ? 'Vocal Polish is off. Takes record dry and play back untouched — switch it on to polish playback and the exports.'
+  : 'Vocal Polish: '+vpPresetLabel()+' · low cut '+Math.round(vocalState.lowcut)+' Hz · presence '+vpDbLabel(vocalState.presence)+' · air '+vpDbLabel(vocalState.air)+' · glue '+Math.round(vocalState.glue)+'% · sibilance '+Math.round(vocalState.sib)+'%. Live on playback, baked into the beat + vocal and full-song exports — takes stay dry on this device.';
+}
+function vpMarkCustom(){ if(vocalState.preset!=='off'&&vocalState.preset!=='custom')vocalState.preset='custom'; if(!vocalState.on)vocalState.preset='custom'; }
+function applyVpPreset(id){
+ if(id==='off'){
+  vocalState.preset='off'; vocalState.on=false;
+  updateVocalPolishUI(); updateLiveVocalParams();
+  toast('Vocal Polish off — takes play as recorded');
+  return;
+ }
+ var p=VP_PRESETS[id]; if(!p)return;
+ vocalState.preset=id; vocalState.on=true;
+ vocalState.lowcut=p.lowcut; vocalState.presence=p.presence; vocalState.air=p.air; vocalState.glue=p.glue; vocalState.sib=p.sib;
+ updateVocalPolishUI(); updateLiveVocalParams();
+ toast('Vocal Polish preset: '+p.label+' — tweak any slider from here');
+}
+document.querySelectorAll('.vp-chip').forEach(function(ch){
+ ch.addEventListener('click',function(){ applyVpPreset(ch.dataset.vpPreset); });
+});
+if(vpOnToggleEl)vpOnToggleEl.addEventListener('change',function(){
+ vocalState.on=vpOnToggleEl.checked;
+ if(vocalState.on&&vocalState.preset==='off')vocalState.preset='custom';
+ if(!vocalState.on)vocalState.preset='off';
+ updateVocalPolishUI(); updateLiveVocalParams();
+ toast(vocalState.on?'Vocal Polish on':'Vocal Polish off');
+});
+function vpSlider(el,key){
+ if(!el)return;
+ el.addEventListener('input',function(){
+  var v=parseFloat(el.value); if(!isFinite(v))v=0;
+  vocalState[key]=v; vpMarkCustom();
+  if(!vocalState.on)vocalState.on=true;
+  updateVocalPolishUI(); updateLiveVocalParams();
+ });
+}
+vpSlider(vpLowcutEl,'lowcut'); vpSlider(vpPresEl,'presence'); vpSlider(vpAirEl,'air'); vpSlider(vpGlueEl,'glue'); vpSlider(vpSibEl,'sib');
+updateVocalPolishUI();
+/* Vocal bus meter: live level off the bus analyser, plus the glue
+   compressor's and de-esser's gain reduction, so the polish working
+   is visible while a take plays. */
+var vpLvlFillEl=document.getElementById('vpLvlFill'), vpLvlOutEl=document.getElementById('vpLvlOut'), vpGrOutEl=document.getElementById('vpGrOut');
+var vpLvlDb=-60;
+setInterval(function(){
+ var active=!!(vocalAudio&&!vocalAudio.paused&&vocalRouted&&vocalAnalyser);
+ if(active){
+  var td=new Uint8Array(vocalAnalyser.fftSize); vocalAnalyser.getByteTimeDomainData(td);
+  var sum=0; for(var i=0;i<td.length;i++){ var sv=(td[i]-128)/128; sum+=sv*sv; }
+  var rms=Math.sqrt(sum/Math.max(1,td.length));
+  vpLvlDb=Math.max(-60,20*Math.log10(rms+1e-6));
+ }else{ vpLvlDb=Math.max(-60,vpLvlDb-4); }
+ if(vpLvlFillEl){ vpLvlFillEl.style.width=meterPct(vpLvlDb)+'%'; vpLvlFillEl.classList.toggle('hot',vpLvlDb>-3); }
+ if(vpLvlOutEl)vpLvlOutEl.textContent=vpLvlDb<=-59.9?'— dB':(vpLvlDb.toFixed(1)+' dB');
+ if(vpGrOutEl){
+  if(!vocalState.on)vpGrOutEl.textContent='Gain reduction: — (polish off)';
+  else if(active&&liveVocalChain){
+   var grC=(typeof liveVocalChain.comp.reduction==='number')?liveVocalChain.comp.reduction:0;
+   var grD=(typeof liveVocalChain.deComp.reduction==='number')?liveVocalChain.deComp.reduction:0;
+   vpGrOutEl.textContent='Gain reduction: glue '+grC.toFixed(1)+' dB · de-esser '+grD.toFixed(1)+' dB.';
+  }else vpGrOutEl.textContent='Gain reduction: — (play a take to watch the glue work)';
+ }
+},140);
 function fmtDur(sec){
  if(!sec||!isFinite(sec)||sec<0)sec=0;
  var m=Math.floor(sec/60), s=Math.round(sec%60);
@@ -6421,6 +6747,8 @@ function restoreBeatMix(){
 }
 function stopVocalPlayback(){
  if(vocalPlayTimer){clearTimeout(vocalPlayTimer);vocalPlayTimer=null;}
+ if(vocalSrcNode){try{vocalSrcNode.disconnect();}catch(e){} vocalSrcNode=null;}
+ vocalRouted=false;
  if(vocalAudio){try{vocalAudio.pause();}catch(e){}}
  if(vocalAudioUrl){URL.revokeObjectURL(vocalAudioUrl);vocalAudioUrl=null;}
  vocalAudio=null;vocalAudioId=null;
@@ -6436,12 +6764,26 @@ function playVocal(id,withBeat,btn){
  vocalAudio=new Audio(vocalAudioUrl);
  vocalAudioId=id; vocalWithBeat=withBeat; vocalPlayBtn=btn||null;
  if(btn){btn.dataset.label=btn.textContent;btn.textContent='❚❚ Pause';}
+ /* Route the take through the vocal bus (polish chain -> mix gain
+    -> mastering chain) so playback hears exactly what the mixed
+    exports bake in. If this browser refuses the routing, the take
+    plays straight from the element, exactly as it always has. */
+ vocalRouted=false;
+ try{
+  if(audioCtx&&ensureLiveVocalChain()){
+   vocalSrcNode=audioCtx.createMediaElementSource(vocalAudio);
+   vocalSrcNode.connect(vocalBusIn);
+   vocalRouted=true;
+  }
+ }catch(e){ vocalSrcNode=null; vocalRouted=false; }
  var vocalDelay=0;
  if(withBeat){
-  vocalAudio.volume=Math.max(0,Math.min(1,mixGains().vocal));
+  if(vocalRouted&&vocalBusOut)vocalBusOut.gain.value=Math.max(0,Math.min(1,mixGains().vocal));
+  else vocalAudio.volume=Math.max(0,Math.min(1,mixGains().vocal));
   applyBeatMix();
   if(!state.playing){start(); vocalDelay=getTagDuration();}
  }else{
+  if(vocalRouted&&vocalBusOut)vocalBusOut.gain.value=1;
   vocalAudio.volume=1;
  }
  vocalAudio.addEventListener('ended',function(){stopVocalPlayback();});
@@ -6555,6 +6897,11 @@ function renderMixedFallback(vocalBuf,barsNeeded,vocalGain,beatGain){
  var vData=vocalBuf.getChannelData(0);
  var vSr=vocalBuf.sampleRate;
  var vLen=Math.floor(vocalBuf.duration*sr);
+ /* the take is resampled once, then run through the backup
+    renderer's Vocal Polish before it meets the beat */
+ var vProc=new Float32Array(vLen);
+ for(var pi=0;pi<vLen;pi++){ var ps=Math.floor(pi*(vSr/sr)); vProc[pi]=ps<vData.length?vData[ps]:0; }
+ applyJsVocalPolish(vProc,sr);
  var vOffset=Math.floor((0.05+getTagDuration())*sr);
  var len=Math.max(beatData.length,vOffset+vLen)+Math.floor(0.2*sr);
  var mixed=new Float32Array(len);
@@ -6562,7 +6909,7 @@ function renderMixedFallback(vocalBuf,barsNeeded,vocalGain,beatGain){
   var s=0;
   if(i<beatData.length)s+=beatData[i]*beatGain;
   var vi=i-vOffset;
-  if(vi>=0&&vi<vLen){var srcIdx=Math.floor(vi*(vSr/sr));if(srcIdx<vData.length)s+=vData[srcIdx]*vocalGain;}
+  if(vi>=0&&vi<vLen)s+=vProc[vi]*vocalGain;
   mixed[i]=Math.max(-1,Math.min(1,s));
  }
  return {length:len,sampleRate:sr,numberOfChannels:2,getChannelData:function(){return mixed;}};
@@ -6609,7 +6956,7 @@ function startMixedExport(format){
     var a=document.createElement('a');a.href=url;a.download=fileName;document.body.appendChild(a);a.click();a.remove();
     setTimeout(function(){URL.revokeObjectURL(url);},60000);
     cleanup();
-    exportMixStatus.textContent='Downloaded '+fileName+' — beat + “'+rec.name+'” at '+state.bpm+' BPM, vocal '+g.mix+'% / beat '+(100-g.mix)+'%'+(tagEnabled?', producer tag included at the start':'')+(isMp3?'. Smaller file, ready to share or post.':'.');
+    exportMixStatus.textContent='Downloaded '+fileName+' — beat + “'+rec.name+'” at '+state.bpm+' BPM, vocal '+g.mix+'% / beat '+(100-g.mix)+'%'+(tagEnabled?', producer tag included at the start':'')+(vocalState.on?', Vocal Polish baked into the vocal':'')+(isMp3?'. Smaller file, ready to share or post.':'.');
     toast('Beat + vocal '+label+' downloaded');
    }catch(e){ cleanup(); exportMixStatus.textContent=isMp3?'MP3 mixed export failed in this browser — try WAV instead, or try again.':'Mixed export failed in this browser — please try again.';}
   }
@@ -6644,8 +6991,9 @@ function startMixedExport(format){
     connectFxChain(offCtx,f,beatGainNode);
     var mixBus=offCtx.createGain(); beatGainNode.connect(mixBus); connectMasterStage(offCtx,mixBus).connect(offCtx.destination);
     var vSrc=offCtx.createBufferSource();vSrc.buffer=vocalBuf;
+    var vChain=buildVocalChain(offCtx,vSrc);
     var vGain=offCtx.createGain();vGain.gain.value=g.vocal;
-    vSrc.connect(vGain);vGain.connect(mixBus);
+    vChain.out.connect(vGain);vGain.connect(mixBus);
     vSrc.start(0.05+tagDur);
     var savedBuf=noiseBuf; noiseBuf=createNoise(offCtx);
     if(tagEnabled)scheduleTag(offCtx,mixBus,0.05,tagGainValue());
@@ -7080,6 +7428,20 @@ function songSegments(){
  });
 }
 function startSongExport(format){
+ /* The full song carries the vocal take picked for the mixed export
+    (when one is picked): it is decoded once here, then runSongExport
+    renders with the Vocal Polish chain on the take in both the
+    offline renderer and the backup renderer. With no take picked,
+    the song exports exactly as it always has — beat only. */
+ var songRec=(typeof findVocal==='function'&&mixVocalSelect)?findVocal(mixVocalSelect.value):null;
+ if(!songRec){ runSongExport(format,null,null); return; }
+ ensureCtx();
+ if(arrExportStatus)arrExportStatus.textContent='Preparing your vocal take…';
+ songRec.blob.arrayBuffer().then(function(ab){ return audioCtx.decodeAudioData(ab); }).then(function(vbuf){
+  runSongExport(format,vbuf,songRec);
+ }).catch(function(){ runSongExport(format,null,null); });
+}
+function runSongExport(format,songVocalBuf,songRec){
  var isMp3=(format==='mp3');
  var wavBtn=document.getElementById('arrExportWavBtn');
  var mp3Btn=document.getElementById('arrExportMp3Btn');
@@ -7093,18 +7455,19 @@ function startSongExport(format){
  }
  if(tagEnabled&&activeTagNeedsDecode()){
   if(arrExportStatus)arrExportStatus.textContent='Preparing your producer tag…';
-  ensureActiveTagBuffer(function(){ startSongExport(format); });
+  ensureActiveTagBuffer(function(){ runSongExport(format,songVocalBuf,songRec); });
   return;
  }
  if(typeof importsNeedDecode==='function'&&importsNeedDecode()){
   if(arrExportStatus)arrExportStatus.textContent='Preparing your imported loops…';
-  ensureAllImportBuffers(function(){ startSongExport(format); });
+  ensureAllImportBuffers(function(){ runSongExport(format,songVocalBuf,songRec); });
   return;
  }
  var segments=songSegments();
  var tagDur=getTagDuration();
  var totalSec=tagDur+0.4+fxTailSeconds();
  segments.forEach(function(sg){ totalSec+=sg.bars*16*(60/sg.bpm/4); });
+ if(songVocalBuf)totalSec=Math.max(totalSec,0.05+tagDur+songVocalBuf.duration+0.4+fxTailSeconds());
  var name=((document.getElementById('beatName').value||'madi-beat').trim().replace(/[^\w\- ]+/g,'').replace(/\s+/g,'-').toLowerCase())||'madi-beat';
  var ext=isMp3?'mp3':'wav';
  var label=isMp3?'MP3':'WAV';
@@ -7129,7 +7492,7 @@ function startSongExport(format){
    var url=URL.createObjectURL(blob);
    var a=document.createElement('a'); a.href=url; a.download=fileName; document.body.appendChild(a); a.click(); a.remove();
    setTimeout(function(){URL.revokeObjectURL(url);},60000);
-   if(arrExportStatus)arrExportStatus.textContent='Downloaded '+fileName+' — '+arrangement.length+' sections, '+tot.bars+' bars, about '+fmtDur(tot.seconds)+(tagEnabled?', producer tag at the start':'')+(isMp3?'. Smaller file, ready to share or post.':'.');
+   if(arrExportStatus)arrExportStatus.textContent='Downloaded '+fileName+' — '+arrangement.length+' sections, '+tot.bars+' bars, about '+fmtDur(tot.seconds)+(tagEnabled?', producer tag at the start':'')+(songRec?(', with vocal take “'+songRec.name+'” mixed in'+(vocalState.on?' — Vocal Polish baked into the vocal':'')):'')+(isMp3?'. Smaller file, ready to share or post.':'.');
    toast('Full song '+label+' downloaded');
   }catch(e){ cleanup(); if(arrExportStatus)arrExportStatus.textContent=isMp3?'MP3 song export failed in this browser — try WAV instead, or try again.':'Song export failed in this browser — please try again.'; }
  }
@@ -7138,7 +7501,15 @@ function startSongExport(format){
   if(ticker)clearInterval(ticker); if(watchdog)clearTimeout(watchdog);
   if(arrExportStatus)arrExportStatus.textContent='This browser stalled the render — finishing your full song '+label+' another way…';
   setTimeout(function(){
-   try{ finish(jsRenderPlan(segments)); }
+   try{
+    var fbVocal=null;
+    if(songVocalBuf){
+     var vChF=songVocalBuf.getChannelData(0), vSrF=songVocalBuf.sampleRate, vLenF=Math.floor(songVocalBuf.duration*44100), vDatF=new Float32Array(vLenF);
+     for(var fbi=0;fbi<vLenF;fbi++){ var fbs=Math.floor(fbi*(vSrF/44100)); vDatF[fbi]=fbs<vChF.length?vChF[fbs]:0; }
+     fbVocal={data:vDatF,gain:mixGains().vocal,offsetSec:0.05+tagDur};
+    }
+    finish(jsRenderPlan(segments,false,fbVocal));
+   }
    catch(e){ if(!settled){ settled=true; cleanup(); if(arrExportStatus)arrExportStatus.textContent='Song export failed in this browser — please try again.'; } }
   },60);
  }
@@ -7159,6 +7530,13 @@ function startSongExport(format){
   var songAbsStep=0;
   var savedBuf=noiseBuf; noiseBuf=createNoise(offCtx);
   if(tagEnabled)scheduleTag(offCtx,gNode,0.05,tagGainValue());
+  if(songVocalBuf){
+   var svSrc=offCtx.createBufferSource(); svSrc.buffer=songVocalBuf;
+   var svChain=buildVocalChain(offCtx,svSrc);
+   var svGain=offCtx.createGain(); svGain.gain.value=mixGains().vocal;
+   svChain.out.connect(svGain); svGain.connect(gNode);
+   svSrc.start(0.05+tagDur);
+  }
   if(typeof scheduleImportLoopsOffline==='function')scheduleImportLoopsOffline(offCtx,f,0.05+tagDur,totalSec-(0.05+tagDur));
   if(typeof scheduleScapeOffline==='function')scheduleScapeOffline(offCtx,f,0.05+tagDur,totalSec-(0.05+tagDur));
   var swing=parseInt(document.getElementById('swing').value,10)/100;
