@@ -1363,8 +1363,26 @@ html.unlocked #passGate{display:none}
     <div id="lorePanel" class="lore-panel" hidden></div>
     <div class="seq-actions">
       <button id="generateBtn" class="btn btn-dark" type="button">✨ Generate a new beat</button>
+      <button id="freshStartBtn" class="btn btn-primary" type="button" style="font-size:1.1rem;padding:14px 30px" title="Deal an unusual starting combination — new tempo, key, scale, pack and a featured instrument">🎲 Fresh Start</button>
       <button id="clearBtn" class="btn" type="button">Clear all steps</button>
       <button id="demoBtn" class="btn btn-ghost" type="button">↺ Back to Moyo Roots</button>
+    </div>
+    <div id="fsSavePrompt" hidden style="margin-top:14px;border:1px solid var(--line);background:var(--surface2);border-radius:14px;padding:14px 16px">
+      <p style="font-weight:700;font-size:1.02rem;margin:0 0 12px">Save your current beat before starting fresh?</p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px">
+        <button id="fsSaveBtn" class="btn btn-primary" type="button">Save</button>
+        <button id="fsDiscardBtn" class="btn" type="button">Discard</button>
+        <button id="fsCancelBtn" class="btn btn-ghost" type="button">Cancel</button>
+      </div>
+    </div>
+    <div id="freshStartPanel" hidden style="margin-top:14px;border:1px solid var(--line);background:var(--surface2);border-radius:14px;padding:14px 16px">
+      <p id="fsSummary" style="font-weight:700;font-size:1.08rem;margin:0 0 4px" role="status"></p>
+      <p style="color:var(--muted);font-size:.9rem;margin:0 0 12px">This is the hand you were dealt — an unusual starting point, on purpose. Your current beat stays untouched until you tap <strong>Keep this</strong>.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px">
+        <button id="fsKeepBtn" class="btn btn-primary" type="button">Keep this</button>
+        <button id="fsAnotherBtn" class="btn btn-dark" type="button">🎲 Deal me another</button>
+        <button id="fsCloseBtn" class="btn btn-ghost" type="button">Not now</button>
+      </div>
     </div>
   </section>
 
@@ -12116,6 +12134,269 @@ renderSavedBeats();
 loadSharedBeatFromHash();
 loadVocals();
 loadImports();
+
+/* ---------- Fresh Start — deal an unusual starting combination ----------
+   One tap on Fresh Start deals a complete new starting beat chosen to
+   be different from everything around it: a tempo out at the slow
+   (60–75 BPM) or fast (125–140 BPM) extremes instead of the crowded
+   95–115 middle, a key weighted away from the current one, one of the
+   four working scales weighted toward the ones Emmanuel uses least
+   (counted from his saved beats and past deals), a sound pack that is
+   always different from the current beat's, one featured lead voice
+   with the rest of the kit thinned out around it, a different groove
+   variation and human-pocket setting, a different arrangement
+   skeleton (chorus-first, verse-first, a short intro, drums-first),
+   and a fresh 16-step pattern built on the Generate engine's own
+   per-instrument probabilities at the opposite density to the current
+   beat — busy now means sparse next, and vice versa.
+   The hand is only DEALT first: the summary line shows exactly what
+   was picked, and nothing in the studio changes until "Keep this" is
+   tapped. "Deal me another" re-rolls. The last 10 kept combinations
+   are remembered on this device (localStorage) and a new deal must
+   differ from the most recent one in tempo, key, scale, featured
+   instrument and pack, and must never repeat any of the last 10
+   combinations outright. Keeping a hand runs it through the ordinary
+   applyBeatData path (plus the featured instrument's mixer strip,
+   pushed up and sorted to the front), so the dealt beat saves, loads,
+   shares, syncs and exports exactly like any other beat — mix and
+   vocal-polish settings included. If the current beat has unsaved
+   changes (tracked against the last saved / loaded / kept snapshot),
+   Fresh Start asks first: Save / Discard / Cancel — work is never
+   silently wiped. */
+var FS_HIST_KEY='madi-freshstart-history-v1';
+var FS_SCALES=['pentatonic','major','minor','arabic'];
+var FS_SCALE_WORD={pentatonic:'pentatonic',major:'major',minor:'minor',arabic:'Arabic'};
+var FS_PACKS=['classic','roots','modern'];
+var FS_FEATS=['odi','kirikire','ture','synth','guitar','adungu','kalimba','lead','pewere'];
+var FS_KEY_MIDIS=[40,41,42,43,44,45,46,47,48,49,50,51];
+var FS_ARRS={
+ 'chorus-first':{label:'chorus-first',secs:[['Chorus',8,'full'],['Verse',8,'full'],['Chorus',8,'full'],['Verse',8,'full'],['Bridge',4,'drums'],['Chorus',8,'full'],['Outro',4,'sparse']]},
+ 'verse-first':{label:'verse-first',secs:[['Verse',8,'full'],['Chorus',8,'full'],['Verse',8,'full'],['Chorus',8,'full'],['Bridge',4,'drums'],['Chorus',8,'full'],['Outro',4,'sparse']]},
+ 'short-intro':{label:'short intro',secs:[['Intro',2,'sparse'],['Verse',8,'full'],['Chorus',8,'full'],['Verse',8,'full'],['Chorus',8,'full'],['Outro',4,'sparse']]},
+ 'drums-first':{label:'drums-first',secs:[['Intro',4,'drums'],['Chorus',8,'full'],['Verse',8,'full'],['Chorus',8,'full'],['Bridge',4,'sparse'],['Chorus',8,'full'],['Outro',4,'sparse']]}
+};
+var fsPending=null;
+var fsLeadId=null;
+var fsBaseline=null;
+function fsHistory(){ try{ var h=JSON.parse(localStorage.getItem(FS_HIST_KEY)||'[]'); return Array.isArray(h)?h:[]; }catch(e){ return []; } }
+function fsRemember(combo){ var h=fsHistory(); h.push(combo); while(h.length>10)h.shift(); try{ localStorage.setItem(FS_HIST_KEY,JSON.stringify(h)); }catch(e){} }
+function fsTrackName(id){ for(var i=0;i<TRACKS.length;i++){ if(TRACKS[i].id===id)return TRACKS[i].name; } return id; }
+function fsPc(midi){ return ((midi%12)+12)%12; }
+function fsSnapshot(){ try{ return JSON.stringify(snapshotBeat(currentBeatName())); }catch(e){ return null; } }
+function fsMarkClean(){ var s=fsSnapshot(); if(s)fsBaseline=s; }
+function fsIsDirty(){ if(!fsBaseline)return false; var s=fsSnapshot(); return !!(s&&s!==fsBaseline); }
+/* Keep the clean-baseline honest: any beat that arrives through the
+   normal load path, any groove preset, and any save resets it. */
+var _fsApplyBeatData=applyBeatData;
+applyBeatData=function(beat){ _fsApplyBeatData(beat); fsLeadId=null; fsMarkClean(); };
+var _fsLoadPreset=loadPreset;
+loadPreset=function(p){ _fsLoadPreset(p); fsLeadId=null; fsMarkClean(); };
+var fsSaveBeatBtnEl=document.getElementById('saveBeatBtn');
+if(fsSaveBeatBtnEl)fsSaveBeatBtnEl.addEventListener('click',function(){ setTimeout(fsMarkClean,0); });
+/* The featured instrument's mixer strip goes to the front of the row. */
+var _fsActiveTracks=dawActiveTracks;
+dawActiveTracks=function(){
+ var out=_fsActiveTracks();
+ if(fsLeadId)out.sort(function(a,b){ return (b.id===fsLeadId?1:0)-(a.id===fsLeadId?1:0); });
+ return out;
+};
+function fsDensity(){
+ var on=0,total=0;
+ TRACKS.forEach(function(t){ var row=state.pattern[t.id]; if(!row)return; for(var i=0;i<16;i++){ total++; if(row[i])on++; } });
+ return total?on/total:0;
+}
+function fsScaleUsage(){
+ var counts={pentatonic:0,major:0,minor:0,arabic:0};
+ try{ getSavedBeats().forEach(function(b){ if(b&&Object.prototype.hasOwnProperty.call(counts,b.scale))counts[b.scale]++; }); }catch(e){}
+ fsHistory().forEach(function(c){ if(c&&Object.prototype.hasOwnProperty.call(counts,c.scale))counts[c.scale]+=2; });
+ return counts;
+}
+function fsWeightedPick(items,weights){
+ var total=0,i; for(i=0;i<weights.length;i++)total+=Math.max(0,weights[i]);
+ if(total<=0)return items[Math.floor(Math.random()*items.length)];
+ var r=Math.random()*total;
+ for(i=0;i<items.length;i++){ r-=Math.max(0,weights[i]); if(r<=0)return items[i]; }
+ return items[items.length-1];
+}
+function fsSameCombo(a,b){ return !!a&&!!b&&a.bpm===b.bpm&&fsPc(a.key)===fsPc(b.key)&&a.scale===b.scale&&a.feat===b.feat&&a.pack===b.pack; }
+function fsDiffersFrom(a,b){
+ if(!b)return true;
+ return Math.abs(a.bpm-b.bpm)>=5&&fsPc(a.key)!==fsPc(b.key)&&a.scale!==b.scale&&a.feat!==b.feat&&a.pack!==b.pack;
+}
+function fsDeal(excludeCombo){
+ var hist=fsHistory();
+ var last=hist.length?hist[hist.length-1]:null;
+ var keyEl=document.getElementById('keySel');
+ var curPc=fsPc(keyEl?parseInt(keyEl.value,10):43);
+ var usage=fsScaleUsage();
+ var targetSparse=fsDensity()>=0.30;
+ var curArrSig=arrangement.map(function(s){ return s.type; }).join(',');
+ var candidate=null;
+ for(var attempt=0;attempt<80;attempt++){
+  var slow=Math.random()<0.5;
+  var bpm=slow?(60+Math.floor(Math.random()*16)):(125+Math.floor(Math.random()*16));
+  var keyItems=[],keyWeights=[];
+  FS_KEY_MIDIS.forEach(function(m){
+   var pc=fsPc(m), dist=Math.abs(pc-curPc); if(dist>6)dist=12-dist;
+   if(pc===curPc)return;
+   if(last&&pc===fsPc(last.key))return;
+   keyItems.push(m); keyWeights.push(dist);
+  });
+  var keyMidi=keyItems.length?fsWeightedPick(keyItems,keyWeights):43;
+  var scaleItems=[],scaleWeights=[];
+  FS_SCALES.forEach(function(s){
+   if(s===state.scale)return;
+   if(last&&s===last.scale)return;
+   scaleItems.push(s); scaleWeights.push(1/(1+(usage[s]||0)));
+  });
+  var scale=scaleItems.length?fsWeightedPick(scaleItems,scaleWeights):'pentatonic';
+  var packItems=FS_PACKS.filter(function(p){ return p!==state.pack&&(!last||p!==last.pack); });
+  var pack=packItems.length?packItems[Math.floor(Math.random()*packItems.length)]:'classic';
+  var featItems=FS_FEATS.filter(function(f){ return !last||f!==last.feat; });
+  var feat=featItems[Math.floor(Math.random()*featItems.length)];
+  var varItems=['full','pocket','break'].filter(function(v){ return v!==state.variation&&(!last||v!==last.variation); });
+  var variation=varItems.length?varItems[Math.floor(Math.random()*varItems.length)]:'full';
+  var humItems=[0,10,20,30,45,55,60].filter(function(v){ return Math.abs(v-(state.humanize||0))>=15&&(!last||v!==last.humanize); });
+  var humanize=humItems.length?humItems[Math.floor(Math.random()*humItems.length)]:((state.humanize||0)<30?55:5);
+  var arrItems=Object.keys(FS_ARRS).filter(function(k){
+   if(last&&k===last.arr)return false;
+   return FS_ARRS[k].secs.map(function(s){ return s[0]; }).join(',')!==curArrSig;
+  });
+  var arr=arrItems.length?arrItems[Math.floor(Math.random()*arrItems.length)]:'chorus-first';
+  candidate={bpm:bpm,key:keyMidi,scale:scale,pack:pack,feat:feat,variation:variation,humanize:humanize,arr:arr,sparse:targetSparse};
+  if(Math.abs(candidate.bpm-state.bpm)<5)continue;
+  if(excludeCombo&&fsSameCombo(candidate,excludeCombo))continue;
+  if(!fsDiffersFrom(candidate,last))continue;
+  var repeats=false;
+  for(var hi=0;hi<hist.length;hi++){ if(fsSameCombo(candidate,hist[hi])){ repeats=true; break; } }
+  if(repeats)continue;
+  return candidate;
+ }
+ return candidate;
+}
+/* A fresh 16-step pattern on the Generate engine's own probabilities,
+   scaled to the target density, with the kit thinned around the
+   featured voice so the lead is obvious. Built detached — the current
+   beat is not touched. */
+function fsGenPattern(feat,sparse){
+ function rnd(p){ return Math.random()<p?1:0; }
+ function row(fn){ var out=[]; for(var i=0;i<16;i++)out.push(fn(i)); return out; }
+ var d=sparse?0.42:1.55;
+ function P(p){ return Math.min(0.92,p*d); }
+ var pat={};
+ pat.kick=A('1000000010000000').map(function(v,i){ return (i%8===0)?1:rnd(P(0.18)); });
+ pat.snare=row(function(i){ return (i===4||i===12)?1:0; });
+ pat.hand=row(function(i){ return rnd(P(i%2===0?0.28:0.14)); });
+ pat.log=row(function(i){ return rnd(P(i%4===0?0.55:0.18)); });
+ pat.shaker=row(function(i){ return rnd(P(i%2===0?0.85:0.35)); });
+ pat.hat=row(function(i){ return rnd(P(i%2===1?0.5:0.12)); });
+ pat.adungu=row(function(){ return rnd(P(0.48)); });
+ pat.kalimba=row(function(){ return rnd(P(0.3)); });
+ pat.bass=row(function(i){ return rnd(P(i%4===0?0.8:0.25)); });
+ pat.clave=row(function(i){ return rnd(P(i%4===2?0.55:0.1)); });
+ pat.agogo=row(function(i){ return rnd(P(i%4===0?0.45:0.12)); });
+ pat.subbass=row(function(i){ return rnd(P(i%4===0?0.75:0.12)); });
+ pat.lead=row(function(){ return rnd(P(0.22)); });
+ pat.pad=row(function(i){ return rnd(P(i%8===0?0.8:0.05)); });
+ pat.talkdrum=row(function(i){ return rnd(P(i%4===2?0.5:0.15)); });
+ pat.odi=row(function(i){ return rnd(P(i%2===0?0.5:0.2)); });
+ pat.kirikire=row(function(i){ return rnd(P(i%4===0?0.3:0.06)); });
+ pat.windhorn=row(function(i){ return rnd(P(i%8===0?0.6:0.05)); });
+ pat.guitar=row(function(){ return rnd(P(0.3)); });
+ pat.chant=row(function(i){ return rnd(P(i===4||i===12?0.7:0.08)); });
+ pat.ambience=row(function(i){ return rnd(P(i%4===0?0.35:0.1)); });
+ pat.kengere=row(function(i){ return rnd(P(i%4===0?0.8:0.1)); });
+ pat.ture=row(function(i){ return rnd(P(i%8===0?0.55:0.04)); });
+ pat.pewere=row(function(i){ return rnd(P(i%4===2?0.4:0.08)); });
+ pat.lobule=row(function(i){ return rnd(P(i%8===0?0.5:0.03)); });
+ pat.oliko=row(function(i){ return rnd(P(i%4===2?0.35:0.05)); });
+ pat.oluru=row(function(i){ return rnd(P(i%4===2?0.3:0.06)); });
+ pat.synth=row(function(){ return rnd(P(0.25)); });
+ function thin(id,clearP){
+  if(id===feat||!pat[id])return;
+  pat[id]=pat[id].map(function(v){ return (v&&Math.random()<clearP)?0:v; });
+ }
+ var colour=['adungu','kalimba','lead','synth','odi','kirikire','guitar','pewere','oluru','pad','windhorn','ture','lobule','oliko','chant'];
+ colour.forEach(function(id){ thin(id,sparse?0.7:0.35); });
+ if(sparse)['bass','subbass','hand','log','hat','agogo','clave','talkdrum','kengere'].forEach(function(id){ thin(id,0.35); });
+ /* The featured voice leads: a clear line with anchors on the bar. */
+ if(pat[feat]){
+  if(feat==='ture'||feat==='windhorn'){ pat[feat]=row(function(i){ return (i===0||i===8)?1:rnd(0.22); }); }
+  else{ pat[feat]=row(function(i){ return (i%4===0)?1:rnd(sparse?0.5:0.65); }); }
+ }
+ return pat;
+}
+function fsSummary(c){
+ var keyName=NOTE_NAMES[fsPc(c.key)];
+ var scalePart=keyName+' '+(FS_SCALE_WORD[c.scale]||'pentatonic')+(c.scale==='arabic'?' scale':'');
+ return 'Fresh start: '+c.bpm+' BPM, '+scalePart+', '+fsTrackName(c.feat)+' leading, '+(PACK_INFO[c.pack]?PACK_INFO[c.pack].name:c.pack)+' pack, '+(c.sparse?'sparse':'busy')+', '+FS_ARRS[c.arr].label;
+}
+var fsPanel=document.getElementById('freshStartPanel');
+var fsSummaryEl=document.getElementById('fsSummary');
+var fsSavePromptEl=document.getElementById('fsSavePrompt');
+function fsDealShow(){
+ var combo=fsDeal(fsPending?fsPending.combo:null);
+ if(!combo)return;
+ var pattern=fsGenPattern(combo.feat,combo.sparse);
+ var mel=[]; for(var i=0;i<16;i++)mel.push(Math.floor(Math.random()*6));
+ var semis=semisFor(combo.scale,state.prog), bassN=[];
+ for(var j=0;j<16;j++)bassN.push(semis[Math.floor(j/4)]+[0,0,0,7,12][Math.floor(Math.random()*5)]);
+ fsPending={combo:combo,pattern:pattern,mel:mel,bassN:bassN};
+ if(fsSummaryEl)fsSummaryEl.textContent=fsSummary(combo);
+ if(fsPanel){ fsPanel.hidden=false; try{ fsPanel.scrollIntoView({block:'nearest',behavior:'smooth'}); }catch(e){} }
+}
+function fsKeep(){
+ if(!fsPending)return;
+ var c=fsPending.combo;
+ var mutedCopy={}; TRACKS.forEach(function(t){ mutedCopy[t.id]=!!state.muted[t.id]; });
+ mutedCopy[c.feat]=false;
+ var mix={v:{},p:{},s:[]}; mix.v[c.feat]=96;
+ var beat={
+  name:'Fresh Start — '+fsTrackName(c.feat)+' in '+NOTE_NAMES[fsPc(c.key)],
+  presetId:state.preset?state.preset.id:'',
+  bpm:c.bpm, key:String(c.key), scale:c.scale, prog:state.prog,
+  pack:c.pack, variation:c.variation, humanize:c.humanize, bassCounter:false,
+  pattern:fsPending.pattern, mel:fsPending.mel, bassN:fsPending.bassN,
+  muted:mutedCopy, mix:mix, section:'A', odiLock:false,
+  arrangement:FS_ARRS[c.arr].secs.map(function(s){ return {type:s[0],bars:s[1],groove:'current',bpm:c.bpm,energy:s[2]}; })
+ };
+ applyBeatData(beat);
+ if(typeof clearAllRoll==='function')clearAllRoll();
+ fsLeadId=c.feat;
+ if(typeof mixState!=='undefined')mixState.vol[c.feat]=96;
+ dawBuildMixer(true);
+ fsRemember(c);
+ fsPending=null;
+ if(fsPanel)fsPanel.hidden=true;
+ fsMarkClean();
+ toast('Fresh start kept — '+fsTrackName(c.feat)+' leads at '+c.bpm+' BPM. Press Play.');
+}
+var fsBtn=document.getElementById('freshStartBtn');
+if(fsBtn)fsBtn.addEventListener('click',function(){
+ if(fsSavePromptEl&&!fsSavePromptEl.hidden)return;
+ if(fsIsDirty()){ if(fsSavePromptEl){ fsSavePromptEl.hidden=false; try{ fsSavePromptEl.scrollIntoView({block:'nearest',behavior:'smooth'}); }catch(e){} } return; }
+ fsDealShow();
+});
+var fsSaveBtn=document.getElementById('fsSaveBtn');
+if(fsSaveBtn)fsSaveBtn.addEventListener('click',function(){
+ var sb=document.getElementById('saveBeatBtn'); if(sb)sb.click();
+ if(fsSavePromptEl)fsSavePromptEl.hidden=true;
+ setTimeout(fsDealShow,40);
+});
+var fsDiscardBtn=document.getElementById('fsDiscardBtn');
+if(fsDiscardBtn)fsDiscardBtn.addEventListener('click',function(){
+ if(fsSavePromptEl)fsSavePromptEl.hidden=true;
+ fsDealShow();
+});
+var fsCancelBtn=document.getElementById('fsCancelBtn');
+if(fsCancelBtn)fsCancelBtn.addEventListener('click',function(){ if(fsSavePromptEl)fsSavePromptEl.hidden=true; });
+var fsAnotherBtn=document.getElementById('fsAnotherBtn');
+if(fsAnotherBtn)fsAnotherBtn.addEventListener('click',function(){ fsDealShow(); });
+var fsKeepBtn=document.getElementById('fsKeepBtn');
+if(fsKeepBtn)fsKeepBtn.addEventListener('click',function(){ fsKeep(); });
+var fsCloseBtn=document.getElementById('fsCloseBtn');
+if(fsCloseBtn)fsCloseBtn.addEventListener('click',function(){ fsPending=null; if(fsPanel)fsPanel.hidden=true; });
+fsMarkClean();
 })();
 </script>
 <script>
