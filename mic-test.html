@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mic test — Madi Beat Studio</title>
+<style>
+ body{font-family:system-ui,sans-serif;background:#14100c;color:#f5ead6;max-width:560px;margin:0 auto;padding:20px}
+ h1{font-size:1.3rem} button{font-size:1.1rem;padding:12px 20px;border-radius:10px;border:0;background:#e8a33d;color:#14100c;font-weight:700;width:100%;margin:8px 0}
+ #log{background:#241d16;border-radius:10px;padding:14px;white-space:pre-wrap;font-size:.95rem;line-height:1.5;min-height:120px}
+ .ok{color:#8fd694}.bad{color:#ff9a8a}
+</style>
+</head>
+<body>
+<h1>🎤 Mic test</h1>
+<p>Tap the button, allow the microphone, then hum or talk for 3 seconds. This page tells us whether the phone's mic works in Chrome at all — separate from the studio.</p>
+<button id="go" type="button">Test my microphone</button>
+<div id="log">Not tested yet.</div>
+<audio id="play" controls style="width:100%;margin-top:10px;display:none"></audio>
+<script>
+var log=document.getElementById('log');
+function say(t,cls){ var d=document.createElement('div'); if(cls)d.className=cls; d.textContent=t; log.appendChild(d); }
+document.getElementById('go').addEventListener('click',function(){
+ log.innerHTML='';
+ say('Secure page (https): '+(window.isSecureContext?'yes':'NO — mic will not work here'));
+ say('mediaDevices: '+(navigator.mediaDevices?'yes':'MISSING'));
+ say('getUserMedia: '+((navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)?'yes':'MISSING'));
+ say('MediaRecorder: '+(window.MediaRecorder?'yes':'MISSING'));
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ say('RESULT: this browser cannot open the mic at all.', 'bad'); return; }
+ say('Asking for the microphone — tap Allow in the pop-up…');
+ navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+  var tr=stream.getAudioTracks()[0];
+  say('Mic granted ✓  track state: '+tr.state+'  muted: '+tr.muted+'  enabled: '+tr.enabled, 'ok');
+  if(tr.muted){ say('WARNING: the mic track is muted — another app may be holding the mic.', 'bad'); }
+  var rec;
+  try{ rec=new MediaRecorder(stream); }catch(e){ say('Could not start the recorder: '+e.name+' — '+e.message, 'bad'); return; }
+  var chunks=[];
+  rec.ondataavailable=function(ev){ if(ev.data&&ev.data.size)chunks.push(ev.data); };
+  rec.onstop=function(){
+   var blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'});
+   say('Recorded blob size: '+blob.size+' bytes', blob.size>0?'ok':'bad');
+   if(blob.size>0){
+    say('RESULT: the mic WORKS in Chrome. The problem is inside the studio — tell Noor.', 'ok');
+    var a=document.getElementById('play'); a.src=URL.createObjectURL(blob); a.style.display='block';
+   }else{
+    say('RESULT: the recorder got NO sound. The mic is blocked or held by another app (close BandLab and other apps, then try again).', 'bad');
+   }
+   stream.getTracks().forEach(function(t){ try{t.stop();}catch(e){} });
+  };
+  say('Recording for 3 seconds — hum or talk now…');
+  rec.start(250);
+  setTimeout(function(){ try{rec.stop();}catch(e){} },3000);
+ }).catch(function(err){
+  say('Mic request FAILED: '+(err&&err.name)+' — '+(err&&err.message), 'bad');
+  if(err&&err.name==='NotAllowedError') say('That means permission was denied. Allow the mic for this page and try again.');
+  if(err&&err.name==='NotReadableError') say('That usually means another app (e.g. BandLab) is holding the mic. Close it fully and try again.');
+  if(err&&err.name==='NotFoundError') say('No microphone was found on this device.');
+  say('RESULT: the mic does NOT work in Chrome on this phone right now.', 'bad');
+ });
+});
+</script>
+</body>
+</html>
