@@ -370,6 +370,7 @@ canvas#viz{width:100%;height:54px;display:block;background:#1d150c;border-radius
 .btn-record.recording{background:var(--terra2);border-color:var(--terra2)}
 .vocal-rec-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .rec-indicator{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-family:"DM Mono",monospace;font-size:.92rem}
+.rec-indicator[hidden]{display:none}
 .rec-dot{width:12px;height:12px;border-radius:50%;background:var(--terra);flex:none;animation:recpulse 1.1s ease-in-out infinite}
 @keyframes recpulse{0%,100%{opacity:1}50%{opacity:.25}}
 .vocal-mix{margin-top:18px;max-width:560px}
@@ -7290,12 +7291,12 @@ function mkSection(type,bars,groove,energy){
 function defaultArrangement(){
  return [
   mkSection('Intro',4,'current','sparse'),
-  mkSection('Verse',8,'current','full'),
-  mkSection('Chorus',8,'current','full'),
-  mkSection('Verse',8,'current','full'),
-  mkSection('Chorus',8,'current','full'),
-  mkSection('Bridge',4,'current','drums'),
-  mkSection('Chorus',8,'current','full'),
+  mkSection('Verse',16,'current','full'),
+  mkSection('Chorus',16,'current','full'),
+  mkSection('Verse',16,'current','full'),
+  mkSection('Chorus',16,'current','full'),
+  mkSection('Bridge',8,'current','drums'),
+  mkSection('Chorus',16,'current','full'),
   mkSection('Outro',4,'current','sparse')
  ];
 }
@@ -8052,19 +8053,25 @@ function tpParseLyrics(){
   if(m){
    var key=m[1].toLowerCase();
    var type=key==='hook'?'Chorus':(key.charAt(0).toUpperCase()+key.slice(1));
-   cur={type:type,label:(m[1]+(m[2]||'')).replace(/\s+/g,' ').trim(),lines:[],implicit:false};
+   cur={type:type,label:(m[1]+(m[2]||'')).replace(/\s+/g,' ').trim(),lines:[],pauses:[],implicit:false};
    blocks.push(cur);
   }else{
    var txt=line.trim();
    if(!txt)return;
-   if(!cur){ cur={type:'Verse',label:'Verse',lines:[],implicit:true}; blocks.push(cur); }
-   cur.lines.push(txt);
+   if(!cur){ cur={type:'Verse',label:'Verse',lines:[],pauses:[],implicit:true}; blocks.push(cur); }
+   cur.lines.push(txt); var pm=txt.match(/\(\s*(\d+)\s*-?\s*bar\s+pause\s*\)/i); cur.pauses.push(pm?parseInt(pm[1],10):0);
   }
  });
  blocks=blocks.filter(function(b){return b.lines.length;});
  /* Words written before the first label belong to that first section */
- if(blocks.length>1&&blocks[0].implicit){ blocks[1].lines=blocks[0].lines.concat(blocks[1].lines); blocks.shift(); }
+ if(blocks.length>1&&blocks[0].implicit){ blocks[1].lines=blocks[0].lines.concat(blocks[1].lines); blocks[1].pauses=blocks[0].pauses.concat(blocks[1].pauses); blocks.shift(); }
  return blocks;
+}
+function tpBounds(lines,pauses){
+ var n=lines?lines.length:0; if(!n)return null;
+ var w=[],tot=0,i; for(i=0;i<n;i++){ var v=1+((pauses&&pauses[i])||0); w.push(v); tot+=v; }
+ var b=[0],acc=0; for(i=0;i<n;i++){ acc+=w[i]/tot; b.push(Math.min(1,acc)); }
+ return b;
 }
 function tpBuildTimeline(){
  var blocks=tpParseLyrics();
@@ -8077,10 +8084,10 @@ function tpBuildTimeline(){
    var k=occ[sec.type]||0; occ[sec.type]=k+1;
    var list=byType[sec.type];
    var block=list&&list.length?list[Math.min(k,list.length-1)]:null;
-   tl.push({type:sec.type,bars:sec.bars,bpm:sec.bpm,dur:sec.bars*240/sec.bpm,lines:block?block.lines.slice():null});
+   tl.push({type:sec.type,bars:sec.bars,bpm:sec.bpm,dur:sec.bars*240/sec.bpm,lines:block?block.lines.slice():null,bounds:block?tpBounds(block.lines,block.pauses):null});
   });
  }else{
-  blocks.forEach(function(b){ tl.push({type:b.type,bars:8,bpm:state.bpm,dur:8*240/state.bpm,lines:b.lines.slice()}); });
+  blocks.forEach(function(b){ tl.push({type:b.type,bars:8,bpm:state.bpm,dur:8*240/state.bpm,lines:b.lines.slice(),bounds:tpBounds(b.lines,b.pauses)}); });
   if(!tl.length)tl.push({type:'Verse',bars:8,bpm:state.bpm,dur:8*240/state.bpm,lines:null});
  }
  tp.timeline=tl;
@@ -8204,7 +8211,9 @@ function tpTick(){
  if(tp.curSec!==idx)tpRenderSection(idx);
  var sec=tl[idx];
  var n=tpSectionLines(sec).length;
- tpSetLine(Math.min(n-1,Math.floor(inSec/sec.dur*n)));
+ var _fr=inSec/sec.dur,_li=0,_bd=sec.bounds;
+ if(_bd){ for(var _bi=0;_bi<_bd.length-1;_bi++){ if(_fr>=_bd[_bi])_li=_bi; } } else { _li=Math.min(n-1,Math.floor(_fr*n)); }
+ tpSetLine(_li);
  if(tpProgFill)tpProgFill.style.width=Math.min(100,(acc+inSec)/tp.total*100)+'%';
  tpUpdateMeta(idx,inSec);
 }
