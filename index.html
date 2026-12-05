@@ -366,6 +366,9 @@ canvas#viz{width:100%;height:54px;display:block;background:#1d150c;border-radius
 @media(max-width:560px){.lyrics-pad{min-height:320px;padding:14px}.lyrics-actions .btn{flex:1 1 42%}}
 /* Vocal recording */
 .btn-record{background:var(--terra);border-color:var(--terra);color:#fff}
+.rec-src{display:flex;gap:8px;margin-top:8px}
+.rec-src .btn{flex:1 1 0}
+.rec-src .btn[aria-pressed="true"]{background:var(--terra);border-color:var(--terra);color:#fff}
 .btn-record:disabled{opacity:.55;cursor:default}
 .btn-record.recording{background:var(--terra2);border-color:var(--terra2)}
 .vocal-rec-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -1914,6 +1917,14 @@ Till the drums fade away, make we dance, make we turn</textarea>
       <span id="recIndicator" class="rec-indicator" hidden><span class="rec-dot" aria-hidden="true"></span>Recording&nbsp;<span id="recTime">0:00</span></span>
     </div>
     <p id="recStatus" style="color:var(--muted);font-size:.9rem;margin:10px 0 0" role="status">Your browser will ask for microphone permission the first time you record.</p><div style="height:8px;border-radius:99px;background:var(--surface2,#2a2a2a);overflow:hidden;margin:10px 0 2px"><div id="recMeter" style="height:100%;width:0%;background:var(--vocal,#e05a8a)"></div></div><p class="fx-status" id="recMic" style="margin:2px 0 0;font-size:.82rem">Mic level: —</p>
+    <div class="control" style="margin-top:12px">
+      <label>Record over</label>
+      <div class="rec-src" role="group" aria-label="What plays while you record">
+        <button id="recSrcGrooveBtn" class="btn" type="button" aria-pressed="true">Groove beat</button>
+        <button id="recSrcUploadedBtn" class="btn" type="button" aria-pressed="false">Uploaded beat</button>
+      </div>
+      <p class="sub" id="recSrcNote" style="margin:6px 0 0">Only one plays while you record — the groove, or your uploaded song. The other stays silent.</p>
+    </div>
     <div class="control vocal-mix">
       <label for="mixRange">Mix — beat vs vocal <output id="mixOut">Vocal 65% · Beat 35%</output></label>
       <input id="mixRange" type="range" min="0" max="100" value="65" />
@@ -4185,7 +4196,7 @@ function highlight(step){
 var playBtn=document.getElementById('playBtn');
 function start(){
  ensureCtx(); if(arrPlay&&arrPlay.playing)stopArrangement();
- if(state.playing)return; state.playing=true; curStep=0; drawQueue=[]; perfReset();
+ if(state.playing)return; state.playing=true; state.uploadedOnly=false; curStep=0; drawQueue=[]; perfReset();
  var startT=audioCtx.currentTime+0.06;
  var tagDur=0;
  if(tagEnabled){
@@ -4204,8 +4215,33 @@ function start(){
  startImportLoops(nextTime);
  timer=setInterval(scheduler,25); playBtn.textContent='❚❚ Pause'; playBtn.classList.add('playing');
 }
+/* ----- uploaded-beat-only playback for recording -----
+   Plays the producer tag, then ONLY the loop-enabled imports —
+   no groove, no arrangement — so a take is recorded over the
+   uploaded song alone. The transport Pause button stops it. */
+function startUploadedBeat(){
+ ensureCtx();
+ if(arrPlay&&arrPlay.playing)stopArrangement();
+ if(state.playing)pause();
+ state.playing=true; state.uploadedOnly=true;
+ var startT=audioCtx.currentTime+0.06;
+ var tagDur=0;
+ if(tagEnabled){
+  tagDur=getTagDuration();
+  if(activeTagNeedsDecode()){
+   stopTagPlayback();
+   tagAudioUrl=URL.createObjectURL(activeTagBlob()); tagAudioEl=new Audio(tagAudioUrl); tagAudioEl.volume=Math.max(0,Math.min(1,tagVolume/100));
+   var tp=tagAudioEl.play(); if(tp&&tp.catch)tp.catch(function(){});
+   ensureActiveTagBuffer(function(){});
+  }else{
+   scheduleTag(audioCtx,master,startT,tagGainValue());
+  }
+ }
+ startImportLoops(startT+tagDur);
+ if(playBtn){ playBtn.textContent='\u275a\u275a Pause'; playBtn.classList.add('playing'); }
+}
 function pause(){
- state.playing=false; if(timer)clearInterval(timer); stopTagPlayback(); stopImportLoops(); playBtn.textContent='▶ Play'; playBtn.classList.remove('playing');
+ state.playing=false; state.uploadedOnly=false; if(timer)clearInterval(timer); stopTagPlayback(); stopImportLoops(); playBtn.textContent='▶ Play'; playBtn.classList.remove('playing');
  document.querySelectorAll('.step.now').forEach(function(e){e.classList.remove('now');});
 }
 playBtn.addEventListener('click',function(){ state.playing?pause():start(); });
@@ -6414,6 +6450,27 @@ function loadSharedBeatFromHash(){
 var VOCAL_DB_NAME='madi-beat-studio-vocals-v1';
 var vocalCache=[];
 var recBtn=document.getElementById('recBtn');
+var recSrcGrooveBtn=document.getElementById('recSrcGrooveBtn');
+var recSrcUploadedBtn=document.getElementById('recSrcUploadedBtn');
+var recSrcNote=document.getElementById('recSrcNote');
+var recSource='groove';
+try{ recSource=(localStorage.getItem('madi-beat-studio-rec-source')==='uploaded')?'uploaded':'groove'; }catch(e){}
+function setRecSource(src){
+ if(src==='uploaded'){
+  var hasLoop=false;
+  importCache.forEach(function(r){ if(r.loopOn)hasLoop=true; });
+  if(!hasLoop){
+   if(recStatus)recStatus.textContent='No uploaded song is set to loop yet — in the Record tab, open Audio Import, upload your song and turn on \u201cLoop with beat\u201d, then pick Uploaded beat.';
+   toast('Turn on \u201cLoop with beat\u201d on an uploaded song first');
+   return;
+  }
+ }
+ recSource=src;
+ try{ localStorage.setItem('madi-beat-studio-rec-source',src); }catch(e){}
+ if(recSrcGrooveBtn)recSrcGrooveBtn.setAttribute('aria-pressed',src==='groove'?'true':'false');
+ if(recSrcUploadedBtn)recSrcUploadedBtn.setAttribute('aria-pressed',src==='uploaded'?'true':'false');
+ if(recSrcNote)recSrcNote.textContent=src==='uploaded'?'Only your uploaded song plays while you record — the groove stays silent.':'Only the groove plays while you record — any uploaded song stays silent.';
+}
 var recStopBtn=document.getElementById('recStopBtn');
 var recStatus=document.getElementById('recStatus');
 var recIndicator=document.getElementById('recIndicator');
@@ -6977,15 +7034,24 @@ if(recBtn){
    mediaRecorder.ondataavailable=function(ev){if(ev.data&&ev.data.size)recChunks.push(ev.data);};
    mediaRecorder.onstop=function(){mediaRecorder=null;finishRecording();};
    var wasPlaying=state.playing;
-   if(!state.playing)start();
-   var recDelay=(!wasPlaying&&tagEnabled)?getTagDuration():0;
+   var recDelay=0;
+   if(recSource==='uploaded'){
+    var hasUp=false; importCache.forEach(function(r){ if(r.loopOn)hasUp=true; });
+    if(!hasUp){ stopRecTracks(); if(recStatus)recStatus.textContent='No uploaded song is set to loop — turn on \u201cLoop with beat\u201d on your uploaded song in Audio Import, then tap Record again.'; toast('No uploaded beat to record over'); return; }
+    startUploadedBeat();
+    recDelay=tagEnabled?getTagDuration():0;
+   }else{
+    if(!state.playing)start();
+    recDelay=(!wasPlaying&&tagEnabled)?getTagDuration():0;
+   }
+   tp.pendingTagDelay=recDelay;
    setRecUi(true);
    if(recTimeEl)recTimeEl.textContent='0:00';
    function beginRec(){
     if(!mediaRecorder)return;
     try{mediaRecorder.start(250);}catch(e){return;}
     recStartedAt=Date.now();
-    if(recStatus)recStatus.textContent='Recording — the beat is playing. Sing or rap now, then tap Stop recording.';
+    if(recStatus)recStatus.textContent=recSource==='uploaded'?'Recording — your uploaded song is playing. Sing or rap now, then tap Stop recording.':'Recording — the beat is playing. Sing or rap now, then tap Stop recording.';
     if(recTimerInt)clearInterval(recTimerInt);
     recTimerInt=setInterval(function(){if(recTimeEl)recTimeEl.textContent=fmtDur((Date.now()-recStartedAt)/1000);},250);
    }
@@ -7001,6 +7067,11 @@ if(recBtn){
   });
  });
 }
+if(recSrcGrooveBtn)recSrcGrooveBtn.addEventListener('click',function(){ setRecSource('groove'); });
+if(recSrcUploadedBtn)recSrcUploadedBtn.addEventListener('click',function(){ setRecSource('uploaded'); });
+if(recSrcGrooveBtn)recSrcGrooveBtn.setAttribute('aria-pressed',recSource==='groove'?'true':'false');
+if(recSrcUploadedBtn)recSrcUploadedBtn.setAttribute('aria-pressed',recSource==='uploaded'?'true':'false');
+if(recSrcNote)recSrcNote.textContent=recSource==='uploaded'?'Only your uploaded song plays while you record — the groove stays silent.':'Only the groove plays while you record — any uploaded song stays silent.';
 if(recStopBtn){
  recStopBtn.addEventListener('click',function(){
   if(mediaRecorder&&mediaRecorder.state==='recording'){mediaRecorder.stop();}
@@ -8337,7 +8408,7 @@ function tpShow(){
   if(arrPlay.playing){ tp.startedArr=true; tp.songStartCtx=arrPlay.nextTime; }
   else { tp.mode='virtual'; tp.startStamp=tpNow(); }
  }else{
-  tp.mode='virtual'; tp.startStamp=tpNow();
+  tp.mode='virtual'; tp.startStamp=tpNow()+((tp.pendingTagDelay||0)*1000); tp.pendingTagDelay=0;
  }
  tpRenderSection(0);
  tpSetLine(tp.mode==='arr'&&tpPosition()<0?-1:0);
@@ -8378,7 +8449,7 @@ function tpHide(){
    the view while paused always resumes the context first, so the
    studio is never left frozen. */
 if(recBtn)recBtn.addEventListener('click',function(){
- tp.pendingMode=state.playing?'virtual':'arr';
+ tp.pendingMode=(typeof recSource!=='undefined'&&recSource==='uploaded')?'virtual':(state.playing?'virtual':'arr');
 });
 var tpOrigSetRecUi=setRecUi;
 setRecUi=function(recording){
