@@ -1226,7 +1226,7 @@ html.unlocked #passGate{display:none}
       <button id="tagRecStopBtn" class="btn" type="button" disabled>■ Stop recording</button>
       <span id="tagRecIndicator" class="rec-indicator" hidden><span class="rec-dot" aria-hidden="true"></span>Recording&nbsp;<span id="tagRecTime">0:00</span></span>
     </div>
-    <p id="tagRecStatus" style="color:var(--muted);font-size:.9rem;margin:10px 0 0" role="status">Record your own spoken tag — say “Emmanuel Modi, CEO, Madi Beat Studio” the way you want it heard. It replaces the built-in sound until you switch back. Keep it short: recording stops on its own at 10 seconds.</p>
+    <p id="tagRecStatus" style="color:var(--muted);font-size:.9rem;margin:10px 0 0" role="status">Record your own spoken tag — say “Emmanuel Modi, CEO, Madi Beat Studio” the way you want it heard. It replaces the built-in sound until you switch back. Keep it short: recording stops on its own at 10 seconds.</p><div style="height:8px;border-radius:99px;background:var(--surface2,#2a2a2a);overflow:hidden;margin:10px 0 2px"><div id="tagRecMeter" style="height:100%;width:0%;background:var(--tag,#e8a33d)"></div></div><p class="fx-status" id="tagRecMic" style="margin:2px 0 0;font-size:.82rem">Mic level: —</p>
     <div class="tag-actions" id="tagCustomActions" hidden>
       <button id="tagUseCustomBtn" class="btn" type="button">Use my recorded tag</button>
       <button id="tagUseBuiltinBtn" class="btn" type="button">Use built-in sound</button>
@@ -1909,7 +1909,7 @@ Till the drums fade away, make we dance, make we turn</textarea>
       <button id="recStopBtn" class="btn" type="button" disabled>■ Stop recording</button>
       <span id="recIndicator" class="rec-indicator" hidden><span class="rec-dot" aria-hidden="true"></span>Recording&nbsp;<span id="recTime">0:00</span></span>
     </div>
-    <p id="recStatus" style="color:var(--muted);font-size:.9rem;margin:10px 0 0" role="status">Your browser will ask for microphone permission the first time you record.</p>
+    <p id="recStatus" style="color:var(--muted);font-size:.9rem;margin:10px 0 0" role="status">Your browser will ask for microphone permission the first time you record.</p><div style="height:8px;border-radius:99px;background:var(--surface2,#2a2a2a);overflow:hidden;margin:10px 0 2px"><div id="recMeter" style="height:100%;width:0%;background:var(--vocal,#e05a8a)"></div></div><p class="fx-status" id="recMic" style="margin:2px 0 0;font-size:.82rem">Mic level: —</p>
     <div class="control vocal-mix">
       <label for="mixRange">Mix — beat vs vocal <output id="mixOut">Vocal 65% · Beat 35%</output></label>
       <input id="mixRange" type="range" min="0" max="100" value="65" />
@@ -4044,7 +4044,7 @@ function setTagRecUi(recording){
  if(tagRecIndicatorEl)tagRecIndicatorEl.hidden=!recording;
  if(!recording)updateTagUI();
 }
-function stopTagRecTracks(){if(tagRecStream){tagRecStream.getTracks().forEach(function(t){try{t.stop();}catch(e){}}); tagRecStream=null;}}
+function stopTagRecTracks(){stopRecMeter(); var _tm=document.getElementById('tagRecMeter'); if(_tm)_tm.style.width='0%'; var _tml=document.getElementById('tagRecMic'); if(_tml)_tml.textContent='Mic level: —'; if(tagRecStream){tagRecStream.getTracks().forEach(function(t){try{t.stop();}catch(e){}}); tagRecStream=null;}}
 function finishTagRecording(){
  var dur=(Date.now()-tagRecStartedAt)/1000;
  var blob=new Blob(tagRecChunks,{type:tagRecMimeUsed||'audio/webm'});
@@ -4079,7 +4079,7 @@ if(tagRecBtnEl){
   ensureCtx(); stopTagPlayback();
   if(tagRecStatusEl)tagRecStatusEl.textContent='Asking for the microphone…';
   navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
-   tagRecStream=stream; tagRecChunks=[]; tagRecMimeUsed=pickRecMime();
+   tagRecStream=stream; tagRecChunks=[]; tagRecMimeUsed=pickRecMime(); startRecMeter(stream,'tagRecMeter','tagRecMic');
    try{ tagMediaRecorder=tagRecMimeUsed?new MediaRecorder(stream,{mimeType:tagRecMimeUsed}):new MediaRecorder(stream); }
    catch(e){ try{tagMediaRecorder=new MediaRecorder(stream);}catch(e2){stopTagRecTracks(); if(tagRecStatusEl)tagRecStatusEl.textContent='This browser could not start the recorder.'; return;} }
    if(tagMediaRecorder.mimeType)tagRecMimeUsed=tagMediaRecorder.mimeType;
@@ -6895,7 +6895,30 @@ function setRecUi(recording){
  if(recStopBtn)recStopBtn.disabled=!recording;
  if(recIndicator)recIndicator.hidden=!recording;
 }
+var recMeterCtx={raf:0,an:null,src:null,stream:null};
+function startRecMeter(stream,meterId,micId){
+ stopRecMeter();
+ if(!audioCtx||!stream)return;
+ try{ recMeterCtx.an=audioCtx.createAnalyser(); recMeterCtx.an.fftSize=2048; recMeterCtx.src=audioCtx.createMediaStreamSource(stream); recMeterCtx.src.connect(recMeterCtx.an); }catch(e){ return; }
+ recMeterCtx.stream=stream;
+ var buf=new Float32Array(2048);
+ (function loop(){
+  if(!recMeterCtx.stream)return;
+  if(audioCtx.state!=='running'){ resumeCtx(); var _p=document.getElementById(micId); if(_p)_p.textContent='Mic level: audio engine parked \u2014 tap Play once'; recMeterCtx.raf=requestAnimationFrame(loop); return; }
+  recMeterCtx.an.getFloatTimeDomainData(buf);
+  var r=0,i; for(i=0;i<2048;i++)r+=buf[i]*buf[i]; r=Math.sqrt(r/2048);
+  var m=document.getElementById(meterId); if(m)m.style.width=Math.min(100,r*500)+'%';
+  var ml=document.getElementById(micId); if(ml)ml.textContent=r<0.006?'Mic level: silent \u2014 sing louder, close to the phone':'Mic level: hearing you';
+  recMeterCtx.raf=requestAnimationFrame(loop);
+ })();
+}
+function stopRecMeter(){
+ if(recMeterCtx.raf)cancelAnimationFrame(recMeterCtx.raf); recMeterCtx.raf=0;
+ if(recMeterCtx.src){ try{recMeterCtx.src.disconnect();}catch(e){} recMeterCtx.src=null; }
+ recMeterCtx.an=null; recMeterCtx.stream=null;
+}
 function stopRecTracks(){
+ stopRecMeter(); var _rm=document.getElementById('recMeter'); if(_rm)_rm.style.width='0%'; var _rml=document.getElementById('recMic'); if(_rml)_rml.textContent='Mic level: —';
  if(recStream){recStream.getTracks().forEach(function(t){try{t.stop();}catch(e){}});recStream=null;}
 }
 function finishRecording(){
@@ -6936,7 +6959,7 @@ if(recBtn){
   ensureCtx();
   if(recStatus)recStatus.textContent='Asking for the microphone…';
   navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
-   recStream=stream; recChunks=[]; recMimeUsed=pickRecMime();
+   recStream=stream; recChunks=[]; recMimeUsed=pickRecMime(); startRecMeter(stream,'recMeter','recMic');
    try{
     mediaRecorder=recMimeUsed?new MediaRecorder(stream,{mimeType:recMimeUsed}):new MediaRecorder(stream);
    }catch(e){
