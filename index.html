@@ -1983,7 +1983,7 @@ Till the drums fade away, make we dance, make we turn</textarea>
     <div class="grid2" style="gap:14px">
       <div class="fx-unit">
         <div class="fx-unit-head"><span class="fx-dot" style="background:var(--adungu)"></span><h3>Hum-to-Melody</h3></div>
-        <p class="hum-read" id="humRead" aria-live="off">—</p>
+        <p class="hum-read" id="humRead" aria-live="off">—</p><div style="height:8px;border-radius:99px;background:var(--surface2,#2a2a2a);overflow:hidden;margin:8px 0 2px"><div id="humMeter" style="height:100%;width:0%;background:var(--adungu,#e8a33d)"></div></div><p class="fx-status" id="humMic" style="margin:2px 0 0;font-size:.82rem">Mic level: —</p>
         <div class="section-actions" style="margin-top:0">
           <button id="humStartBtn" class="btn btn-primary" type="button">🎤 Start humming</button>
           <button id="humStopBtn" class="btn" type="button" disabled>■ Stop &amp; write to grid</button>
@@ -1992,7 +1992,7 @@ Till the drums fade away, make we dance, make we turn</textarea>
       </div>
       <div class="fx-unit">
         <div class="fx-unit-head"><span class="fx-dot" style="background:var(--kick)"></span><h3>Beatbox-to-Drums</h3></div>
-        <p class="hum-read" id="boxRead" aria-live="off">—</p>
+        <p class="hum-read" id="boxRead" aria-live="off">—</p><div style="height:8px;border-radius:99px;background:var(--surface2,#2a2a2a);overflow:hidden;margin:8px 0 2px"><div id="boxMeter" style="height:100%;width:0%;background:var(--kick,#e05a4e)"></div></div><p class="fx-status" id="boxMic" style="margin:2px 0 0;font-size:.82rem">Mic level: —</p>
         <div class="section-actions" style="margin-top:0">
           <button id="boxStartBtn" class="btn btn-primary" type="button">🥁 Start beatbox capture</button>
           <button id="boxStopBtn" class="btn" type="button" disabled>■ Stop</button>
@@ -4095,7 +4095,7 @@ if(tagRecBtnEl){
    if(tagRecAutoStop)clearTimeout(tagRecAutoStop);
    tagRecAutoStop=setTimeout(function(){if(tagMediaRecorder&&tagMediaRecorder.state==='recording')tagMediaRecorder.stop();},10000);
   }).catch(function(){
-   if(tagRecStatusEl)tagRecStatusEl.textContent='Microphone permission was blocked. Allow mic access for this site in your browser settings, then tap Record again.';
+   if(tagRecStatusEl)tagRecStatusEl.textContent='Microphone was blocked. Installed app: long-press the studio icon \u2192 App info \u2192 Permissions \u2192 Microphone \u2192 Allow. Chrome: lock icon \u2192 Site settings \u2192 Microphone \u2192 Allow. Then tap Record again.';
    toast('Microphone not allowed');
   });
  });
@@ -6965,7 +6965,7 @@ if(recBtn){
     beginRec();
    }
   }).catch(function(){
-   if(recStatus)recStatus.textContent='Microphone permission was blocked. Allow mic access for this site in your browser settings, then tap Record again.';
+   if(recStatus)recStatus.textContent='Microphone was blocked. Installed app: long-press the studio icon \u2192 App info \u2192 Permissions \u2192 Microphone \u2192 Allow. Chrome: lock icon \u2192 Site settings \u2192 Microphone \u2192 Allow. Then tap Record again.';
    toast('Microphone not allowed');
   });
  });
@@ -10157,7 +10157,7 @@ function autoCorr(buf,sr){
  var SIZE=1024, rms=0, i;
  for(i=0;i<SIZE;i++)rms+=buf[i]*buf[i];
  rms=Math.sqrt(rms/SIZE);
- if(rms<0.015)return -1;
+ if(rms<0.006)return -1;
  var minLag=Math.floor(sr/1200), maxLag=Math.floor(sr/58), best=-1, bestCorr=0;
  for(var lag=minLag;lag<maxLag;lag++){
   var corr=0;
@@ -10165,7 +10165,7 @@ function autoCorr(buf,sr){
   corr=corr/((SIZE-lag)/2);
   if(corr>bestCorr){ bestCorr=corr; best=lag; }
  }
- if(best<=0||bestCorr<0.35)return -1;
+ if(best<=0||bestCorr<0.30)return -1;
  return sr/best;
 }
 function micCleanup(){
@@ -10182,6 +10182,8 @@ function micStart(mode){
   if(st0)st0.textContent='This browser cannot open the microphone here — mic capture needs a secure (https) page.';
   return;
  }
+ var stAsk=document.getElementById(mode==='hum'?'humStatus':'boxStatus');
+ if(stAsk)stAsk.textContent='Asking for the microphone — tap Allow in the pop-up, then hum.';
  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}).then(function(stream){
   micCleanup();
   micCtx.stream=stream;
@@ -10200,13 +10202,18 @@ function micStart(mode){
   }
  }).catch(function(){
   var st=document.getElementById(mode==='hum'?'humStatus':'boxStatus');
-  if(st)st.textContent='Microphone permission was blocked — allow it and try again.';
+  if(st)st.textContent='Microphone was blocked. Installed app: long-press the studio icon \u2192 App info \u2192 Permissions \u2192 Microphone \u2192 Allow. Chrome: lock icon \u2192 Site settings \u2192 Microphone \u2192 Allow. Then tap Start again.';
  });
 }
 function humLoop(){
  if(micCtx.mode!=='hum')return;
  var buf=new Float32Array(2048);
  micCtx.an.getFloatTimeDomainData(buf);
+ var _rms=0,_i; for(_i=0;_i<2048;_i++)_rms+=buf[_i]*buf[_i]; _rms=Math.sqrt(_rms/2048);
+ var _m=document.getElementById('humMeter'); if(_m)_m.style.width=Math.min(100,_rms*500)+'%';
+ var _ml=document.getElementById('humMic');
+ if(audioCtx.state!=='running'){ if(_ml)_ml.textContent='Mic level: audio engine parked — tap Play once, then press Start again.'; micCtx.raf=requestAnimationFrame(humLoop); return; }
+ if(_ml)_ml.textContent=_rms<0.006?'Mic level: silent — hum louder, close to the phone':'Mic level: hearing you';
  var f=autoCorr(buf,audioCtx.sampleRate);
  var read=document.getElementById('humRead');
  if(f>0){
@@ -10216,7 +10223,7 @@ function humLoop(){
   if(mr===micCtx.stableMidi){
    if(now-micCtx.stableSince>110){
     var step=Math.floor((audioCtx.currentTime-micCtx.t0)/(60/state.bpm/4));
-    if(step>=0&&step<64&&micCtx.notes[step%16]===undefined){ micCtx.notes[step%16]=mr; micCtx.hits++; }
+    if(step>=0&&step<256&&micCtx.notes[step%16]===undefined){ micCtx.notes[step%16]=mr; micCtx.hits++; }
    }
   }else{ micCtx.stableMidi=mr; micCtx.stableSince=now; }
  }else if(read)read.textContent='—';
@@ -10229,7 +10236,7 @@ function boxLoop(){
  var tb=new Float32Array(2048);
  micCtx.an.getFloatTimeDomainData(tb);
  var rms=0; for(var i=0;i<tb.length;i++)rms+=tb[i]*tb[i];
- rms=Math.sqrt(rms/tb.length);
+ rms=Math.sqrt(rms/tb.length); var _bm=document.getElementById('boxMeter'); if(_bm)_bm.style.width=Math.min(100,rms*500)+'%'; var _bml=document.getElementById('boxMic'); if(_bml)_bml.textContent=rms<0.006?'Mic level: silent — thump louder, close to the phone':'Mic level: hearing you';
  var binHz=audioCtx.sampleRate/micCtx.an.fftSize;
  var lowN=Math.max(2,Math.floor(160/binHz)), hiA=Math.floor(3000/binHz), hiB=Math.min(fd.length,Math.floor(8000/binHz));
  var low=0,hi=0,j;
@@ -10261,7 +10268,7 @@ if(humStopBtn)humStopBtn.addEventListener('click',function(){
  micCleanup();
  humStartBtn.disabled=false; humStopBtn.disabled=true;
  var keys=Object.keys(notes), st=document.getElementById('humStatus');
- if(!keys.length){ if(st)st.textContent='No steady notes were caught — hum one note at a time, a little louder, and hold each for a beat.'; return; }
+ if(!keys.length){ if(st)st.textContent='No steady notes were caught — watch the mic meter while you hum: if it stays flat the mic is not reaching the studio; if it moves, hum one note at a time, a little louder, and hold each for a beat.'; return; }
  keys.forEach(function(k){
   var s=parseInt(k,10), target=notes[k], bestDeg=0, bestDist=1e9;
   for(var deg=-6;deg<22;deg++){ var cand=rootMidi()+12+scaleSemi(deg); var d=Math.abs(cand-target); if(d<bestDist){ bestDist=d; bestDeg=deg; } }
