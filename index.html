@@ -415,6 +415,9 @@ canvas#viz{width:100%;height:54px;display:block;background:#1d150c;border-radius
 .tp-prog-fill{height:100%;width:0%;border-radius:99px;background:var(--tp-accent);transition:width .2s linear}
 .tp-hint{margin:10px 0 0;font-size:.95rem;color:rgba(253,243,224,.8);min-height:1.3em}
 .tp-hint:empty{display:none}
+.tp-mode{display:flex;gap:8px;margin-bottom:12px}
+.tp-mode-btn{flex:1 1 0;min-height:44px;font-size:.95rem;font-weight:700;background:transparent;border:2px solid rgba(253,243,224,.35);color:#fdf3e0}
+.tp-mode-btn[aria-pressed="true"]{background:#fdf3e0;border-color:#fdf3e0;color:#17100a}
 .tp-lines{flex:1 1 auto;min-height:0;overflow-y:auto;padding:14px 2px 22vh;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .tp-lines::-webkit-scrollbar{display:none}
 .tp-line{font-size:1.18rem;line-height:1.5;font-weight:500;color:rgba(253,243,224,.38);padding:8px 12px;border-radius:14px;transition:font-size .25s,color .25s,background .25s}
@@ -2438,6 +2441,10 @@ Till the drums fade away, make we dance, make we turn</textarea>
   <div class="tp-controls tp-controls-top tp-rec-ui" role="group" aria-label="Recording controls — always visible">
     <button class="btn tp-pause-btn" type="button" aria-pressed="false">❚❚ Pause beat</button>
     <button class="btn btn-record tp-stop-btn" type="button">■ Stop recording</button>
+  </div>
+  <div class="tp-mode tp-rec-ui" role="group" aria-label="Lyrics mode">
+    <button id="tpAutoBtn" class="btn tp-mode-btn" type="button" aria-pressed="true">Auto — follow the song</button>
+    <button id="tpManualBtn" class="btn tp-mode-btn" type="button" aria-pressed="false">Manual — I swipe</button>
   </div>
   <div class="tp-head-row tp-rec-ui">
     <span class="tp-sec-pill" id="tpSecPill">Intro</span>
@@ -8039,10 +8046,13 @@ var tpSavedName=document.getElementById('tpSavedName');
 var tpSavedNote=document.getElementById('tpSavedNote');
 var tpRerecordBtn=document.getElementById('tpRerecordBtn');
 var tpDoneBtn=document.getElementById('tpDoneBtn');
+var tpAutoBtn=document.getElementById('tpAutoBtn');
+var tpManualBtn=document.getElementById('tpManualBtn');
 /* True while a teleprompter-initiated stop is being saved: the overlay
    stays open and shows the "Take saved" panel instead of closing. */
 var tpAwaitSave=false;
-var tp={active:false,visible:false,mode:'virtual',pendingMode:'arr',startedArr:false,curSec:-1,curLine:-2,timeline:[],total:0,raf:null,startStamp:0,songStartCtx:0,metaStr:'',paused:false,frozenPos:0,pausedTagEl:false};
+var tp={active:false,visible:false,mode:'virtual',pendingMode:'arr',startedArr:false,curSec:-1,curLine:-2,timeline:[],total:0,raf:null,startStamp:0,songStartCtx:0,metaStr:'',paused:false,frozenPos:0,pausedTagEl:false,auto:true};
+try{ tp.auto=(localStorage.getItem('madi-beat-studio-tp-auto')!=='manual'); }catch(e){}
 function tpNow(){ return (window.performance&&performance.now)?performance.now():Date.now(); }
 function tpParseLyrics(){
  var raw=lyricsPadEl?lyricsPadEl.value:'';
@@ -8165,7 +8175,7 @@ function tpResumeBeat(){
  if(audioCtx&&(audioCtx.state==='suspended'||audioCtx.state==='interrupted')){ var pr=audioCtx.resume(); if(pr&&pr.catch)pr.catch(function(){}); }
  if(tp.pausedTagEl&&typeof tagAudioEl!=='undefined'&&tagAudioEl){ var pp=tagAudioEl.play(); if(pp&&pp.catch)pp.catch(function(){}); }
  tp.pausedTagEl=false;
- if(tpHint)tpHint.textContent='';
+ if(tpHint)tpHint.textContent=tp.auto?'':'Manual — swipe up for the next line, swipe down to go back, or tap a line to jump to it.';
  tpUpdatePauseUi();
  tp.curLine=-2; /* force a re-highlight + scroll on the next frame */
 }
@@ -8176,12 +8186,39 @@ function tpUnpauseForExit(){
  tp.pausedTagEl=false;
  tpUpdatePauseUi();
 }
+function tpSetAuto(on){
+ tp.auto=!!on;
+ try{ localStorage.setItem('madi-beat-studio-tp-auto',tp.auto?'auto':'manual'); }catch(e){}
+ if(tpAutoBtn)tpAutoBtn.setAttribute('aria-pressed',tp.auto?'true':'false');
+ if(tpManualBtn)tpManualBtn.setAttribute('aria-pressed',tp.auto?'false':'true');
+ if(tp.auto){ tp.curLine=-2; if(tpHint)tpHint.textContent=''; tp.metaStr=''; }
+ else { if(tpHint)tpHint.textContent='Manual — swipe up for the next line, swipe down to go back, or tap a line to jump to it.'; if(tpMeta)tpMeta.textContent='Manual — section '+(tp.curSec+1)+' of '+tp.timeline.length; if(tp.active&&tp.curSec>=0&&tp.curLine<0)tpSetLine(0); }
+}
+function tpManualStep(d){
+ if(!tp.active||!tp.timeline.length)return;
+ var idx=tp.curSec<0?0:tp.curSec, li=tp.curLine;
+ if(li<-1)li=-1;
+ var nl=li+d, lines=tpSectionLines(tp.timeline[idx]);
+ if(d>0){
+  if(nl>=lines.length){ if(idx+1>=tp.timeline.length)return; tpRenderSection(idx+1); tpSetLine(0); }
+  else tpSetLine(nl);
+ }else{
+  if(nl<0){ if(idx<=0){ tpSetLine(0); return; } tpRenderSection(idx-1); tpSetLine(tpSectionLines(tp.timeline[idx-1]).length-1); }
+  else tpSetLine(nl);
+ }
+ if(tpMeta)tpMeta.textContent='Manual — section '+(tp.curSec+1)+' of '+tp.timeline.length;
+}
 function tpTick(){
  if(!tp.active)return;
  tp.raf=requestAnimationFrame(tpTick);
  if(tpRecTimeEl&&recTimeEl)tpRecTimeEl.textContent=recTimeEl.textContent;
  if(tp.paused){
   if(tpHint)tpHint.textContent='Beat paused — recording is still going. Tap Play beat when you are ready.';
+  return;
+ }
+ if(!tp.auto){
+  var el2=tpPosition();
+  if(tpProgFill&&tp.total>0)tpProgFill.style.width=Math.min(100,Math.max(0,el2)/tp.total*100)+'%';
   return;
  }
  var tl=tp.timeline; if(!tl.length||!tp.total)return;
@@ -8304,6 +8341,7 @@ function tpShow(){
  }
  tpRenderSection(0);
  tpSetLine(tp.mode==='arr'&&tpPosition()<0?-1:0);
+ tpSetAuto(tp.auto);
  tpTick();
 }
 function tpHide(){
@@ -8381,6 +8419,14 @@ if(tpHideBtn)tpHideBtn.addEventListener('click',function(){
  document.body.style.overflow='';
  if(tpPill)tpPill.hidden=false;
 });
+if(tpAutoBtn)tpAutoBtn.addEventListener('click',function(){ tpSetAuto(true); });
+if(tpManualBtn)tpManualBtn.addEventListener('click',function(){ tpSetAuto(false); });
+var tpTouchY=null;
+if(tpLinesEl){
+ tpLinesEl.addEventListener('touchstart',function(e){ if(e.touches&&e.touches.length===1)tpTouchY=e.touches[0].clientY; },{passive:true});
+ tpLinesEl.addEventListener('touchend',function(e){ if(tpTouchY===null)return; var y=(e.changedTouches&&e.changedTouches[0])?e.changedTouches[0].clientY:tpTouchY; var dy=y-tpTouchY; tpTouchY=null; if(Math.abs(dy)<40||tp.auto)return; tpManualStep(dy<0?1:-1); },{passive:true});
+ tpLinesEl.addEventListener('click',function(e){ var t=e.target; while(t&&t!==tpLinesEl&&!(t.classList&&t.classList.contains('tp-line')))t=t.parentNode; if(!t||t===tpLinesEl)return; var idx=Array.prototype.indexOf.call(tpLinesEl.children,t); if(idx<0)return; if(tp.auto)tpSetAuto(false); tpSetLine(idx); });
+}
 if(tpPill)tpPill.addEventListener('click',function(){
  if(!tp.active)return;
  tp.visible=true;
