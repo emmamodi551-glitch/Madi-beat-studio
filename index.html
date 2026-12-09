@@ -2706,7 +2706,10 @@ PRESETS.push(
   mel:[4,4,2,4,0,2,4,2,4,5,4,2,1,2,0,0],bassN:[0,0,0,7,0,0,12,0,0,0,5,0,0,7,0,0]},
  {id:'fireplace',name:'O’di Fireplace',origin:'Pageri · Ma’di',desc:'O’di Fireplace Storytelling (Unplugged) — solo o’di pentatonic plucks by the fire, subtle kirikire swells and warm night air. Stripped back for spoken word, ballads and elders’ stories.',bpm:84,blend:12,key:48,chords:'C — Am — F — G',
   pat:{kick:A('0000000000000000'),hand:A('0000001000000010'),log:A('1000000000000000'),snare:A('0000000000000000'),shaker:A('1000100010001000'),hat:A('0000000000000000'),adungu:A('0000100000001000'),kalimba:A('0000000000000000'),bass:A('1000000010000000'),clave:A('0000000000000000'),agogo:A('0000000000000000'),subbass:A('1000000010000000'),lead:A('0000000000000000'),pad:A('1000000010000000'),talkdrum:A('0000000000000000'),odi:A('1011010010110101'),kirikire:A('0010000000100000'),windhorn:A('0000000000000000'),guitar:A('0000000000000000'),chant:A('0000000000000000'),ambience:A('1010101010101010'),kengere:A('0000000000000000'),ture:A('0000000000000000'),pewere:A('0000000000000000')},
-  mel:[0,1,2,4,2,1,0,1,2,4,5,4,2,1,0,0],bassN:[0,0,0,0,0,0,0,0,-4,0,0,0,-2,0,0,0]}
+  mel:[0,1,2,4,2,1,0,1,2,4,5,4,2,1,0,0],bassN:[0,0,0,0,0,0,0,0,-4,0,0,0,-2,0,0,0]},
+ {id:'album1-outro',name:'Album 1 Outro',origin:'Ma’di Heartland · Closing',desc:'Album 1 closing comedown — a slow O’di farewell after the Vuli War Chant peak: sparse bowl-lyre plucks falling from high E to the root, one heartbeat log drum, a warm pad wash and night air. Space for the last word, then silence.',bpm:74,blend:10,key:40,chords:'Em — C — G — D',
+  pat:{kick:A('0000000000000000'),hand:A('0000000000000000'),log:A('0000000010000000'),snare:A('0000000000000000'),shaker:A('0000100000000000'),hat:A('0000000000000000'),adungu:A('0000000000100000'),kalimba:A('0000000000000000'),bass:A('1000000000000000'),clave:A('0000000000000000'),agogo:A('0000000000000000'),subbass:A('0000000000000000'),lead:A('0000000000000000'),pad:A('1000000000000000'),talkdrum:A('0000000000000000'),odi:A('1001001000100100'),kirikire:A('0000100000000000'),windhorn:A('0000000000000001'),guitar:A('0000000000000000'),chant:A('0000000000000000'),ambience:A('1000000010000000'),kengere:A('0000000000000000'),ture:A('0000000000000000'),pewere:A('0000000000001000')},
+  mel:[5,4,4,4,3,2,2,1,1,1,1,0,0,0,0,0],bassN:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}
 );
 /* ---------- Lobule, Oliko & Oluru on every groove ----------
    The three voices that complete the Ma'di Winds & Horns bank.
@@ -2749,7 +2752,8 @@ var WINDS2_OVERRIDES={
  jenyi:{lobule:'1000000000000000',oliko:'0000000000000000',oluru:'0000001000000000'},
  ayije:{lobule:'0000100000001000',oliko:'0010010001001000',oluru:'0001001000100000'},
  goliba:{lobule:'1000000000100000',oliko:'0001001000100000',oluru:'0001001000100000'},
- fireplace:{lobule:'0000000000000000',oliko:'0000000000000000',oluru:'0000000000100000'}
+ fireplace:{lobule:'0000000000000000',oliko:'0000000000000000',oluru:'0000000000100000'},
+ 'album1-outro':{lobule:'0000000000000000',oliko:'0000000000000000',oluru:'0000000000001000'}
 };
 PRESETS.forEach(function(p){
  var ov=WINDS2_OVERRIDES[p.id]||{};
@@ -3120,7 +3124,7 @@ function toggleFavGroove(id){
  saveFavGrooves(); renderGrooves();
 }
 var GROOVE_CATS={
- roots:['moyo','opari','pageri','metu','sudan','nileborder','laropi','nimule','kejua','mure','lubu','jenyi','fireplace'],
+ roots:['moyo','opari','pageri','metu','sudan','nileborder','laropi','nimule','kejua','mure','lubu','jenyi','fireplace','album1-outro'],
  modern:['juba','dufile','adjumani','awilo','dancehall','pop','vuli','ayije','goliba'],
  fusion:['kajokeji','hiphop','rnb','reggae','juba-piano','nimule-lofi','awilo-highlife','gayi']
 };
