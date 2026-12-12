@@ -357,6 +357,9 @@ canvas#viz{width:100%;height:54px;display:block;background:#1d150c;border-radius
 .lyrics-gen h3{font-size:1.22rem;margin:0 0 4px}
 .lyrics-gen p{margin:0;color:var(--muted);font-size:.94rem}
 .lyrics-gen-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.lyrics-gen-theme{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.lyrics-gen-theme label{font-weight:700;font-size:.9rem;color:var(--muted)}
+.lyrics-gen-theme select{width:auto;min-width:190px;flex:0 1 240px;background:var(--surface)}
 .lyrics-gen-confirm{margin-top:14px;border:1.5px solid var(--terra);background:var(--surface);border-radius:14px;padding:14px 16px}
 .lyrics-gen-confirm[hidden]{display:none}
 .lyrics-gen-confirm p{color:var(--ink);margin:0}
@@ -1833,7 +1836,16 @@ create policy "owner adds own sync log" on public.madi_sync_log
     <p class="sub">Write the words for the beat on the sequencer right now — Afro-style Madi-English, your story, your voice. Use the label buttons to drop in a Verse, Chorus or Bridge heading where your cursor is, then write under it. Your lyrics save with the beat in <strong>My saved beats</strong>, travel inside <strong>share links</strong>, and you can download them as a text file or copy them in one tap to paste anywhere.</p>
     <div class="lyrics-gen">
       <h3>Lyrics generator</h3>
-      <p>Tap <strong>Generate lyrics</strong> and the studio writes a full Afrobeat set for the beat on the sequencer right now — Intro, Verse 1, Chorus, Verse 2, Bridge, Outro — built from this groove's homeland and place names, its tempo feel and the current key, with call-and-response and a repeating hook you can sing straight off the teleprompter. Every tap writes a different set. Writing by hand stays the default: if the pad holds lyrics you wrote yourself, you will be asked before anything is replaced.</p>
+      <p>Choose a theme, then tap <strong>Generate lyrics</strong> and the studio writes a full Afrobeat set for the beat on the sequencer right now — Intro, Verse 1, Chorus, Verse 2, Bridge, Outro — built from this groove's homeland and place names, its tempo feel and the current key, with call-and-response and a repeating hook you can sing straight off the teleprompter. <strong>Classic</strong> keeps the original story-and-celebration mix; <strong>Inspirational</strong> turns toward God, prayer, blessing and hope; <strong>Romantic</strong> sings of love and the heart; <strong>Party</strong> is all dance and celebration. Every tap writes a different set. Writing by hand stays the default: if the pad holds lyrics you wrote yourself, you will be asked before anything is replaced.</p>
+      <div class="lyrics-gen-theme">
+        <label for="lyricsThemeSel">Theme</label>
+        <select id="lyricsThemeSel">
+          <option value="classic" selected>Classic</option>
+          <option value="inspirational">Inspirational</option>
+          <option value="romantic">Romantic</option>
+          <option value="party">Party</option>
+        </select>
+      </div>
       <div class="lyrics-gen-actions">
         <button id="lyricsGenBtn" class="btn btn-primary" type="button">Generate lyrics</button>
         <button id="lyricsRegenBtn" class="btn" type="button">↻ Regenerate — a different set</button>
@@ -7992,12 +8004,161 @@ var LYRIC_OUTROS=[
  ['{G} dey cool down, the fire still dey glow','{P} I go come back, na my home I know'],
  ['Emmanuel Modi on the beat — sign am, seal am','Madi fusion forever, make una feel am']
 ];
+/* Theme banks use the same section shapes as Classic above. Madi
+   words are limited to the verified vocabulary: Rubanga, ilegi,
+   andra adu, tutu, ecu, endri, a'i, igeni, kiza, le, asi, asi alu,
+   anzo, egbwe, tuka, ongo, longo, o'di, meri, itu, imba, lovuru
+   and aci. */
+var LYRICS_THEMES={
+ inspirational:{
+  label:'Inspirational',
+  intros:[
+   ['Rubanga, Rubanga — na You carry me reach here','{P} dey ilegi, make Your light appear'],
+   ['Lovuru don break, igeni dey for my chest','Rubanga hold my hand through every test'],
+   ['Ecu, ecu — make we lift am high','Andra adu for {P}, blessing no go dry']
+  ],
+  verse1:[
+   'When the road dark and my strength don small',
+   'A\'i dey hold me, I no go fall',
+   'Ilegi for morning, ilegi for night',
+   'Rubanga dey guide me till I see the light',
+   'Endri dey whisper, make I no fear',
+   'Kiza for my neighbour, make love draw near',
+   'Igeni dey rise like itu for sky',
+   'Tutu dey follow me, blessing no go dry'
+  ],
+  verse2:[
+   '{P} to {P2}, make we lift our voice',
+   'Ecu for Rubanga, make the people rejoice',
+   'Egbwe for the family, egbwe for the land',
+   'Andra adu dey rest for every hand',
+   'When wahala heavy and tears dey fall',
+   'Rubanga hear ilegi, e answer the call',
+   'Small small we dey climb, grace dey show',
+   'Key of {K} dey open, make the blessing flow'
+  ],
+  chorus:[
+   ['Rubanga carry me, Rubanga carry me oh','Through the valley and the storm, e no leave me oh','Ilegi dey rise, igeni dey shine oh','Andra adu follow me, all the time oh'],
+   ['Ecu oh, ecu oh — make we praise am','{P} dey sing, make we raise am','Igeni for tomorrow, a\'i for today','Tutu dey lead me, I no lose my way'],
+   ['Qalb wahid! Sha\'b wahid!','Asi alu, one heart, make we stand','Rubanga bless {P}, bless {P2}','Egbwe for the people, egbwe for the land']
+  ],
+  bridgeCalls:[
+   'Call: Who carry us? — Response: Rubanga carry us!',
+   'Call: Make we ilegi! — Response: Ilegi, ilegi!',
+   'Call: Who give igeni? — Response: Rubanga give igeni!',
+   'Call: Andra adu! — Response: Blessing dey here!'
+  ],
+  bridgeClose:[
+   'Small small we dey rise, Rubanga dey near',
+   'From {P} to the world, make the praise appear'
+  ],
+  outros:[
+   ['Rubanga, thank You — na You make me stand','Egbwe follow {P}, blessing for the land'],
+   ['Ecu no go finish, igeni still dey glow','Emmanuel Modi dey sing, make the whole world know']
+  ]
+ },
+ romantic:{
+  label:'Romantic',
+  intros:[
+   ['Oh my le, oh my le — come close to me','Asi alu, one heart, na so e go be'],
+   ['Imba dey shine for {P} tonight','Your le dey hold me, everything dey right'],
+   ['Lovuru dey come, but I still dey see your face','{G} dey play soft for our special place']
+  ],
+  verse1:[
+   'From the first day I see you for {P} road',
+   'Asi begin dey beat, le begin dey grow',
+   'Your smile dey sweet pass meri for morning',
+   'Your voice dey calm me, egbwe dey follow me',
+   'No distance fit scatter wetin le don join',
+   'I go hold your hand through rain and sun',
+   'Anzo dey fill me when you call my name',
+   'Every day with you, e no be the same'
+  ],
+  verse2:[
+   '{P} to {P2}, I go waka for your le',
+   'Asi alu forever, na my promise be',
+   'When imba rise and the night don cool',
+   'I go sing for you, make the longo be true',
+   'Your le be the fire wey no dey quench',
+   'Aci for my asi, e dey give me strength',
+   'Key of {K} dey play, make we sway slow',
+   'Two hearts, one rhythm, make our le grow'
+  ],
+  chorus:[
+   ['Le oh, le oh — na you I dey choose','Asi alu, one heart, I no go lose','Hold me close, hold me close, no let go','{P} le dey sweet me, make the whole world know'],
+   ['My asi, my asi — na you dey inside','Through every season, I go dey your side','Anzo dey rise when you smile for me','Le go carry us, asi alu go be'],
+   ['Come dance with me slow under imba light','Egbwe for your arms, everything dey right','Sing am soft, sing am true, na our song','Le dey for my asi, e go last long']
+  ],
+  bridgeCalls:[
+   'Call: Who get my asi? — Response: Na you get am!',
+   'Call: Asi alu! — Response: One heart, one le!',
+   'Call: Make we sway am! — Response: Sway am slow!',
+   'Call: Le no go finish! — Response: E go grow!'
+  ],
+  bridgeClose:[
+   'Small small our le dey turn to gold',
+   'From {P} to forever, na you I go hold'
+  ],
+  outros:[
+   ['Oh my le, oh my le — till lovuru come','Asi alu forever, two hearts don become one'],
+   ['{G} dey cool down, but le still dey glow','Emmanuel Modi dey sing am, make {P} know']
+  ]
+ },
+ party:{
+  label:'Party',
+  intros:[
+   ['Oya oya, oya oya — {G} don start','Tuka, tuka, make the party no depart'],
+   ['Anzo don land for {P} tonight','Ongo, ongo, make we sing am right'],
+   ['Eh-eh, eh-eh — hear the o\'di play','Everybody gather, na celebration day']
+  ],
+  verse1:[
+   '{P} to {P2}, everybody don ready',
+   'Tuka dey move us, the groove dey steady',
+   'Sister dey smile, brother dey jump high',
+   'Anzo dey rise reach itu for sky',
+   'Longo dey sweet, make we ongo together',
+   'No dull moment, party go last forever',
+   'O\'di dey talk, log drum dey reply',
+   'Hands for the air, make the joy multiply'
+  ],
+  verse2:[
+   'When imba come, we still dey dance',
+   'Aci for the circle, everybody get chance',
+   'Turn by turn, make we show our style',
+   '{G} dey carry us mile after mile',
+   'Key of {K} dey spark, bass dey roll',
+   'Party for the body, party for the soul',
+   'From {P} ground to the whole wide world',
+   'Make we tuka together, boy and girl'
+  ],
+  chorus:[
+   ['Tuka oh, tuka oh — dance am, dance am','Anzo dey flow, make we chance am','Ongo oh, ongo oh — sing am loud','{P} party dey move the whole crowd'],
+   ['Carry go, carry go — {G} carry go','From {P} to {P2}, make the party flow','Hands for the air, feet for the floor oh','Madi to the world, we dey give dem more oh'],
+   ['Party no go stop, party no go stop oh','O\'di dey play, make the longo drop oh','Jump am, turn am, make we celebrate','Anzo don full ground, e no fit wait']
+  ],
+  bridgeCalls:[
+   'Call: Make we tuka! — Response: Tuka, tuka!',
+   'Call: Make we ongo! — Response: Ongo, ongo!',
+   'Call: Who get anzo? — Response: Na we get am!',
+   'Call: Party still dey? — Response: E still dey!'
+  ],
+  bridgeClose:[
+   'Small small the party dey turn to fire',
+   'From {P} to the world, anzo dey climb higher'
+  ],
+  outros:[
+   ['Oh na na, oh na na — party still dey glow','Till imba tire, make the longo flow'],
+   ['Emmanuel Modi on the beat — sign am, seal am','{G} forever, make una feel am']
+  ]
+ }
+};
 var lyricsGenText='';     /* last set the generator itself wrote */
 var lyricsGenHook=-1;     /* chorus hook used last time, so Regenerate changes it */
 var lyricsGenCount=0;
 var lyricsPending=null;   /* generated set waiting on the Keep mine / Replace choice */
 var lyricsGenStatusEl=document.getElementById('lyricsGenStatus');
 var lyricsGenConfirmEl=document.getElementById('lyricsGenConfirm');
+var lyricsThemeSelEl=document.getElementById('lyricsThemeSel');
 function lyricsRng(seed){ var t=(seed>>>0)||1; return function(){ t+=0x6D2B79F5; var r=Math.imul(t^t>>>15,1|t); r^=r+Math.imul(r^r>>>7,61|r); return ((r^r>>>14)>>>0)/4294967296; }; }
 function lyricsPickN(rng,arr,n){ var pool=arr.slice(),out=[]; while(out.length<n&&pool.length){ out.push(pool.splice(Math.floor(rng()*pool.length),1)[0]); } return out; }
 function lyricsFill(line,ctx){ return line.replace(/\{P2\}/g,ctx.p2).replace(/\{P\}/g,ctx.p).replace(/\{G\}/g,ctx.groove).replace(/\{K\}/g,ctx.key); }
@@ -8008,40 +8169,51 @@ function buildGeneratedLyrics(){
  var keyName='G';
  try{ keyName=keyLabel(document.getElementById('keySel').value); }catch(e){}
  var ctx={p:pl.p,p2:pl.p2,groove:preset.name,key:keyName};
+ var themeKey=lyricsThemeSelEl?lyricsThemeSelEl.value:'classic';
+ var theme=LYRICS_THEMES[themeKey]||null;
+ var themeLabel=theme?theme.label:'Classic';
+ var intros=theme?theme.intros:LYRIC_INTROS;
+ var verse1Bank=theme?theme.verse1:LYRIC_VERSE_STORY;
+ var verse2Bank=theme?theme.verse2:LYRIC_VERSE_PARTY;
+ var chorusBank=theme?theme.chorus:LYRIC_CHORUS;
+ var bridgeCallBank=theme?theme.bridgeCalls:LYRIC_BRIDGE_CALLS;
+ var bridgeCloseBank=theme?theme.bridgeClose:LYRIC_BRIDGE_CLOSE;
+ var outroBank=theme?theme.outros:LYRIC_OUTROS;
  lyricsGenCount++;
  var rng=lyricsRng((Date.now()%2147483646)+Math.floor(Math.random()*1000003)+lyricsGenCount*7919);
  var slow=state.bpm<=95, fast=state.bpm>=113;
  var introIdx;
- if(slow) introIdx=[0,3][Math.floor(rng()*2)];
+ if(theme) introIdx=Math.floor(rng()*intros.length);
+ else if(slow) introIdx=[0,3][Math.floor(rng()*2)];
  else if(fast) introIdx=[2,4][Math.floor(rng()*2)];
- else introIdx=Math.floor(rng()*LYRIC_INTROS.length);
- var hookIdx=Math.floor(rng()*LYRIC_CHORUS.length);
- if(LYRIC_CHORUS.length>1&&hookIdx===lyricsGenHook)hookIdx=(hookIdx+1)%LYRIC_CHORUS.length;
+ else introIdx=Math.floor(rng()*intros.length);
+ var hookIdx=Math.floor(rng()*chorusBank.length);
+ if(chorusBank.length>1&&hookIdx===lyricsGenHook)hookIdx=(hookIdx+1)%chorusBank.length;
  lyricsGenHook=hookIdx;
- var chorus=lyricsFillAll(LYRIC_CHORUS[hookIdx],ctx);
+ var chorus=lyricsFillAll(chorusBank[hookIdx],ctx);
  var out=[];
  out.push('[Intro]');
- out=out.concat(lyricsFillAll(LYRIC_INTROS[introIdx],ctx));
+ out=out.concat(lyricsFillAll(intros[introIdx],ctx));
  out.push('');
  out.push('[Verse 1]');
- out=out.concat(lyricsFillAll(lyricsPickN(rng,LYRIC_VERSE_STORY,4),ctx));
+ out=out.concat(lyricsFillAll(lyricsPickN(rng,verse1Bank,4),ctx));
  out.push('');
  out.push('[Chorus]');
  out=out.concat(chorus);
  out.push('');
  out.push('[Verse 2]');
- out=out.concat(lyricsFillAll(lyricsPickN(rng,LYRIC_VERSE_PARTY,4),ctx));
+ out=out.concat(lyricsFillAll(lyricsPickN(rng,verse2Bank,4),ctx));
  out.push('');
  out.push('[Bridge]');
- out=out.concat(lyricsFillAll(lyricsPickN(rng,LYRIC_BRIDGE_CALLS,2),ctx));
- out.push(lyricsFill(lyricsPickN(rng,LYRIC_BRIDGE_CLOSE,1)[0],ctx));
+ out=out.concat(lyricsFillAll(lyricsPickN(rng,bridgeCallBank,2),ctx));
+ out.push(lyricsFill(lyricsPickN(rng,bridgeCloseBank,1)[0],ctx));
  out.push('');
  out.push('[Chorus]');
  out=out.concat(chorus);
  out.push('');
  out.push('[Outro]');
- out=out.concat(lyricsFillAll(lyricsPickN(rng,LYRIC_OUTROS,1)[0],ctx));
- return {text:out.join('\n'),groove:preset.name,origin:preset.origin,bpm:state.bpm,key:keyName,feel:slow?'slow and story-deep':(fast?'fast and party-ready':'steady and grooving')};
+ out=out.concat(lyricsFillAll(lyricsPickN(rng,outroBank,1)[0],ctx));
+ return {text:out.join('\n'),groove:preset.name,origin:preset.origin,bpm:state.bpm,key:keyName,theme:themeLabel,feel:slow?'slow and story-deep':(fast?'fast and party-ready':'steady and grooving')};
 }
 function lyricsPadIsOwn(){
  if(!lyricsPadEl)return false;
@@ -8058,10 +8230,10 @@ function applyGeneratedLyrics(gen){
  lyricsPending=null;
  if(lyricsGenConfirmEl)lyricsGenConfirmEl.hidden=true;
  updateLyricsCount();
- var msg='Generated for '+gen.groove+' ('+gen.origin+') — '+gen.bpm+' BPM, '+gen.feel+', key of '+gen.key+'. Sing them as they are, or edit any line to make them yours — once you edit, they count as your own lyrics.';
+ var msg='Generated '+gen.theme+' lyrics for '+gen.groove+' ('+gen.origin+') — '+gen.bpm+' BPM, '+gen.feel+', key of '+gen.key+'. Sing them as they are, or edit any line to make them yours — once you edit, they count as your own lyrics.';
  if(lyricsGenStatusEl)lyricsGenStatusEl.textContent=msg;
  if(lyricsStatusEl)lyricsStatusEl.textContent=msg+' Save the beat to keep them with it.';
- toast('New lyrics generated for '+gen.groove);
+ toast('New '+gen.theme+' lyrics generated for '+gen.groove);
 }
 function requestGeneratedLyrics(){
  if(!lyricsPadEl)return;
@@ -8069,13 +8241,17 @@ function requestGeneratedLyrics(){
  if(lyricsPadIsOwn()){
   lyricsPending=gen;
   if(lyricsGenConfirmEl){ lyricsGenConfirmEl.hidden=false; try{lyricsGenConfirmEl.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){} }
-  if(lyricsGenStatusEl)lyricsGenStatusEl.textContent='Your own lyrics are in the pad — a new set for '+gen.groove+' is ready. Choose Keep mine or Replace with generated.';
+  if(lyricsGenStatusEl)lyricsGenStatusEl.textContent='Your own lyrics are in the pad — a new '+gen.theme+' set for '+gen.groove+' is ready. Choose Keep mine or Replace with generated.';
  }else{
   applyGeneratedLyrics(gen);
  }
 }
 var lyricsGenBtn=document.getElementById('lyricsGenBtn');
 if(lyricsGenBtn)lyricsGenBtn.addEventListener('click',requestGeneratedLyrics);
+if(lyricsThemeSelEl)lyricsThemeSelEl.addEventListener('change',function(){
+ var label=lyricsThemeSelEl.selectedOptions&&lyricsThemeSelEl.selectedOptions[0]?lyricsThemeSelEl.selectedOptions[0].textContent:'Classic';
+ if(lyricsGenStatusEl)lyricsGenStatusEl.textContent='Theme set to '+label+' — tap Generate lyrics for a '+label+' set.';
+});
 var lyricsRegenBtn=document.getElementById('lyricsRegenBtn');
 if(lyricsRegenBtn)lyricsRegenBtn.addEventListener('click',requestGeneratedLyrics);
 var lyricsKeepMineBtn=document.getElementById('lyricsKeepMineBtn');
