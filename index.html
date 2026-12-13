@@ -1836,7 +1836,7 @@ create policy "owner adds own sync log" on public.madi_sync_log
     <p class="sub">Write the words for the beat on the sequencer right now — Afro-style Madi-English, your story, your voice. Use the label buttons to drop in a Verse, Chorus or Bridge heading where your cursor is, then write under it. Your lyrics save with the beat in <strong>My saved beats</strong>, travel inside <strong>share links</strong>, and you can download them as a text file or copy them in one tap to paste anywhere.</p>
     <div class="lyrics-gen">
       <h3>Lyrics generator</h3>
-      <p>Choose a theme, then tap <strong>Generate lyrics</strong> and the studio writes a full Afrobeat set for the beat on the sequencer right now — Intro, Verse 1, Chorus, Verse 2, Bridge, Outro — built from this groove's homeland and place names, its tempo feel and the current key, with call-and-response and a repeating hook you can sing straight off the teleprompter. <strong>Classic</strong> keeps the original story-and-celebration mix; <strong>Inspirational</strong> turns toward God, prayer, blessing and hope; <strong>Romantic</strong> sings of love and the heart; <strong>Party</strong> is all dance and celebration. Every tap writes a different set. Writing by hand stays the default: if the pad holds lyrics you wrote yourself, you will be asked before anything is replaced.</p>
+      <p>Choose a theme, then tap <strong>Generate lyrics</strong> and the studio writes a full competitive-length Afrobeat song for the beat on the sequencer right now — Intro, Verse 1, Pre-Chorus, Chorus, Verse 2, Verse 3, Pre-Chorus 2, Chorus, Verse 4, Bridge, Dance Break, Final Chorus, Outro, about 94 lines — built from this groove's homeland and place names, its tempo feel and the current key, with call-and-response and a repeating hook you can sing straight off the teleprompter. <strong>Classic</strong> keeps the original story-and-celebration mix; <strong>Inspirational</strong> turns toward God, prayer, blessing and hope; <strong>Romantic</strong> sings of love and the heart; <strong>Party</strong> is all dance and celebration. Every tap writes a different set. Writing by hand stays the default: if the pad holds lyrics you wrote yourself, you will be asked before anything is replaced.</p>
       <div class="lyrics-gen-theme">
         <label for="lyricsThemeSel">Theme</label>
         <select id="lyricsThemeSel">
@@ -7226,7 +7226,7 @@ if(exportMixBtn)exportMixBtn.addEventListener('click',function(){startMixedExpor
 if(exportMixMp3Btn)exportMixMp3Btn.addEventListener('click',function(){startMixedExport('mp3');});
 /* ---------- Song arrangement ---------- */
 var ARR_TYPES=['Intro','Verse','Chorus','Bridge','Outro'];
-var ARR_TYPE_COLORS={Intro:'#d9920d',Verse:'#147a6e',Chorus:'#c2491d',Bridge:'#8a5aa8',Outro:'#5f6f2a'};
+var ARR_TYPE_COLORS={Intro:'#d9920d',Verse:'#147a6e','Pre-Chorus':'#d96c33',Chorus:'#c2491d',Bridge:'#8a5aa8','Dance Break':'#b83a6e',Outro:'#5f6f2a'};
 var ARR_BAR_OPTIONS=[1,2,4,6,8,12,16];
 var DRUM_TRACKS={kick:1,hand:1,log:1,snare:1,shaker:1,hat:1,clave:1,agogo:1,talkdrum:1,odi:1,windhorn:1,chant:1,ambience:1,guitar:1,kengere:1,ture:1,pewere:1,lobule:1,oliko:1,oluru:1};
 var SPARSE_TRACKS={kick:1,snare:1,shaker:1,bass:1,subbass:1,pad:1,odi:1,ambience:1,windhorn:1,kirikire:1,kengere:1,ture:1,lobule:1,oluru:1};
@@ -7902,8 +7902,10 @@ if(lyricsClearBtn)lyricsClearBtn.addEventListener('click',function(){
  toast('Lyrics pad cleared');
 });
 /* ---------- Lyrics generator ----------
-   Writes a full Afrobeat / Afropop set — Intro, Verse 1, Chorus,
-   Verse 2, Bridge, Outro — for the groove on the sequencer right
+   Writes a full competitive-length Afrobeat / Afropop song —
+   Intro, Verse 1, Pre-Chorus, Chorus, Verse 2, Verse 3,
+   Pre-Chorus 2, Chorus, Verse 4, Bridge, Dance Break, Final
+   Chorus, Outro (94 lines) — for the groove on the sequencer right
    now: its place names and homeland, the live tempo feel and the
    current key. Lines are short, repetitive and call-and-response
    with a repeating hook, so they sing straight off the teleprompter.
@@ -7945,210 +7947,337 @@ var LYRICS_PLACES={
  goliba:{p:'Juba',p2:'Adjumani'},
  fireplace:{p:'the fireside',p2:'Pageri'}
 };
-var LYRIC_INTROS=[
- ['Oh na na, oh na na — {G} dey play tonight','Emmanuel Modi on the beat, {P} hold me tight'],
- ['Eh-eh, eh-eh — hear the log drum call','From {P} to the world, Madi standing tall'],
- ['Ayo! Ayo! — make una gather round','{G} don land, na our hometown sound'],
- ['Small small the adungu dey open the way','{P} sunrise, we dey start the day'],
- ['Oya oya, oya oya — feel the bassline roll','{G} for the body, {G} for the soul']
-];
-var LYRIC_VERSE_STORY=[
- 'From {P} town I dey carry my story',
- 'Mama say make I no forget where I come from at all',
- 'River Nile dey flow steady, but my roots stand tall',
- 'Adungu dey sing for the morning, log drum dey call me glory',
- 'Papa plant the seed for ground, now the fruit dey show',
- 'Every border wey dem draw no fit cut our flow',
- 'Key of {K} dey sweet for my ear, make the melody glow',
- 'Grandmama stories for the fireside still dey guide my road',
- 'We waka far, we waka wide, but home dey for my chest',
- '{P2} dey call my name when the sun go rest',
- 'Hustle for the morning, prayer for the night',
- 'Small small we dey climb, till we reach the light'
-];
-var LYRIC_VERSE_PARTY=[
- '{P} to {P2}, every village know the sound',
- 'Shaker dey move, kalimba dey sweet, joy dey go round',
- 'No matter the border, na the same blood we share',
- 'If you hear the drum calling, put your hands in the air',
- 'Sister dey dance am, brother dey jump, everybody dey smile',
- 'No wahala for here oh, only joy dey allowed',
- 'The agogo bell dey ring ring, make the children run come',
- 'We dey dance till the moon tire, we no dey go home',
- 'Bass dey hug the ground, hat dey shine for the sky',
- '{G} dey carry us go, make we fly, make we fly',
- 'Turn by turn we dey show dem how the thing go',
- 'From the first drum hit, everybody don know'
-];
-var LYRIC_CHORUS=[
- ['We go shine, we go shine, Madi shine oh','From {P} to the border, one bloodline oh','Put your hands up, make we dance, no wahala','One love, one people, we go rise together'],
- ['Madi oh, Madi oh — hear the people sing oh','{G} dey play, make the whole place ring oh','Dance oh, dance oh — no dey stand dey look oh','Na our time be this, make we write the book oh'],
- ['E dey sweet me, e dey sweet me for body','{P} sound dey sweet me for body','Call am, call am — Madi fusion for body','We no go stop oh, till the morning, for body'],
- ['Carry go, carry go — {G} carry go','From {P2} to {P}, make the rhythm flow','Hands for the air, feet for the floor oh','Madi to the world, we dey give dem more oh'],
- ['One family, one family — na so we be oh','Uganda, Sudan, South Sudan — na one we be oh','Sing am loud, sing am proud, make dem hear oh','{P} dey for my heart, my people dear oh']
-];
-var LYRIC_BRIDGE_CALLS=[
- 'Call: Who dey here? — Response: Na we dey here!',
- 'Call: Make we sing am! — Response: Sing am loud and clear!',
- 'Call: Where you from? — Response: {P} na my home!',
- 'Call: Who get the sound? — Response: Madi get the sound!',
- 'Call: Make we dance am! — Response: Dance am, no delay!',
- 'Call: One love! — Response: One love, every day!'
-];
-var LYRIC_BRIDGE_CLOSE=[
- 'Small small we dey build, till the whole world hear',
- 'Madi fusion for the future, our time is near'
-];
-var LYRIC_OUTROS=[
- ['Oh na na, oh na na — Madi to the world','Till the drums fade away, make we dance, make we turn'],
- ['{G} dey cool down, the fire still dey glow','{P} I go come back, na my home I know'],
- ['Emmanuel Modi on the beat — sign am, seal am','Madi fusion forever, make una feel am']
-];
-/* Theme banks use the same section shapes as Classic above. Madi
-   words are limited to the verified vocabulary: Rubanga, ilegi,
-   andra adu, tutu, ecu, endri, a'i, igeni, kiza, le, asi, asi alu,
-   anzo, egbwe, tuka, ongo, longo, o'di, meri, itu, imba, lovuru
-   and aci. */
+/* Theme banks for the full-length generator. Every theme carries
+   the same section shapes — intro blocks (4 lines), verse couplets,
+   pre-chorus couplets, chorus blocks (8 lines), bridge calls and
+   closes, dance-break couplets, outro blocks (10 lines) and final-
+   chorus variation lines — so one generation writes a complete,
+   competitive-length song: Intro, Verse 1, Pre-Chorus, Chorus,
+   Verse 2, Verse 3, Pre-Chorus 2, Chorus, Verse 4, Bridge, Dance
+   Break, Final Chorus, Outro. Madi words are limited to the
+   verified vocabulary: Rubanga, a'i, igeni, ilegi, ecu, egbwe, asi,
+   asi alu, andra adu, endri, kiza, anzo, le, limilimi, lanyu, ozi,
+   tuka, ongo, longo, leri, o'di, itu, imba, meri, eyi, lovuru, aci,
+   ganyi, endre, ata, adrupi, amvoti, leti, mori, okpo, lidri, anda,
+   karama and tutu — plus the confirmed Arabic hook
+   "Qalb wahid! Sha'b wahid!". */
 var LYRICS_THEMES={
+ classic:{
+  label:'Classic',
+  intros:[
+   ['Oh na na, oh na na — {G} dey play tonight','Emmanuel Modi on the beat, {P} hold me tight','Asi alu, one heart, make we gather near','Madi fusion don land, everybody here'],
+   ['Eh-eh, eh-eh — hear the log drum call','From {P} to the world, Madi standing tall','Ongo, ongo — make we sing am loud','Anzo dey rise for the whole crowd'],
+   ['Ayo! Ayo! — make una gather round','{G} don land, na our hometown sound','Tuka, tuka — no dey stand dey look','Na our story be this, open the book'],
+   ['Small small the adungu dey open the way','{P} sunrise, we dey start the day','Lovuru don break, igeni dey shine','{P2} dey call, na celebration time'],
+   ['Oya oya, oya oya — feel the bassline roll','{G} for the body, {G} for the soul','Leri dey talk, o\'di dey reply','Hands for the air, reach itu for sky']
+  ],
+  verses:[
+   ['From {P} I dey carry my story','Mama say make I no forget where I come from at all'],
+   ['River Nile dey flow steady, but my roots stand tall','Adungu dey sing for the morning, log drum dey call me glory'],
+   ['Papa plant the seed for ground, now the fruit dey show','Every border wey dem draw no fit cut our flow'],
+   ['Key of {K} dey sweet for my ear, make the melody glow','Grandmama stories for the fireside still dey guide my road'],
+   ['We waka far, we waka wide, but home dey for my chest','{P2} dey call my name when the sun go rest'],
+   ['Hustle for the morning, prayer for the night','Small small we dey climb, till we reach the light'],
+   ['{P} to {P2}, every village know the sound','Shaker dey move, kalimba dey sweet, joy dey go round'],
+   ['No matter the border, na the same blood we share','If you hear the drum calling, put your hands in the air'],
+   ['Sister dey dance am, brother dey jump, everybody dey smile','No wahala for here oh, only joy dey allowed'],
+   ['The agogo bell dey ring ring, make the children run come','We dey dance till the moon tire, we no dey go home'],
+   ['Bass dey hug the ground, hat dey shine for the sky','{G} dey carry us go, make we fly, make we fly'],
+   ['Turn by turn we dey show dem how the thing go','From the first drum hit, everybody don know'],
+   ['Endre dey pray for me, ata dey show me road','Adrupi, amvoti — family carry the load'],
+   ['Meri dey flow, eyi dey cool my skin','Ganyi dey wake as the longo begin'],
+   ['Leti long, but mori dey for my bone','Okpo dey rise, I no waka alone'],
+   ['Imba dey watch when the night don deep','Anzo for my asi, e no dey sleep'],
+   ['From {P} market to {P2} shore','Every step I take, I dey open new door'],
+   ['Lidri na gift, anda na my guide','Egbwe for my people, far and wide']
+  ],
+  preChorus:[
+   ['Oh, no matter where we come from','One family, we belong'],
+   ['Lift your hands, no dey fear at all','Hear the leri, hear the o\'di call'],
+   ['Asi alu, one heart, one song','{P} people, we dey stand strong'],
+   ['Small small the fire dey grow','Aci dey burn, make the whole place glow'],
+   ['Qalb wahid! Sha\'b wahid! — hear me say','One heart, one people, every day'],
+   ['From the valley to the mountain high','Anzo dey rise reach itu for sky']
+  ],
+  chorus:[
+   ['We go shine, we go shine, Madi shine oh','From {P} to the border, one bloodline oh','Put your hands up, make we dance, no wahala','One love, one people, we go rise together','We go dance, we go dance, till lovuru oh','{P2} to {P}, make the rhythm flow oh','Asi alu, one heart, na our way oh','Madi fusion forever, every day oh'],
+   ['Madi oh, Madi oh — hear the people sing oh','{G} dey play, make the whole place ring oh','Dance oh, dance oh — no dey stand dey look oh','Na our time be this, make we write the book oh','Ongo oh, ongo oh — sing am together','Tuka oh, tuka oh — now and forever','{P} dey shine, {P2} dey glow','Madi to the world, make dem know'],
+   ['E dey sweet me, e dey sweet me for body','{P} sound dey sweet me for body','Call am, call am — Madi fusion for body','We no go stop oh, till the morning, for body','Tuka am, tuka am — move your body','Anzo dey flow for everybody','From {P} ground to the city light','{G} dey sweet us through the night'],
+   ['Carry go, carry go — {G} carry go','From {P2} to {P}, make the rhythm flow','Hands for the air, feet for the floor oh','Madi to the world, we dey give dem more oh','Ongo am, ongo am — sing am louder','{P} people, we dey stand prouder','Asi alu, one heart, one family','Madi fusion na our destiny'],
+   ['One family, one family — na so we be oh','Uganda, Sudan, South Sudan — na one we be oh','Sing am loud, sing am proud, make dem hear oh','{P} dey for my heart, my people dear oh','Dance am, dance am — no dey tire','Aci dey burn, anzo dey fire','From {P2} road to {P} shore','One love dey carry us, more and more']
+  ],
+  bridgeCalls:[
+   'Call: Who dey here? — Response: Na we dey here!',
+   'Call: Make we sing am! — Response: Sing am loud and clear!',
+   'Call: Where you from? — Response: {P} na my home!',
+   'Call: Who get the sound? — Response: Madi get the sound!',
+   'Call: Make we dance am! — Response: Dance am, no delay!',
+   'Call: One love! — Response: One love, every day!',
+   'Call: Asi alu! — Response: One heart forever!',
+   'Call: Qalb wahid! — Response: Sha\'b wahid, together!'
+  ],
+  bridgeClose:[
+   ['Small small we dey build, till the whole world hear','Madi fusion for the future, our time is near'],
+   ['From {P} to {P2}, one blood, one song','Asi alu forever, we dey stand strong'],
+   ['Anzo dey lead us, egbwe dey stay','Madi fusion forever, na our way']
+  ],
+  danceBreak:[
+   ['Tuka, tuka — left side, right side','Everybody move, make we ride the tide'],
+   ['Ongo, ongo — sing am, sing am','Leri dey talk, make we bring am'],
+   ['Hands up high, feet for the floor','{P} people, make we give dem more'],
+   ['Turn am round, turn am round again','Anzo dey fall like sweet sweet rain'],
+   ['Sister dey dance, brother dey jump','O\'di dey play, bass dey pump'],
+   ['Small small, small small — shake your body','Karama don start for everybody'],
+   ['From {P} to {P2}, make we sway','{G} dey carry us all the way'],
+   ['No wahala, no dull moment here','Anzo dey shine, make the joy appear']
+  ],
+  outros:[
+   ['Oh na na, oh na na — Madi to the world','Till the drums fade away, make we dance, make we turn','Asi alu, one heart, na so we go stay','Egbwe follow {P} every day','Ongo, ongo — sing am one more time','{P2} dey shine, {P} dey shine','Anzo no go finish, le no go dry','Imba dey watch us for the sky','Emmanuel Modi on the beat — Madi fusion forever','One family, one people, now and forever'],
+   ['{G} dey cool down, the fire still dey glow','{P} I go come back, na my home I know','Lovuru go break, we go dance again','Anzo dey flow through joy and pain','Endre, ata — thank una for the road','Family dey carry me, una lighten the load','Qalb wahid! Sha\'b wahid! — one heart, one people','Asi alu forever, our le no go finish','Small small we dey rise, small small we dey grow','Madi fusion forever, make the whole world know'],
+   ['Emmanuel Modi on the beat — sign am, seal am','Madi fusion forever, make una feel am','From {P} to {P2}, one bloodline','Anzo dey carry us, egbwe dey shine','Tuka one more time before we go','Ongo am soft, make the longo flow','Ozi, ozi — thank you for the dance','One heart, one people, na our chance','Till lovuru come, make we hold am tight','Madi to the world — goodnight, goodnight']
+  ],
+  finalLines:[
+   'Asi alu, one heart, till the end oh',
+   'One family across the land oh',
+   'Ozi, ozi — one heart till the end oh',
+   'Egbwe for the people, everywhere we go oh'
+  ]
+ },
  inspirational:{
   label:'Inspirational',
   intros:[
-   ['Rubanga, Rubanga — na You carry me reach here','{P} dey ilegi, make Your light appear'],
-   ['Lovuru don break, igeni dey for my chest','Rubanga hold my hand through every test'],
-   ['Ecu, ecu — make we lift am high','Andra adu for {P}, blessing no go dry']
+   ['Rubanga, Rubanga — na You carry me reach here','{P} dey ilegi, make Your light appear','Endri dey sing, asi dey shine','Tutu dey follow me, blessing na mine'],
+   ['Lovuru don break, igeni dey for my chest','Rubanga hold my hand through every test','A\'i dey shine like itu for sky','Kiza dey follow me, blessing no go dry'],
+   ['Ecu, ecu — make we lift am high','Andra adu for {P}, blessing no go dry','Oh na na, oh na na — everybody rise','Rubanga dey with us, put your hands in the sky'],
+   ['Ilegi, ilegi — make we bow our head','Rubanga hear us, e go do wetin e said','Endri dey whisper, make we no fear','Egbwe dey reign, Rubanga dey near']
   ],
-  verse1:[
-   'When the road dark and my strength don small',
-   'A\'i dey hold me, I no go fall',
-   'Ilegi for morning, ilegi for night',
-   'Rubanga dey guide me till I see the light',
-   'Endri dey whisper, make I no fear',
-   'Kiza for my neighbour, make love draw near',
-   'Igeni dey rise like itu for sky',
-   'Tutu dey follow me, blessing no go dry'
+  verses:[
+   ['When the road dark and my strength don small','A\'i dey hold me, I no go fall'],
+   ['Ilegi for morning, ilegi for night','Rubanga dey guide me till I see the light'],
+   ['Endri dey whisper, make I no fear','Kiza for my neighbour, make love draw near'],
+   ['Igeni dey rise like itu for sky','Tutu dey follow me, blessing no go dry'],
+   ['{P} to {P2}, make we lift our voice','Ecu for Rubanga, make the people rejoice'],
+   ['Egbwe for the family, egbwe for the land','Andra adu dey rest for every hand'],
+   ['When wahala heavy and tears dey fall','Rubanga hear ilegi, e answer the call'],
+   ['Small small we dey climb, grace dey show','Key of {K} dey open, make the blessing flow'],
+   ['Endre dey ilegi, ata dey stand strong','Rubanga dey carry us all along'],
+   ['Meri dey flow, eyi dey cool the land','Rubanga dey bless us with e own hand'],
+   ['Leti rough, but mori dey for my soul','Okpo from Rubanga dey make me whole'],
+   ['Imba for night, itu for day','Rubanga dey guide me for every way'],
+   ['Adrupi, amvoti — make we hold hand','Egbwe dey reign for {P} land'],
+   ['Ganyi dey wake, longo dey rise','Ecu dey reach Rubanga for sky'],
+   ['Lidri na gift, anda na light','Igeni dey carry me through the night'],
+   ['Aci for my asi, e no dey quench','A\'i dey give me strength, e dey give me sense'],
+   ['From {P} valley to {P2} hill','Rubanga dey with us, e dey with us still'],
+   ['Karama for the people, anzo for the heart','Rubanga don bless us from the start']
   ],
-  verse2:[
-   '{P} to {P2}, make we lift our voice',
-   'Ecu for Rubanga, make the people rejoice',
-   'Egbwe for the family, egbwe for the land',
-   'Andra adu dey rest for every hand',
-   'When wahala heavy and tears dey fall',
-   'Rubanga hear ilegi, e answer the call',
-   'Small small we dey climb, grace dey show',
-   'Key of {K} dey open, make the blessing flow'
+  preChorus:[
+   ['Oh, no matter where we come from','One family, we belong'],
+   ['Lift your hands, no dey afraid','Andra adu, blessings every day'],
+   ['Igeni dey rise, a\'i dey stand','Rubanga dey hold us for e hand'],
+   ['Small small the light dey grow','Ecu dey rise, make the blessing flow'],
+   ['Qalb wahid! Sha\'b wahid! — hear me say','Rubanga bless us every day'],
+   ['From the valley to the mountain high','Ilegi dey rise reach the sky']
   ],
   chorus:[
-   ['Rubanga carry me, Rubanga carry me oh','Through the valley and the storm, e no leave me oh','Ilegi dey rise, igeni dey shine oh','Andra adu follow me, all the time oh'],
-   ['Ecu oh, ecu oh — make we praise am','{P} dey sing, make we raise am','Igeni for tomorrow, a\'i for today','Tutu dey lead me, I no lose my way'],
-   ['Qalb wahid! Sha\'b wahid!','Asi alu, one heart, make we stand','Rubanga bless {P}, bless {P2}','Egbwe for the people, egbwe for the land']
+   ['Rubanga carry me, Rubanga carry me oh','Through the valley and the storm, e no leave me oh','Ilegi dey rise, igeni dey shine oh','Andra adu follow me, all the time oh','Ongo oh, ongo oh — sing am together','Rubanga people, now and forever','Egbwe for my asi, egbwe for my home','Rubanga dey with me, I no dey alone'],
+   ['Ecu oh, ecu oh — make we praise am','{P} dey sing, make we raise am','Igeni for tomorrow, a\'i for today','Tutu dey lead me, I no lose my way','Ongo oh, ongo oh — sing am louder','Rubanga people, we dey stand prouder','Andra adu, andra adu — blessing dey flow','From {P} to {P2}, make dem know'],
+   ['Qalb wahid! Sha\'b wahid!','Asi alu, one heart, make we stand','Rubanga bless {P}, bless {P2}','Egbwe for the people, egbwe for the land','Qalb wahid! Sha\'b wahid!','Side by side, together we stand','Andra adu, let the blessings flow','Egbwe for the people, everywhere we go'],
+   ['Andra adu, andra adu — blessing dey here','Rubanga dey near us, make we no fear','Ilegi dey rise for morning and night','Igeni dey shine, a\'i dey bright','Ecu, ecu — lift your hands high','Anzo dey rise reach itu for sky','{P} dey blessed, {P2} dey blessed','Rubanga dey give us peace and rest']
   ],
   bridgeCalls:[
    'Call: Who carry us? — Response: Rubanga carry us!',
    'Call: Make we ilegi! — Response: Ilegi, ilegi!',
    'Call: Who give igeni? — Response: Rubanga give igeni!',
-   'Call: Andra adu! — Response: Blessing dey here!'
+   'Call: Andra adu! — Response: Blessing dey here!',
+   'Call: Qalb wahid! — Response: One heart forever!',
+   'Call: Sha\'b wahid! — Response: We go stand together!',
+   'Call: Ecu, ecu! — Response: Make we praise am!',
+   'Call: Egbwe dey? — Response: Egbwe dey here!'
   ],
   bridgeClose:[
-   'Small small we dey rise, Rubanga dey near',
-   'From {P} to the world, make the praise appear'
+   ['Small small we dey rise, Rubanga dey near','From {P} to the world, make the praise appear'],
+   ['Andra adu for everybody here','Igeni dey shine, make we no fear'],
+   ['Egbwe dey lead us, a\'i dey stay','Andra adu follow us every day']
+  ],
+  danceBreak:[
+   ['Ecu, ecu — ayo, make we go','Ecu, ecu — let the rhythm flow'],
+   ['Left side, right side, everybody move','Rubanga people bring that fire to the groove'],
+   ['Ilegi, ilegi — shake your body','Andra adu — everybody happy'],
+   ['Egbwe, egbwe — let the drumbeat play','Rubanga blessings every night and day'],
+   ['Tuka, tuka — dance for Rubanga','Ongo, ongo — sing am stronger'],
+   ['Hands up high, asi dey shine','Andra adu, blessing na mine'],
+   ['From {P} to {P2}, make we sway','Ecu dey carry us all the way'],
+   ['Anzo dey rise, anzo dey flow','Rubanga dey bless us, make dem know']
   ],
   outros:[
-   ['Rubanga, thank You — na You make me stand','Egbwe follow {P}, blessing for the land'],
-   ['Ecu no go finish, igeni still dey glow','Emmanuel Modi dey sing, make the whole world know']
+   ['Rubanga, thank You — na You make me stand','Egbwe follow {P}, blessing for the land','Andra adu, blessings never dry','Ecu, ecu — lift your hands up high','Qalb wahid! — One heart!','Sha\'b wahid! — One people!','Ilegi, ilegi — let the joy remain','Rubanga bless us again and again','Oh na na, oh na na — andra adu, we go rise again','Ecu, ecu — till the very end'],
+   ['Ecu no go finish, igeni still dey glow','Emmanuel Modi dey sing, make the whole world know','Rubanga dey carry me, e no go let go','A\'i dey hold me, igeni dey grow','Egbwe for {P}, egbwe for {P2}','Andra adu dey rest for me and you','Ilegi for the mother, ilegi for the child','Rubanga dey bless us, make the people smile','Till lovuru come, make we hold am tight','Rubanga bless us — goodnight, goodnight'],
+   ['Andra adu, andra adu — blessing dey stay','Rubanga dey guide us every day','Ecu dey rise, ecu dey flow','Igeni dey shine, make dem know','From {P} valley to {P2} shore','Rubanga dey bless us more and more','Asi alu, one heart, one family','Egbwe dey reign for eternity','Emmanuel Modi dey sing am, sign am, seal am','Rubanga forever — make una feel am']
+  ],
+  finalLines:[
+   'One family across the land',
+   'Rubanga bless us, hand in hand',
+   'Egbwe dey reign, everywhere we go',
+   'Andra adu, blessings dey flow'
   ]
  },
  romantic:{
   label:'Romantic',
   intros:[
-   ['Oh my le, oh my le — come close to me','Asi alu, one heart, na so e go be'],
-   ['Imba dey shine for {P} tonight','Your le dey hold me, everything dey right'],
-   ['Lovuru dey come, but I still dey see your face','{G} dey play soft for our special place']
+   ['Oh my le, oh my le — come close to me','Asi alu, one heart, na so e go be','Imba dey shine for {P} tonight','Your le dey hold me, everything dey right'],
+   ['Imba dey rise, lovuru still far','Your le dey shine pass every star','{P} dey quiet, asi dey beat','Na your face my asi dey seek'],
+   ['Lovuru dey come, but I still dey see your face','{G} dey play soft for our special place','Lanyu for your smile, anzo for your eyes','Asi alu, one heart, no disguise'],
+   ['Oh na na, oh na na — na you I dey see','Asi alu, one heart, come dance with me','Egbwe for your arms, anzo for your smile','Your le dey carry me all the while']
   ],
-  verse1:[
-   'From the first day I see you for {P} road',
-   'Asi begin dey beat, le begin dey grow',
-   'Your smile dey sweet pass meri for morning',
-   'Your voice dey calm me, egbwe dey follow me',
-   'No distance fit scatter wetin le don join',
-   'I go hold your hand through rain and sun',
-   'Anzo dey fill me when you call my name',
-   'Every day with you, e no be the same'
+  verses:[
+   ['From the first day I see you for {P} road','Asi begin dey beat, le begin dey grow'],
+   ['Your smile dey sweet pass meri for morning','Your voice dey calm me, egbwe dey follow me'],
+   ['No distance fit scatter wetin le don join','I go hold your hand through rain and sun'],
+   ['Anzo dey fill me when you call my name','Every day with you, e no be the same'],
+   ['{P} to {P2}, I go waka for your le','Asi alu forever, na my promise be'],
+   ['When imba rise and the night don cool','I go sing for you, make the longo be true'],
+   ['Your le be the fire wey no dey quench','Aci for my asi, e dey give me strength'],
+   ['Key of {K} dey play, make we sway slow','Two hearts, one rhythm, make our le grow'],
+   ['Endre say make I choose with asi','Ata say le true no dey hurry'],
+   ['Meri dey flow, eyi dey shine','Your hand for my hand, asi alu na mine'],
+   ['Leti long, but I go waka am for you','Mori for my asi, le dey true'],
+   ['Ganyi dey sleep, imba dey glow','Na your name my asi dey know'],
+   ['Limilimi your laugh, lanyu your smile','I go stay with you mile after mile'],
+   ['Adrupi, amvoti dey wish us well','Our le story, na sweet tale to tell'],
+   ['Lidri with you na blessing, anda na true','Every lovuru, I go choose you'],
+   ['Karama for the family, anzo for two','Asi alu forever, me and you'],
+   ['From {P} shore to {P2} light','I go hold you close through every night'],
+   ['Ozi, ozi — you be my friend and my le','Asi alu forever, na so e go be']
   ],
-  verse2:[
-   '{P} to {P2}, I go waka for your le',
-   'Asi alu forever, na my promise be',
-   'When imba rise and the night don cool',
-   'I go sing for you, make the longo be true',
-   'Your le be the fire wey no dey quench',
-   'Aci for my asi, e dey give me strength',
-   'Key of {K} dey play, make we sway slow',
-   'Two hearts, one rhythm, make our le grow'
+  preChorus:[
+   ['Oh, come close, make I hold you near','Asi alu, one heart, no fear'],
+   ['Lift your eyes, make I see your shine','Your le dey sweet, your asi na mine'],
+   ['Small small our le dey grow','Limilimi, limilimi — make e flow'],
+   ['Qalb wahid! Sha\'b wahid! — hear me say','One heart, one le, every day'],
+   ['From the valley to the mountain high','Our le dey rise reach itu for sky'],
+   ['Hold my hand, no let go at all','Hear my asi, hear le call']
   ],
   chorus:[
-   ['Le oh, le oh — na you I dey choose','Asi alu, one heart, I no go lose','Hold me close, hold me close, no let go','{P} le dey sweet me, make the whole world know'],
-   ['My asi, my asi — na you dey inside','Through every season, I go dey your side','Anzo dey rise when you smile for me','Le go carry us, asi alu go be'],
-   ['Come dance with me slow under imba light','Egbwe for your arms, everything dey right','Sing am soft, sing am true, na our song','Le dey for my asi, e go last long']
+   ['Le oh, le oh — na you I dey choose','Asi alu, one heart, I no go lose','Hold me close, hold me close, no let go','{P} le dey sweet me, make the whole world know','Limilimi, limilimi — your le dey sweet','Anzo dey rise when our eyes meet','Dance with me slow, sway with me slow','Asi alu forever, make our le grow'],
+   ['My asi, my asi — na you dey inside','Through every season, I go dey your side','Anzo dey rise when you smile for me','Le go carry us, asi alu go be','Ongo oh, ongo oh — sing am together','Le oh, le oh — now and forever','{P} dey shine, {P2} dey glow','Na you I dey choose, make dem know'],
+   ['Come dance with me slow under imba light','Egbwe for your arms, everything dey right','Sing am soft, sing am true, na our song','Le dey for my asi, e go last long','Tuka am slow, tuka am slow','Limilimi le, make e flow','Asi alu, one heart, one family','Le na our sweet destiny'],
+   ['Asi alu, asi alu — one heart, one le','From {P} to {P2}, na you and me','Lanyu for your smile, limilimi for your voice','Na you be my le, na you be my choice','Hold me close, hold me close tonight','Imba dey shine, everything dey right','Anzo dey flow, egbwe dey stay','Le go carry us every day']
   ],
   bridgeCalls:[
    'Call: Who get my asi? — Response: Na you get am!',
    'Call: Asi alu! — Response: One heart, one le!',
    'Call: Make we sway am! — Response: Sway am slow!',
-   'Call: Le no go finish! — Response: E go grow!'
+   'Call: Le no go finish! — Response: E go grow!',
+   'Call: Qalb wahid! — Response: One heart forever!',
+   'Call: Limilimi! — Response: Le dey sweet!',
+   'Call: Who I dey choose? — Response: Na you, na you!',
+   'Call: Anzo dey? — Response: Anzo dey here!'
   ],
   bridgeClose:[
-   'Small small our le dey turn to gold',
-   'From {P} to forever, na you I go hold'
+   ['Small small our le dey turn to gold','From {P} to forever, na you I go hold'],
+   ['Asi alu forever, two hearts don become one','Le dey shine brighter than itu sun'],
+   ['Egbwe dey lead us, anzo dey stay','Le dey carry us, come what may']
+  ],
+  danceBreak:[
+   ['Sway am slow, sway am slow','Asi alu, make our le flow'],
+   ['Left side, right side, sway with me','Limilimi le, come dance with me'],
+   ['Ongo am soft, sing am true','Na our longo, me and you'],
+   ['Hands for my waist, asi dey beat','Lanyu your smile, limilimi sweet'],
+   ['Turn am round, turn am round slow','Imba dey shine, make le glow'],
+   ['From {P} to {P2}, make we sway','{G} dey carry us all the way'],
+   ['Small small, small small — shake am gentle','Le dey sweet, le dey special'],
+   ['Anzo dey rise, anzo dey flow','Asi alu forever, make dem know']
   ],
   outros:[
-   ['Oh my le, oh my le — till lovuru come','Asi alu forever, two hearts don become one'],
-   ['{G} dey cool down, but le still dey glow','Emmanuel Modi dey sing am, make {P} know']
+   ['Oh my le, oh my le — till lovuru come','Asi alu forever, na you be my one','Imba dey shine, egbwe dey stay','Anzo dey follow us every day','Limilimi your voice, lanyu your smile','Anzo dey rise when you look at me','From {P} to {P2}, one heart, one song','Le dey for my asi, e dey strong','Emmanuel Modi dey sing am for you','Asi alu forever, le dey true'],
+   ['{G} dey cool down, but le still dey glow','Emmanuel Modi dey sing am, make {P} know','Lovuru go break, I go see your face','Asi alu, one heart, for our special place','Lanyu your smile, limilimi your voice','Na you be my le, na you I go choose','Hold me close till lovuru light','Egbwe dey reign, anzo dey bright','Till imba tire, make we hold am tight','Oh my le, oh my le — goodnight, goodnight'],
+   ['Asi alu, asi alu — one heart, one song','From {P} to forever, na you and me','Anzo dey flow, anzo dey shine','Your hand for my hand, asi alu dey shine','Ongo am soft, sing am one more time','{P2} dey shine, {P} dey shine','Karama dey come, anzo for two','Every lovuru, my le na you','Emmanuel Modi on the beat — sign am, seal am','Le forever, make una feel am']
+  ],
+  finalLines:[
+   'Asi alu forever, till the end',
+   'One heart, one le, my ozi, my friend',
+   'Limilimi le, everywhere we go',
+   'From {P} to forever, make le flow'
   ]
  },
  party:{
   label:'Party',
   intros:[
-   ['Oya oya, oya oya — {G} don start','Tuka, tuka, make the party no depart'],
-   ['Anzo don land for {P} tonight','Ongo, ongo, make we sing am right'],
-   ['Eh-eh, eh-eh — hear the o\'di play','Everybody gather, na celebration day']
+   ['Oya oya, oya oya — {G} don start','Tuka, tuka, make the party no depart','Anzo don land for {P} tonight','Ongo, ongo, make we sing am right'],
+   ['Karama don start for {P} ground','Anzo dey rise, hear the sound','Sister dey ready, brother dey ready','Everybody jump, anzo dey call'],
+   ['Eh-eh, eh-eh — hear the o\'di play','Everybody gather, na celebration day','Leri dey talk, bass dey roll','Anzo dey rise, joy dey overflow'],
+   ['Ayo! Ayo! — make una gather round','Karama don start, na celebration sound','Tuka, tuka — no dey stand dey look','{P} party don open the book']
   ],
-  verse1:[
-   '{P} to {P2}, everybody don ready',
-   'Tuka dey move us, the groove dey steady',
-   'Sister dey smile, brother dey jump high',
-   'Anzo dey rise reach itu for sky',
-   'Longo dey sweet, make we ongo together',
-   'No dull moment, party go last forever',
-   'O\'di dey talk, log drum dey reply',
-   'Hands for the air, make the joy multiply'
+  verses:[
+   ['{P} to {P2}, everybody don ready','Tuka dey move us, the groove dey steady'],
+   ['Sister dey smile, brother dey jump high','Anzo dey rise reach itu for sky'],
+   ['Longo dey sweet, make we ongo together','No dull moment, party go last forever'],
+   ['O\'di dey talk, log drum dey reply','Hands for the air, make the joy multiply'],
+   ['When imba come, we still dey dance','Aci for the circle, everybody get chance'],
+   ['Turn by turn, make we show our style','{G} dey carry us mile after mile'],
+   ['Key of {K} dey spark, bass dey roll','Party for the body, party for the soul'],
+   ['From {P} ground to the whole wide world','Make we tuka together, boy and girl'],
+   ['Endre dey dance, ata dey smile','Adrupi, amvoti dey jump in style'],
+   ['Meri dey flow, eyi dey cool','Party dey sweet, party dey full'],
+   ['Ganyi dey wake, karama dey start','Anzo dey fill every asi, every heart'],
+   ['Leti to {P}, make una come','Leri dey call, hear the drum'],
+   ['Mori for the dance, okpo for the song','Party dey carry us all night long'],
+   ['Limilimi the groove, lanyu the sound','Everybody dey move for {P} ground'],
+   ['Lidri na party, anda na joy','Make we celebrate, girl and boy'],
+   ['Ozi, ozi — bring your friend come','Asi alu, one heart, one drum'],
+   ['From {P} market to {P2} shore','Party dey sweet us more and more'],
+   ['Egbwe for the people, anzo for the land','Everybody tuka, hand in hand']
   ],
-  verse2:[
-   'When imba come, we still dey dance',
-   'Aci for the circle, everybody get chance',
-   'Turn by turn, make we show our style',
-   '{G} dey carry us mile after mile',
-   'Key of {K} dey spark, bass dey roll',
-   'Party for the body, party for the soul',
-   'From {P} ground to the whole wide world',
-   'Make we tuka together, boy and girl'
+  preChorus:[
+   ['Oh, everybody gather near','Anzo don land, party dey here'],
+   ['Lift your hands, no dey fear at all','Hear the leri, hear the o\'di call'],
+   ['Small small the fire dey grow','Aci dey burn, make the whole place glow'],
+   ['Qalb wahid! Sha\'b wahid! — hear me say','One heart, one party, every day'],
+   ['From the valley to the mountain high','Anzo dey climb reach itu for sky'],
+   ['Asi alu, one heart, one song','{P} party, we dey stand strong']
   ],
   chorus:[
-   ['Tuka oh, tuka oh — dance am, dance am','Anzo dey flow, make we chance am','Ongo oh, ongo oh — sing am loud','{P} party dey move the whole crowd'],
-   ['Carry go, carry go — {G} carry go','From {P} to {P2}, make the party flow','Hands for the air, feet for the floor oh','Madi to the world, we dey give dem more oh'],
-   ['Party no go stop, party no go stop oh','O\'di dey play, make the longo drop oh','Jump am, turn am, make we celebrate','Anzo don full ground, e no fit wait']
+   ['Tuka oh, tuka oh — dance am, dance am','Anzo dey flow, make we chance am','Ongo oh, ongo oh — sing am loud','{P} party dey move the whole crowd','Jump am, jump am — no dey tire','Aci dey burn, anzo dey fire','Hands for the air, feet for the floor','Party dey carry us, more and more'],
+   ['Carry go, carry go — {G} carry go','From {P} to {P2}, make the party flow','Hands for the air, feet for the floor oh','Madi to the world, we dey give dem more oh','Tuka am, tuka am — move your body','Anzo dey flow for everybody','Karama don start, karama dey sweet','Everybody move, feel the beat'],
+   ['Party no go stop, party no go stop oh','O\'di dey play, make the longo drop oh','Jump am, turn am, make we celebrate','Anzo don full ground, e no fit wait','Ongo am, ongo am — sing am louder','{P} people, we dey stand prouder','Asi alu, one heart, one family','Party na our destiny'],
+   ['Anzo oh, anzo oh — joy dey flow','{P} party dey shine, {P2} dey glow','Tuka oh, tuka oh — dance am together','Party go last now and forever','Leri dey talk, o\'di dey reply','Hands for the air, reach itu for sky','From {P} ground to the city light','{G} dey sweet us through the night']
   ],
   bridgeCalls:[
    'Call: Make we tuka! — Response: Tuka, tuka!',
    'Call: Make we ongo! — Response: Ongo, ongo!',
    'Call: Who get anzo? — Response: Na we get am!',
-   'Call: Party still dey? — Response: E still dey!'
+   'Call: Party still dey? — Response: E still dey!',
+   'Call: Qalb wahid! — Response: One heart forever!',
+   'Call: Karama don start? — Response: E don start!',
+   'Call: Who dey dance? — Response: Na we dey dance!',
+   'Call: Asi alu! — Response: One heart, one party!'
   ],
   bridgeClose:[
-   'Small small the party dey turn to fire',
-   'From {P} to the world, anzo dey climb higher'
+   ['Small small the party dey turn to fire','From {P} to the world, anzo dey climb higher'],
+   ['Karama dey sweet, anzo dey stay','Party go carry us every day'],
+   ['Asi alu forever, one heart, one song','{P} party dey stand strong']
+  ],
+  danceBreak:[
+   ['Tuka, tuka — left side, right side','Everybody move, make we ride the tide'],
+   ['Ongo, ongo — sing am, sing am','Leri dey talk, make we bring am'],
+   ['Hands up high, feet for the floor','{P} people, make we give dem more'],
+   ['Turn am round, turn am round again','Anzo dey fall like sweet sweet rain'],
+   ['Sister dey dance, brother dey jump','O\'di dey play, bass dey pump'],
+   ['Small small, small small — shake your body','Karama don start for everybody'],
+   ['From {P} to {P2}, make we sway','{G} dey carry us all the way'],
+   ['Jump am high, jump am higher','Aci dey blaze, joy dey fire']
   ],
   outros:[
-   ['Oh na na, oh na na — party still dey glow','Till imba tire, make the longo flow'],
-   ['Emmanuel Modi on the beat — sign am, seal am','{G} forever, make una feel am']
+   ['Oh na na, oh na na — party still dey glow','Till imba tire, make the longo flow','Anzo no go finish, tuka no go stop','O\'di dey play, make the longo drop','From {P} to {P2}, one heart, one song','Party dey sweet us all night long','Asi alu, one heart, na so we go stay','Karama dey sweet us every day','Emmanuel Modi on the beat — party forever','One family, one people, now and forever'],
+   ['Emmanuel Modi on the beat — sign am, seal am','{G} forever, make una feel am','Lovuru go break, we go dance again','Anzo dey flow through joy and pain','Ozi, ozi — thank you for the dance','One heart, one party, na our chance','Qalb wahid! Sha\'b wahid! — one heart, one people','Asi alu forever, party no go finish','Small small we dey rise, small small we dey grow','{P} party forever, make the whole world know'],
+   ['Tuka one more time before we go','Ongo am loud, make the longo flow','Imba dey watch, itu go rise','Anzo dey shine for everybody eyes','From {P} ground to {P2} shore','Party dey sweet us, encore, encore','Egbwe for {P}, anzo for the land','Everybody tuka, asi alu stand','Till lovuru come, make we hold am tight','{P} party — goodnight, goodnight']
+  ],
+  finalLines:[
+   'Asi alu, one heart, till the end oh',
+   'One family across the land oh',
+   'Karama forever, everywhere we go oh',
+   'Anzo dey flow, make the party grow oh'
   ]
  }
 };
@@ -8170,50 +8299,63 @@ function buildGeneratedLyrics(){
  try{ keyName=keyLabel(document.getElementById('keySel').value); }catch(e){}
  var ctx={p:pl.p,p2:pl.p2,groove:preset.name,key:keyName};
  var themeKey=lyricsThemeSelEl?lyricsThemeSelEl.value:'classic';
- var theme=LYRICS_THEMES[themeKey]||null;
- var themeLabel=theme?theme.label:'Classic';
- var intros=theme?theme.intros:LYRIC_INTROS;
- var verse1Bank=theme?theme.verse1:LYRIC_VERSE_STORY;
- var verse2Bank=theme?theme.verse2:LYRIC_VERSE_PARTY;
- var chorusBank=theme?theme.chorus:LYRIC_CHORUS;
- var bridgeCallBank=theme?theme.bridgeCalls:LYRIC_BRIDGE_CALLS;
- var bridgeCloseBank=theme?theme.bridgeClose:LYRIC_BRIDGE_CLOSE;
- var outroBank=theme?theme.outros:LYRIC_OUTROS;
+ var theme=LYRICS_THEMES[themeKey]||LYRICS_THEMES.classic;
+ var themeLabel=theme.label;
  lyricsGenCount++;
  var rng=lyricsRng((Date.now()%2147483646)+Math.floor(Math.random()*1000003)+lyricsGenCount*7919);
  var slow=state.bpm<=95, fast=state.bpm>=113;
  var introIdx;
- if(theme) introIdx=Math.floor(rng()*intros.length);
- else if(slow) introIdx=[0,3][Math.floor(rng()*2)];
- else if(fast) introIdx=[2,4][Math.floor(rng()*2)];
- else introIdx=Math.floor(rng()*intros.length);
- var hookIdx=Math.floor(rng()*chorusBank.length);
- if(chorusBank.length>1&&hookIdx===lyricsGenHook)hookIdx=(hookIdx+1)%chorusBank.length;
+ if(themeKey==='classic'&&slow) introIdx=[0,3][Math.floor(rng()*2)];
+ else if(themeKey==='classic'&&fast) introIdx=[2,4][Math.floor(rng()*2)];
+ else introIdx=Math.floor(rng()*theme.intros.length);
+ var hookIdx=Math.floor(rng()*theme.chorus.length);
+ if(theme.chorus.length>1&&hookIdx===lyricsGenHook)hookIdx=(hookIdx+1)%theme.chorus.length;
  lyricsGenHook=hookIdx;
- var chorus=lyricsFillAll(chorusBank[hookIdx],ctx);
- var out=[];
- out.push('[Intro]');
- out=out.concat(lyricsFillAll(intros[introIdx],ctx));
- out.push('');
- out.push('[Verse 1]');
- out=out.concat(lyricsFillAll(lyricsPickN(rng,verse1Bank,4),ctx));
- out.push('');
- out.push('[Chorus]');
- out=out.concat(chorus);
- out.push('');
- out.push('[Verse 2]');
- out=out.concat(lyricsFillAll(lyricsPickN(rng,verse2Bank,4),ctx));
- out.push('');
- out.push('[Bridge]');
- out=out.concat(lyricsFillAll(lyricsPickN(rng,bridgeCallBank,2),ctx));
- out.push(lyricsFill(lyricsPickN(rng,bridgeCloseBank,1)[0],ctx));
- out.push('');
- out.push('[Chorus]');
- out=out.concat(chorus);
- out.push('');
- out.push('[Outro]');
- out=out.concat(lyricsFillAll(lyricsPickN(rng,outroBank,1)[0],ctx));
- return {text:out.join('\n'),groove:preset.name,origin:preset.origin,bpm:state.bpm,key:keyName,theme:themeLabel,feel:slow?'slow and story-deep':(fast?'fast and party-ready':'steady and grooving')};
+ var chorus=lyricsFillAll(theme.chorus[hookIdx],ctx);
+ /* Final Chorus is the same hook with one line lifted higher */
+ var finalChorus=chorus.slice();
+ var finalLine=lyricsFill(lyricsPickN(rng,theme.finalLines,1)[0],ctx);
+ if(finalLine!==finalChorus[5])finalChorus[5]=finalLine;
+ /* Verses, pre-choruses and the dance break draw couplets without
+    replacement, so no verse repeats another verse's words. */
+ var verseCouplets=lyricsPickN(rng,theme.verses,16);
+ function verseLines(start){
+  var lines=[];
+  for(var i=start;i<start+4;i++)lines=lines.concat(verseCouplets[i]);
+  return lyricsFillAll(lines,ctx);
+ }
+ var preCouplets=lyricsPickN(rng,theme.preChorus,4);
+ function preLines(start){
+  return lyricsFillAll(preCouplets[start].concat(preCouplets[start+1]),ctx);
+ }
+ var danceLines=[];
+ lyricsPickN(rng,theme.danceBreak,4).forEach(function(c){ danceLines=danceLines.concat(c); });
+ var bridgeLines=lyricsPickN(rng,theme.bridgeCalls,6)
+  .concat(lyricsPickN(rng,theme.bridgeClose,1)[0]);
+ var outro=lyricsFillAll(lyricsPickN(rng,theme.outros,1)[0],ctx);
+ var sections=[
+  ['[Intro]',lyricsFillAll(theme.intros[introIdx],ctx)],
+  ['[Verse 1]',verseLines(0)],
+  ['[Pre-Chorus]',preLines(0)],
+  ['[Chorus]',chorus],
+  ['[Verse 2]',verseLines(4)],
+  ['[Verse 3]',verseLines(8)],
+  ['[Pre-Chorus 2]',preLines(2)],
+  ['[Chorus]',chorus],
+  ['[Verse 4]',verseLines(12)],
+  ['[Bridge]',lyricsFillAll(bridgeLines,ctx)],
+  ['[Dance Break]',lyricsFillAll(danceLines,ctx)],
+  ['[Final Chorus]',finalChorus],
+  ['[Outro]',outro]
+ ];
+ var out=[], lineCount=0;
+ sections.forEach(function(sec,idx){
+  if(idx)out.push('');
+  out.push(sec[0]);
+  out=out.concat(sec[1]);
+  lineCount+=sec[1].length;
+ });
+ return {text:out.join('\n'),groove:preset.name,origin:preset.origin,bpm:state.bpm,key:keyName,theme:themeLabel,lines:lineCount,feel:slow?'slow and story-deep':(fast?'fast and party-ready':'steady and grooving')};
 }
 function lyricsPadIsOwn(){
  if(!lyricsPadEl)return false;
@@ -8230,7 +8372,7 @@ function applyGeneratedLyrics(gen){
  lyricsPending=null;
  if(lyricsGenConfirmEl)lyricsGenConfirmEl.hidden=true;
  updateLyricsCount();
- var msg='Generated '+gen.theme+' lyrics for '+gen.groove+' ('+gen.origin+') — '+gen.bpm+' BPM, '+gen.feel+', key of '+gen.key+'. Sing them as they are, or edit any line to make them yours — once you edit, they count as your own lyrics.';
+ var msg='Generated '+gen.theme+' lyrics for '+gen.groove+' ('+gen.origin+') — '+gen.lines+' lines, full song length, '+gen.bpm+' BPM, '+gen.feel+', key of '+gen.key+'. Sing them as they are, or edit any line to make them yours — once you edit, they count as your own lyrics.';
  if(lyricsGenStatusEl)lyricsGenStatusEl.textContent=msg;
  if(lyricsStatusEl)lyricsStatusEl.textContent=msg+' Save the beat to keep them with it.';
  toast('New '+gen.theme+' lyrics generated for '+gen.groove);
@@ -8308,12 +8450,12 @@ function tpNow(){ return (window.performance&&performance.now)?performance.now()
 function tpParseLyrics(){
  var raw=lyricsPadEl?lyricsPadEl.value:'';
  var blocks=[], cur=null;
- var headerRe=/^\s*\[\s*(intro|verse|chorus|bridge|hook|outro)\b([^\]]*)\]\s*$/i;
+ var headerRe=/^\s*\[\s*(final\s+chorus|pre[-\s]?chorus|dance[-\s]?break|intro|verse|chorus|bridge|hook|outro)\b([^\]]*)\]\s*$/i;
  raw.split('\n').forEach(function(line){
   var m=line.match(headerRe);
   if(m){
-   var key=m[1].toLowerCase();
-   var type=key==='hook'?'Chorus':(key.charAt(0).toUpperCase()+key.slice(1));
+   var key=m[1].toLowerCase().replace(/[\s-]+/g,'');
+   var type=(key==='hook'||key==='finalchorus')?'Chorus':(key==='prechorus'?'Pre-Chorus':(key==='dancebreak'?'Dance Break':(key.charAt(0).toUpperCase()+key.slice(1))));
    cur={type:type,label:(m[1]+(m[2]||'')).replace(/\s+/g,' ').trim(),lines:[],pauses:[],implicit:false};
    blocks.push(cur);
   }else{
