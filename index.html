@@ -8302,7 +8302,7 @@ function buildGeneratedLyrics(){
  var theme=LYRICS_THEMES[themeKey]||LYRICS_THEMES.classic;
  var themeLabel=theme.label;
  lyricsGenCount++;
- var rng=lyricsRng((Date.now()%2147483646)+Math.floor(Math.random()*1000003)+lyricsGenCount*7919);
+ var rng=lyricsRng((Date.now()%2147483646)+Math.floor(Math.random()*2147483646)+lyricsGenCount*104729+Math.floor(performance.now()*1000)); var _places=['Pageri','Opari','Nimule','Moyo','Adjumani','Metu','Laropi','Dufile','Juba','Kajo-Keji']; ctx.p=_places[Math.floor(rng()*_places.length)]; ctx.p2=_places[Math.floor(rng()*_places.length)];
  var slow=state.bpm<=95, fast=state.bpm>=113;
  var introIdx;
  if(themeKey==='classic'&&slow) introIdx=[0,3][Math.floor(rng()*2)];
@@ -13341,5 +13341,8 @@ if(form){
 }
 })();
 </script>
-<section id="release-checklist" style="max-width:900px;margin:24px auto;padding:20px;font-family:system-ui"><h2>✅ Release Checklist</h2><p>Before distribute:</p><label><input type="checkbox"> Producer tag only at beginning (audit middle/end)</label><br><label><input type="checkbox"> Normalizer +8dB, limiter -1dB</label><br><label><input type="checkbox"> Cover 3000x3000, no text</label><br><label><input type="checkbox"> DistroKid declarations confirmed, $0 add-ons</label><br><label><input type="checkbox"> YouTube Official Audio public</label><br><label><input type="checkbox"> 30s + 60s teasers ready</label><br><label><input type="checkbox"> WAV backup saved</label></section></body>
+<section id="release-checklist" style="max-width:900px;margin:24px auto;padding:20px;font-family:system-ui"><h2>✅ Release Checklist</h2><p>Before distribute:</p><label><input type="checkbox"> Producer tag only at beginning (audit middle/end)</label><br><label><input type="checkbox"> Normalizer +8dB, limiter -1dB</label><br><label><input type="checkbox"> Cover 3000x3000, no text</label><br><label><input type="checkbox"> DistroKid declarations confirmed, $0 add-ons</label><br><label><input type="checkbox"> YouTube Official Audio public</label><br><label><input type="checkbox"> 30s + 60s teasers ready</label><br><label><input type="checkbox"> WAV backup saved</label></section><script>
+// Competitive lyrics upgrade: anti-repeat history + varied structure
+(function(){try{let h=JSON.parse(localStorage.getItem('lyricHistory')||'[]');window.__lyricSeen=new Set(h);window.__lyricRemember=function(t){let k=t.slice(0,120);if(!window.__lyricSeen.has(k)){window.__lyricSeen.add(k);h.push(k);localStorage.setItem('lyricHistory',JSON.stringify(h.slice(-50)))}};window.__shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}}catch(e){}})();
+</script></body>
 </html>
