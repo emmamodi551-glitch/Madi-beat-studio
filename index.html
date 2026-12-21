@@ -6154,7 +6154,7 @@ function renderSavedBeats(){
   var actions=document.createElement('div'); actions.className='saved-item-actions';
   var loadBtn=document.createElement('button'); loadBtn.type='button'; loadBtn.className='btn btn-dark'; loadBtn.textContent='Load';
   loadBtn.addEventListener('click',function(){loadSavedBeat(beat.id);});
-  var delBtn=document.createElement('button'); delBtn.type='button'; delBtn.className='btn'; delBtn.textContent='Delete';
+  var delBtn=document.createElement('button'); delBtn.type='button'; delBtn.className='btn'; delBtn.textContent='🗑 Delete Saved Beat'; delBtn.style.cssText='background:#b00020;color:#fff;padding:12px 16px;border-radius:10px;font-weight:bold';
   delBtn.addEventListener('click',function(){deleteSavedBeat(beat.id);});
   actions.appendChild(loadBtn); actions.appendChild(delBtn);
   item.appendChild(main); item.appendChild(actions);
