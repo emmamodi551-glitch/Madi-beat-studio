@@ -20,7 +20,7 @@
 :root{
   --bg:#fdf6ea; --bg2:#f7ead2; --surface:#fffdf8; --surface2:#fff6e6; --ink:#1d150c; --muted:#6f5d49; --line:#e7d5b8;
   --terra:#c2491d; --terra2:#9e3512; --ochre:#d9920d; --olive:#5f6f2a; --teal:#147a6e; --brown:#7a4a21;
-  --kick:#c2491d; --hand:#d97706; --clave:#ca8a04; --agogo:#64748b; --log:#7a4a21; --snare:#b83a5e; --shaker:#5f6f2a; --hat:#147a6e; --adungu:#8a5aa8; --kalimba:#1f7a8c; --bass:#2456a6; --subbass:#1b3a6b; --lead:#d6336c; --pad:#b7791f; --talk:#4e7a3a; --odi:#a05a2c; --kirikire:#7c4a12; --windhorn:#b45309; --guitar:#0e7490; --chant:#9d2c4a; --ambience:#2f6f4f; --kengere:#5e2f1c; --ture:#c96a1e; --pewere:#2f7d5f; --lobule:#9a3412; --oliko:#4d7c0f; --oluru:#0891b2;
+  --kick:#c2491d; --hand:#d97706; --clave:#ca8a04; --agogo:#64748b; --log:#7a4a21; --snare:#b83a5e; --shaker:#5f6f2a; --hat:#147a6e; --adungu:#8a5aa8; --kalimba:#1f7a8c; --bass:#2456a6; --subbass:#1b3a6b; --lead:#d6336c; --pad:#b7791f; --talk:#4e7a3a; --odi:#a05a2c; --kirikire:#7c4a12; --windhorn:#b45309; --guitar:#0e7490; --chant:#9d2c4a; --ambience:#2f6f4f; --kengere:#5e2f1c; --ture:#c96a1e; --pewere:#2f7d5f; --lobule:#9a3412; --oliko:#4d7c0f; --oluru:#0891b2; --piano:#8b93a7;
   --radius:18px; --shadow:0 10px 30px rgba(80,45,10,.10);
 }
 @media (prefers-color-scheme: dark){
@@ -189,6 +189,7 @@ canvas#viz{width:100%;height:54px;display:block;background:#1d150c;border-radius
 .step.on[data-track="lobule"]{background:var(--lobule);border-color:var(--lobule)}
 .step.on[data-track="oliko"]{background:var(--oliko);border-color:var(--oliko)}
 .step.on[data-track="oluru"]{background:var(--oluru);border-color:var(--oluru)}
+.step.on[data-track="piano"]{background:var(--piano);border-color:var(--piano)}
 .step.now{box-shadow:inset 0 0 0 2px var(--ink), 0 0 0 2px var(--surface);transform:scale(1.06)}
 /* Lore cards (Ma’ditii instrument & dance lore) */
 .lore-btn{width:30px;height:30px;min-height:30px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--terra);font-weight:800;font-style:italic;font-family:Georgia,serif;font-size:.92rem;line-height:1;cursor:pointer;flex:none;padding:0;display:inline-flex;align-items:center;justify-content:center}
@@ -784,10 +785,10 @@ html.unlocked #passGate{display:none}
       <p class="eyebrow">Sudan · Uganda · South Sudan</p>
       <h1>Madi Beat <span>Studio</span></h1>
       <p class="lede">Make your own Madi fusion instrumental — the way the Flyer Studio makes a flyer. Pick a hometown groove, tap the drums, harp and bass into a 16-step loop, play it, then download it as a WAV to sing or rap over.</p>
-      <div class="flags"><span class="flag">🥁 Hand &amp; log drums</span><span class="flag">Adungu harp</span><span class="flag">Kalimba &amp; shaker</span><span class="flag">Modern bass &amp; hats</span><span class="flag">Clave &amp; agogo bell</span><span class="flag">Sub bass &amp; lead synth</span><span class="flag">Warm pad &amp; talking drum</span><span class="flag">O’di bowl lyre</span><span class="flag">Kirikire fiddle</span><span class="flag">Ma’di Winds &amp; Horns bank</span><span class="flag">Soukous guitar</span><span class="flag">Chant &amp; breath</span><span class="flag">River &amp; market air</span><span class="flag">Kengere ceremonial drum</span><span class="flag">Ture trumpet</span><span class="flag">Lobule trumpet</span><span class="flag">Pewere flute</span><span class="flag">Oliko horn</span><span class="flag">Oluru flute</span></div>
+      <div class="flags"><span class="flag">🥁 Hand &amp; log drums</span><span class="flag">Adungu harp</span><span class="flag">Kalimba &amp; shaker</span><span class="flag">Modern bass &amp; hats</span><span class="flag">Clave &amp; agogo bell</span><span class="flag">Sub bass &amp; lead synth</span><span class="flag">Warm pad &amp; talking drum</span><span class="flag">O’di bowl lyre</span><span class="flag">Kirikire fiddle</span><span class="flag">Ma’di Winds &amp; Horns bank</span><span class="flag">Soukous guitar</span><span class="flag">Chant &amp; breath</span><span class="flag">River &amp; market air</span><span class="flag">Kengere ceremonial drum</span><span class="flag">Ture trumpet</span><span class="flag">Lobule trumpet</span><span class="flag">Pewere flute</span><span class="flag">Oliko horn</span><span class="flag">Oluru flute</span><span class="flag">Grand piano</span></div>
       <div class="stats">
         <div class="stat"><b>30</b><span>Starter grooves</span></div>
-        <div class="stat"><b>28</b><span>Instruments</span></div>
+        <div class="stat"><b>29</b><span>Instruments</span></div>
         <div class="stat"><b>16</b><span>Steps per loop</span></div>
       </div>
     </div>
@@ -980,7 +981,7 @@ html.unlocked #passGate{display:none}
           <h3>Compressor</h3>
           <span class="switch" style="margin-left:auto"><input type="checkbox" id="mstCompToggle" checked aria-label="Mastering compressor on or off" /><span class="track" aria-hidden="true"></span></span>
         </div>
-        <p class="fx-desc">Glue compression that holds the 28 instruments together and evens out the groove before the limiter.</p>
+        <p class="fx-desc">Glue compression that holds the 29 instruments together and evens out the groove before the limiter.</p>
         <div class="control"><label for="mstCompAmt">Drive <output id="mstCompAmtOut">30%</output></label><input id="mstCompAmt" type="range" min="0" max="100" step="1" value="30" /></div>
         <p class="fx-status" id="mstCompStatus">Threshold −13 dB · ratio 3.4:1.</p>
       </div>
@@ -1192,7 +1193,7 @@ html.unlocked #passGate{display:none}
   <!-- REGIONAL SOUNDSCAPE & FOLEY LAYER -->
   <section class="card" aria-label="Regional soundscape and foley layer">
     <h2>Soundscape — the land under the beat</h2>
-    <p class="sub">A dedicated ambient channel, separate from the 28 instruments: the place itself, breathing underneath your groove. <strong>Nile river water</strong> for the Laropi Ferry and Nimule nights, <strong>morning birds</strong> for Pageri Dawn and Opari Sunrise, <strong>marketplace chatter</strong> for Kajo-Keji Market, and <strong>evening fire crackle</strong> for o’di storytelling. The studio suggests the right scene for each groove — it never forces one: grooves with no natural scene get none, and the channel is yours to switch off. When it is on, the soundscape is carried into WAV and MP3 beat exports at the level you set.</p>
+    <p class="sub">A dedicated ambient channel, separate from the 29 instruments: the place itself, breathing underneath your groove. <strong>Nile river water</strong> for the Laropi Ferry and Nimule nights, <strong>morning birds</strong> for Pageri Dawn and Opari Sunrise, <strong>marketplace chatter</strong> for Kajo-Keji Market, and <strong>evening fire crackle</strong> for o’di storytelling. The studio suggests the right scene for each groove — it never forces one: grooves with no natural scene get none, and the channel is yours to switch off. When it is on, the soundscape is carried into WAV and MP3 beat exports at the level you set.</p>
     <div class="scape-suggest" id="scapeSuggest" hidden>
       <p id="scapeSuggestText"></p>
       <button id="scapeSuggestBtn" class="btn btn-dark" type="button">Use suggested scene</button>
@@ -1453,10 +1454,12 @@ html.unlocked #passGate{display:none}
         <button type="button" id="pianoInstTalk">Talking Drum</button>
         <button type="button" id="pianoInstOdi">O’di Lyre</button>
         <button type="button" id="pianoInstKiri">Kirikire</button>
+        <button type="button" id="pianoInstPiano">Piano</button>
       </div>
       <div class="piano-actions">
         <button id="pianoRecBtn" class="btn btn-record" type="button">● Record melody</button>
         <button id="pianoClearBtn" class="btn" type="button">Clear melody</button>
+        <button id="pianoPedalBtn" class="btn" type="button" aria-pressed="true">Pedal: On</button>
       </div>
     </div>
     <div class="piano-keys" id="pianoKeys" role="group" aria-label="Piano keys"></div>
@@ -2327,6 +2330,7 @@ Till the drums fade away, make we dance, make we turn</textarea>
       <article><h3>Lobule wooden trumpet</h3><p>The ture’s deeper partner — a long wooden trumpet with a hollow, low ceremonial voice. Where the ture calls bright and high, the lobule answers from below, the sound that grounds a Mure dance.</p></article>
       <article><h3>Oliko horn</h3><p>A warm mid-register horn that answers on the fifth of the chord — the call-and-response voice between the trumpets and the flutes, made to carry across a festival ground.</p></article>
       <article><h3>Oluru flute</h3><p>A soft, breathy flute that weaves a low, gentle line under the pewere’s sparkle — the quiet voice of the winds bank, heard at storytelling fires as much as at dances.</p></article>
+      <article><h3>Grand piano</h3><p>A true piano voice, modelled string by string — inharmonic partials, a hammer’s thump, and a damper that falls when the note ends. Soft steps stay dark and felted, hard steps brighten the way a real key does. In the Roots pack it is a warm upright for the storytelling fire; in Madi Modern, a bright grand that can carry a club chorus beside the adungu. It follows your key, scale and chords, takes its own line in the piano roll, and the on-screen piano can finally sound like one.</p></article>
     </div>
   </section>
 
@@ -2532,7 +2536,8 @@ var TRACKS=[
  {id:'pewere',name:'Pewere Flute',short:'Pewere',color:'var(--pewere)',hex:'#2f7d5f',desc:'Pewere flute — bright, sparkling dance calls an octave up',melodic:true},
  {id:'lobule',name:'Lobule Trumpet',short:'Lobule',color:'var(--lobule)',hex:'#9a3412',desc:'Wooden trumpet (lobule) — deep, hollow ceremonial calls below the ture'},
  {id:'oliko',name:'Oliko Horn',short:'Oliko',color:'var(--oliko)',hex:'#4d7c0f',desc:'Oliko horn — warm mid-register calls answering on the chord fifth'},
- {id:'oluru',name:'Oluru Flute',short:'Oluru',color:'var(--oluru)',hex:'#0891b2',desc:'Oluru flute — soft, breathy low flute line under the pewere',melodic:true}
+ {id:'oluru',name:'Oluru Flute',short:'Oluru',color:'var(--oluru)',hex:'#0891b2',desc:'Oluru flute — soft, breathy low flute line under the pewere',melodic:true},
+ {id:'piano',name:'Piano',short:'Piano',color:'var(--piano)',hex:'#8b93a7',desc:'Grand piano — modelled strings, melody & chords',melodic:true}
 ];
 function A(s){return s.split('').map(function(c){return c==='1'?1:0;});}
 var PRESETS=[
@@ -2807,7 +2812,8 @@ var PACK_TWEAKS={
   odi:{decMul:1.3,peakMul:0.95}, kirikire:{decMul:1.25,peakMul:0.9}, windhorn:{decMul:1.2,peakMul:0.9},
   guitar:{decMul:1.15,peakMul:0.9}, chant:{decMul:1.15,noiseMul:0.7}, ambience:{decMul:1.3,noiseMul:0.7},
   kengere:{decMul:1.3,peakMul:0.95}, ture:{decMul:1.25,peakMul:0.9}, pewere:{decMul:1.2,peakMul:0.9},
-  lobule:{decMul:1.35,peakMul:0.92}, oliko:{decMul:1.25,peakMul:0.9}, oluru:{decMul:1.3,peakMul:0.9}
+  lobule:{decMul:1.35,peakMul:0.92}, oliko:{decMul:1.25,peakMul:0.9}, oluru:{decMul:1.3,peakMul:0.9},
+  piano:{decMul:1.1,peakMul:0.92}
  },
  modern:{
   kick:{fMul:1.1,decMul:0.85,peakMul:1.05,noiseMul:1.3}, hand:{noiseMul:1.3,decMul:0.9}, log:{fMul:1.08,decMul:0.9},
@@ -2818,7 +2824,8 @@ var PACK_TWEAKS={
   odi:{decMul:0.9,peakMul:1.05}, kirikire:{decMul:0.9,peakMul:1.05}, windhorn:{decMul:0.95,peakMul:1.05},
   guitar:{decMul:0.9,peakMul:1.05}, chant:{decMul:0.9,noiseMul:1.4}, ambience:{decMul:0.9,noiseMul:1.2},
   kengere:{decMul:0.95,peakMul:1.05}, ture:{decMul:0.95,peakMul:1.05}, pewere:{decMul:0.9,peakMul:1.05},
-  lobule:{decMul:0.9,peakMul:1.05}, oliko:{decMul:0.9,peakMul:1.05}, oluru:{decMul:0.85,peakMul:1.05}
+  lobule:{decMul:0.9,peakMul:1.05}, oliko:{decMul:0.9,peakMul:1.05}, oluru:{decMul:0.85,peakMul:1.05},
+  piano:{decMul:1.05,peakMul:1.05}
  }
 };
 function pk(track){
@@ -3484,6 +3491,134 @@ function ksPlay(ctx,dest,t,track,freq,durSec,peak){
  var gn=ctx.createGain(); gn.gain.value=peak;
  src.connect(gn); gn.connect(dest); src.start(t);
 }
+
+/* ---------- Grand piano: modal string model ----------
+   A true piano voice, computed sample by sample in plain JS like
+   ksSamples/synthSamples, so the identical buffer plays live, in
+   OfflineAudioContext exports and stems, and in the backup JS
+   renderer (addPianoJs). Each note is a sum of inharmonic partials
+   f_n = n*f0*sqrt(1+B*n^2) (stiff strings stretch their overtones),
+   with a two-stage decay — a fast "prompt" fall into a quieter,
+   longer "aftersound" — that shortens as pitch rises, the way a
+   real soundboard behaves. Velocity lives INSIDE the synthesis:
+   a soft step is mostly fundamental (dark, felted), a hard step
+   excites the upper partials and the hammer thump, so accents
+   brighten instead of merely getting louder. Low partials get a
+   detuned second string (unison chorus). The gate is the damper:
+   with the pedal on, notes ring their full decay; with it off,
+   the damper falls at gate end with a soft felt noise. Pack
+   voicings: Roots = warm upright (dark, felt hammer, shorter),
+   Modern = bright grand (crisp hammer, longer ring, gentle low
+   cut so the log drum and sub keep the floor), Classic = neutral
+   grand. Cached per note/velocity-bucket/gate/pack, like the
+   strings and the synth. */
+var pianoState={pedal:true};
+var PIANO_VOICINGS={
+ classic:{bright:1.0,dec:1.0,hammer:0.10,hammerTone:0.45,detune:2.0,lowcut:0},
+ roots:{bright:1.35,dec:0.82,hammer:0.16,hammerTone:0.22,detune:3.2,lowcut:0},
+ modern:{bright:0.78,dec:1.18,hammer:0.09,hammerTone:0.62,detune:1.4,lowcut:70}
+};
+function pianoVoicing(){ return PIANO_VOICINGS[state.pack]||PIANO_VOICINGS.classic; }
+var pianoCache={}, pianoCacheCount=0;
+function pianoSamples(freq,vel,gateSec,sr,voicing){
+ freq=Math.max(28,Math.min(5200,freq||261.6));
+ vel=Math.max(0.05,Math.min(1,vel==null?0.8:vel));
+ gateSec=Math.max(0.06,Math.min(7,gateSec==null?6:gateSec));
+ var V=voicing||pianoVoicing();
+ var velBucket=Math.round(vel*8)/8;
+ var key=Math.round(freq*8)+'|'+velBucket+'|'+Math.round(gateSec*16)+'|'+sr+'|'+V.bright+','+V.dec+','+V.hammer+','+V.hammerTone+','+V.detune+','+V.lowcut;
+ if(pianoCache[key])return pianoCache[key];
+ if(pianoCacheCount>260){ pianoCache={}; pianoCacheCount=0; }
+ /* Natural ring: bass strings sing for seconds, the top octave
+    is gone in under one. The buffer ends at the damper (gate)
+    plus its release, or at the natural decay, whichever is first. */
+ var ringSec=Math.max(0.7,Math.min(5.2,3.1*Math.pow(220/freq,0.35)))*V.dec;
+ var damped=gateSec<ringSec-0.05;
+ var totalSec=damped?(gateSec+0.3):ringSec;
+ var len=Math.max(16,Math.floor(sr*totalSec));
+ var out=new Float32Array(len);
+ var B=3.5e-4*Math.pow(440/freq,0.7); /* inharmonicity, larger in the bass */
+ var brightCoef=(0.44-0.28*velBucket)*V.bright; /* soft=dark, hard=bright */
+ var seed=(Math.round(freq*7)%997)+29;
+ function rnd(){ seed=(seed*16807)%2147483647; return (seed/2147483647)*2-1; }
+ for(var k=1;k<=15;k++){
+  var fk=k*freq*Math.sqrt(1+B*k*k);
+  if(fk>12500)break;
+  var amp=Math.exp(-k*brightCoef)/Math.pow(k,0.55);
+  var tau=(2.6/(1+0.55*(k-1)))*Math.pow(220/freq,0.25)*V.dec;
+  var rP=Math.exp(-1/(sr*tau*0.32)), rA=Math.exp(-1/(sr*tau));
+  var strings=(k<=5)?2:1;
+  for(var si=0;si<strings;si++){
+   var det=(strings===2)?((si===0?-1:1)*V.detune):0;
+   var w=2*Math.PI*fk*Math.pow(2,det/1200)/sr;
+   var cw=Math.cos(w), sw=Math.sin(w);
+   var ph=rnd()*0.6, os=Math.sin(ph), oc=Math.cos(ph);
+   var eP=0.72, eA=0.28, a2=amp/strings;
+   for(var n=0;n<len;n++){
+    var env=eP+eA;
+    if(env<0.0004&&n>sr*0.05)break;
+    out[n]+=a2*env*os;
+    var ns=os*cw+oc*sw; oc=oc*cw-os*sw; os=ns;
+    eP*=rP; eA*=rA;
+   }
+  }
+ }
+ /* Hammer/felt thump at the attack: filtered noise, brighter and
+    louder the harder the key is struck. */
+ var hn=Math.min(len,Math.floor(0.018*sr)), lp=0;
+ for(var h=0;h<hn;h++){
+  var hx=rnd(); lp+=V.hammerTone*(hx-lp);
+  out[h]+=(hx-lp)*V.hammer*(0.35+0.65*velBucket)*Math.exp(-h/(0.004*sr));
+ }
+ /* Damper: when the gate ends before the natural ring, the felt
+    falls — a fast fade plus a soft damper noise. */
+ if(damped){
+  var g0=Math.floor(gateSec*sr), dlp=0;
+  for(var d=g0;d<len;d++){
+   var dt=(d-g0)/sr;
+   out[d]*=Math.exp(-dt/0.045);
+   var dx=rnd(); dlp+=0.25*(dx-dlp);
+   out[d]+=dlp*0.035*Math.exp(-dt/0.03);
+  }
+ }
+ /* Gentle low cut (Modern grand) so piano chords never fight the
+    log drum and sub for the floor. */
+ if(V.lowcut>0){
+  var aHP=1-Math.exp(-2*Math.PI*V.lowcut/sr), hpLp=0;
+  for(var m=0;m<len;m++){ hpLp+=aHP*(out[m]-hpLp); out[m]-=hpLp; }
+ }
+ /* Attack ramp, release fade, mild velocity loudness (the step
+    gain still applies on top), peak guard like the other voices. */
+ var peak=0, velAmp=0.34*(0.55+0.45*velBucket); /* headroom: velocity loudness survives, peak guard rarely engages */
+ for(var n2=0;n2<len;n2++){
+  var envA=Math.min(1,n2/(0.0015*sr));
+  var envR=Math.min(1,(len-n2)/(0.05*sr));
+  out[n2]*=envA*envR*velAmp;
+  var av=Math.abs(out[n2]); if(av>peak)peak=av;
+ }
+ if(peak>0.92){ var sc=0.92/peak; for(var n3=0;n3<len;n3++)out[n3]*=sc; }
+ pianoCache[key]=out; pianoCacheCount++;
+ return out;
+}
+function pianoPlay(ctx,dest,t,freq,vel,gateSec,peak){
+ var sr=ctx.sampleRate;
+ var smp=pianoSamples(freq,vel,gateSec,sr);
+ var buf=ctx.createBuffer(1,smp.length,sr);
+ buf.getChannelData(0).set(smp);
+ var src=ctx.createBufferSource(); src.buffer=buf;
+ var gn=ctx.createGain(); gn.gain.value=peak;
+ src.connect(gn); gn.connect(dest); src.start(t);
+}
+function pianoGate(P){ return pianoState.pedal?6:0.55*P.decMul; }
+function snapshotPiano(){ return {pedal:!!pianoState.pedal}; }
+function applyPianoSnapshot(s){
+ pianoState.pedal=(!s||typeof s!=='object'||typeof s.pedal!=='boolean')?true:!!s.pedal;
+ if(typeof syncPianoPedalUI==='function')syncPianoPedalUI();
+}
+function syncPianoPedalUI(){
+ var b=document.getElementById('pianoPedalBtn');
+ if(b){ b.textContent=pianoState.pedal?'Pedal: On':'Pedal: Off'; b.setAttribute('aria-pressed',pianoState.pedal?'true':'false'); }
+}
 function snapshotString(){
  function row(s){ return [s.bright,s.damp,s.tension,s.body,s.lfo]; }
  return {odi:row(stringState.odi),adungu:row(stringState.adungu)};
@@ -3786,6 +3921,15 @@ function playTrack(ctx,dest,t,track,step,vel){
       the pewere). */
    var udeg=rollDegFor('oluru',step,state.mel[(step+7)%16]||0); var uf=midiFreq(rootMidi()+12+scaleSemi(udeg))*P.fMul;
    tone(ctx,out,t,'sine',uf*0.97,uf,0.52*P.decMul,0.3*P.peakMul); tone(ctx,out,t,'sine',uf*2,null,0.22*P.decMul,0.05*P.peakMul); noise(ctx,out,t,0.24,'bandpass',2600*P.noiseMul,0.07*P.peakMul,0.24*P.decMul);
+ }
+ if(track==='piano'){
+   /* Grand piano: modal string model (pianoSamples), reading the
+      shared melody at the adungu's octave with no step-shift, so
+      it can double the harp or answer it. Step/roll velocity
+      drives brightness inside the synthesis; the pedal decides
+      whether the damper falls at the gate or the note rings out. */
+   var pndeg=rollDegFor('piano',step,state.mel[step%16]||0); var pnf=midiFreq(rootMidi()+12+scaleSemi(pndeg))*P.fMul;
+   pianoPlay(ctx,out,t,pnf,(vel!=null&&isFinite(vel)&&vel>0)?Math.min(1,vel):1,pianoGate(P),0.5*P.peakMul);
  }
  if(track.indexOf('user')===0 && typeof playUserSampleAt==='function'){
    /* User Custom slots: the producer's own recorded one-shot,
@@ -4751,6 +4895,13 @@ function jsRenderPlan(segments,noTag,vocalMix){
   var start=Math.floor(t0*sr);
   for(var i=0;i<smp.length&&(start+i)<len;i++){ mix[start+i]+=smp[i]*peak; }
  }
+ function addPianoJs(t0,f,vel,gateS,peak){
+  /* Grand piano in the backup renderer: the identical
+     pianoSamples() buffer as the live voice, mixed straight in. */
+  var smp=pianoSamples(f,vel,gateS,sr);
+  var start=Math.floor(t0*sr);
+  for(var i=0;i<smp.length&&(start+i)<len;i++){ mix[start+i]+=smp[i]*peak; }
+ }
  function playJS(track,step,t,sg,vel){
   var P=pk(track);
   if(vel!=null&&vel!==1&&isFinite(vel)&&vel>0){ P={fMul:P.fMul,decMul:P.decMul,noiseMul:P.noiseMul,peakMul:P.peakMul*vel}; }
@@ -4784,6 +4935,7 @@ function jsRenderPlan(segments,noTag,vocalMix){
   if(track==='lobule'){var lg2=Math.floor((step%16)/4);var lf3=midiFreq(rootMidi()+progSemis()[lg2])*P.fMul;addTone(t,'triangle',lf3,null,1.15*P.decMul,0.36*P.peakMul);addTone(t,'sine',lf3*2,null,0.7*P.decMul,0.09*P.peakMul);addTone(t,'square',lf3,null,0.5*P.decMul,0.045*P.peakMul);addNoise(t,'bandpass',430*P.noiseMul,0.5,0.13*P.peakMul,0.5*P.decMul);}
   if(track==='oliko'){var og2=Math.floor((step%16)/4);var of4=midiFreq(rootMidi()+12+progSemis()[og2]+7)*P.fMul;addTone(t,'sawtooth',of4,null,0.6*P.decMul,0.14*P.peakMul);addTone(t,'triangle',of4,null,0.62*P.decMul,0.24*P.peakMul);addTone(t,'sine',of4*2,null,0.3*P.decMul,0.06*P.peakMul);addNoise(t,'bandpass',1250*P.noiseMul,0.18,0.08*P.peakMul,0.18);}
   if(track==='oluru'){var udeg2=rollDegFor('oluru',step,sg.mel[(step+7)%16]||0,sg);var uf2=midiFreq(rootMidi()+12+scaleSemi(udeg2))*P.fMul;addTone(t,'sine',uf2*0.97,uf2,0.52*P.decMul,0.3*P.peakMul);addTone(t,'sine',uf2*2,null,0.22*P.decMul,0.05*P.peakMul);addNoise(t,'bandpass',2600*P.noiseMul,0.24,0.07*P.peakMul,0.24*P.decMul);}
+  if(track==='piano'){var pndeg2=rollDegFor('piano',step,sg.mel[step%16]||0,sg);var pnf2=midiFreq(rootMidi()+12+scaleSemi(pndeg2))*P.fMul;var pnvel=((vel!=null&&isFinite(vel)&&vel>0)?vel:1)*(_rn?(_rn.vel||1):1);addPianoJs(t,pnf2,Math.min(1,pnvel),pianoGate(P),0.5*P.peakMul);}
   if(track.indexOf('user')===0){ mixUserSampleJs(mix,sr,t,track,(vel!=null&&isFinite(vel)&&vel>0)?vel:1); }
  }
  /* Producer tag at the very start, before the beat drops */
@@ -5063,7 +5215,7 @@ function buildMidiFile(){
  var swing=parseInt(document.getElementById('swing').value,10)/100;
  function tickOf(absStep){ var s=absStep%16; return absStep*STEP + (s%2===1 ? Math.round(swing*STEP) : 0); }
  var root=rootMidi();
- var drumEv=[], adunguEv=[], kalimbaEv=[], bassEv=[], subEv=[], leadEv=[], padEv=[], odiEv=[], kiriEv=[], guitarEv=[], hornEv=[], chantEv=[], tureEv=[], pewereEv=[], lobuleEv=[], olikoEv=[], oluruEv=[];
+ var drumEv=[], adunguEv=[], kalimbaEv=[], bassEv=[], subEv=[], leadEv=[], padEv=[], odiEv=[], kiriEv=[], guitarEv=[], hornEv=[], chantEv=[], tureEv=[], pewereEv=[], lobuleEv=[], olikoEv=[], oluruEv=[], synthEv=[], pianoEv=[];
  function pushNote(list,tick,chan,note,vel,dur){
   /* Tuning travels into the MIDI file as a pitch-bend just ahead of
      each pitched note (drums on channel 10 stay clean): the A4
@@ -5102,13 +5254,13 @@ function buildMidiFile(){
    }else if(tr.id==='windhorn'){
     pushNote(hornEv,tk,10,midiClampNote(root+12+progSemis()[Math.floor(s/4)]),V(86),STEP*3);
    }else if(tr.id==='ture'){
-    pushNote(tureEv,tk,12,midiClampNote(root+12+progSemis()[Math.floor(s/4)]),V(88),STEP*3);
+    pushNote(tureEv,tk,10,midiClampNote(root+12+progSemis()[Math.floor(s/4)]),V(88),STEP*3);
    }else if(tr.id==='pewere'){
     pushNote(pewereEv,tk,13,midiClampNote(root+24+scaleSemi(rollDegFor('pewere',s,state.mel[(s+5)%16]||0))),V(90),Math.round(STEP*_rlen));
    }else if(tr.id==='lobule'){
     pushNote(lobuleEv,tk,14,midiClampNote(root+progSemis()[Math.floor(s/4)]),V(92),STEP*4);
    }else if(tr.id==='oliko'){
-    pushNote(olikoEv,tk,15,midiClampNote(root+12+progSemis()[Math.floor(s/4)]+7),V(86),STEP*2);
+    pushNote(olikoEv,tk,10,midiClampNote(root+12+progSemis()[Math.floor(s/4)]+7),V(86),STEP*2);
    }else if(tr.id==='oluru'){
     pushNote(oluruEv,tk,13,midiClampNote(root+12+scaleSemi(rollDegFor('oluru',s,state.mel[(s+7)%16]||0))),V(88),Math.round(STEP*_rlen));
    }else if(tr.id==='chant'){
@@ -5117,6 +5269,15 @@ function buildMidiFile(){
     var pgm=Math.floor(s/4), psm=_rn?scaleSemi(_rn.deg||0):progSemis()[pgm], pqm=qualsFor(state.scale,state.prog)[pgm];
     var ptm=(pqm==='maj')?4:3, pfm=(pqm==='dim')?6:7;
     padVoicingFor(pqm).forEach(function(iv){ pushNote(padEv,tk,5,midiClampNote(root+psm+iv),V(72),Math.round(STEP*4*_rlen)); });
+   }else if(tr.id==='synth'){
+    /* Madi Synth row: exports on channel 13 (index 12), freed by
+       merging the ture onto the windhorn channel — synth melodies
+       (like an FM-bell piano line) now survive into a DAW. */
+    pushNote(synthEv,tk,12,midiClampNote(root+12+scaleSemi(rollDegFor('synth',s,state.mel[s]||0))),V(90),Math.round(STEP*2*_rlen));
+   }else if(tr.id==='piano'){
+    /* Grand piano: channel 16 (index 15), program 0. Notes ring
+       longer than a step; pedal state travels as CC64 below. */
+    pushNote(pianoEv,tk,15,midiClampNote(root+12+scaleSemi(rollDegFor('piano',s,state.mel[s]||0))),V(94),Math.round(STEP*(pianoState.pedal?4:2)*_rlen));
    }else if(tr.id==='agogo'){
     pushNote(drumEv,tk,9,(s%2===0)?67:68,V(100),STEP/2);
    }else if(MIDI_DRUM_NOTES[tr.id]!=null){
@@ -5125,7 +5286,8 @@ function buildMidiFile(){
   });
  }
  function byTick(x,y){ return x.tick-y.tick; }
- drumEv.sort(byTick); adunguEv.sort(byTick); kalimbaEv.sort(byTick); bassEv.sort(byTick); subEv.sort(byTick); leadEv.sort(byTick); padEv.sort(byTick); odiEv.sort(byTick); kiriEv.sort(byTick); guitarEv.sort(byTick); hornEv.sort(byTick); chantEv.sort(byTick); tureEv.sort(byTick); pewereEv.sort(byTick); lobuleEv.sort(byTick); olikoEv.sort(byTick); oluruEv.sort(byTick);
+ if(pianoEv.length&&pianoState.pedal){ pianoEv.push({tick:0,bytes:[0xBF,64,127]}); pianoEv.push({tick:totalSteps*STEP,bytes:[0xBF,64,0]}); }
+ drumEv.sort(byTick); adunguEv.sort(byTick); kalimbaEv.sort(byTick); bassEv.sort(byTick); subEv.sort(byTick); leadEv.sort(byTick); padEv.sort(byTick); odiEv.sort(byTick); kiriEv.sort(byTick); guitarEv.sort(byTick); hornEv.sort(byTick); chantEv.sort(byTick); tureEv.sort(byTick); pewereEv.sort(byTick); lobuleEv.sort(byTick); olikoEv.sort(byTick); oluruEv.sort(byTick); synthEv.sort(byTick); pianoEv.sort(byTick);
  var beatTitle=(document.getElementById('beatName').value||'My Madi Beat').trim()||'My Madi Beat';
  var tempoUs=Math.round(60000000/state.bpm);
  var conductor=[
@@ -5145,11 +5307,13 @@ function buildMidiFile(){
  if(guitarEv.length)tracks.push(midiTrackChunk([{tick:0,bytes:[0xC8,27]}].concat(guitarEv),'Soukous Guitar'));
  if(hornEv.length)tracks.push(midiTrackChunk([{tick:0,bytes:[0xCA,60]}].concat(hornEv),'Wind Horn'));
  if(chantEv.length)tracks.push(midiTrackChunk([{tick:0,bytes:[0xCB,52]}].concat(chantEv),'Chant and Breath'));
- if(tureEv.length)tracks.push(midiTrackChunk([{tick:0,bytes:[0xCC,60]}].concat(tureEv),'Ture Trumpet'));
+ if(tureEv.length)tracks.push(midiTrackChunk([{tick:0,bytes:[0xCA,60]}].concat(tureEv),'Ture Trumpet'));
  if(pewereEv.length)tracks.push(midiTrackChunk([{tick:0,bytes:[0xCD,73]}].concat(pewereEv),'Pewere Flute'));
  if(lobuleEv.length)tracks.push(midiTrackChunk([{tick:0,bytes:[0xCE,58]}].concat(lobuleEv),'Lobule Trumpet'));
- if(olikoEv.length)tracks.push(midiTrackChunk([{tick:0,bytes:[0xCF,60]}].concat(olikoEv),'Oliko Horn'));
+ if(olikoEv.length)tracks.push(midiTrackChunk([{tick:0,bytes:[0xCA,60]}].concat(olikoEv),'Oliko Horn'));
  if(oluruEv.length)tracks.push(midiTrackChunk([{tick:0,bytes:[0xCD,75]}].concat(oluruEv),'Oluru Flute'));
+ if(synthEv.length)tracks.push(midiTrackChunk([{tick:0,bytes:[0xCC,81]}].concat(synthEv),'Madi Synth'));
+ if(pianoEv.length)tracks.push(midiTrackChunk([{tick:0,bytes:[0xCF,0]}].concat(pianoEv),'Piano'));
  var ntrk=tracks.length;
  var bytes=[0x4D,0x54,0x68,0x64,0,0,0,6,0,1,(ntrk>>>8)&0xFF,ntrk&0xFF,(PPQ>>>8)&0xFF,PPQ&0xFF];
  tracks.forEach(function(t){ bytes=bytes.concat(t); });
@@ -5168,7 +5332,7 @@ if(exportMidiBtn)exportMidiBtn.addEventListener('click',function(){
   var url=URL.createObjectURL(blob);
   var a=document.createElement('a'); a.href=url; a.download=name+'.mid'; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function(){URL.revokeObjectURL(url);},60000);
-  status.textContent='Downloaded '+name+'.mid — '+bars+' bars at '+state.bpm+' BPM, '+built.trackCount+' tracks (drums on channel 10, adungu, kalimba, bass, sub bass, lead synth, warm pad, o’di lyre, kirikire, soukous guitar, wind horn, ture trumpet, pewere flute, lobule trumpet, oliko horn, oluru flute and chant as notes and chords, with the kengere on the drum track, in your key and scale, with your velocity accents written into the note velocities). Open it in BandLab or FL Studio Mobile and put your own sounds on each track.';
+  status.textContent='Downloaded '+name+'.mid — '+bars+' bars at '+state.bpm+' BPM, '+built.trackCount+' tracks (drums on channel 10, adungu, kalimba, bass, sub bass, lead synth, warm pad, o’di lyre, kirikire, soukous guitar, wind horn, ture trumpet, pewere flute, lobule trumpet, oliko horn, oluru flute, madi synth, grand piano and chant as notes and chords, with the kengere on the drum track, in your key and scale, with your velocity accents written into the note velocities). Open it in BandLab or FL Studio Mobile and put your own sounds on each track.';
   toast('MIDI downloaded');
  }catch(e){
   status.textContent='MIDI download failed in this browser — please try again.';
@@ -5258,11 +5422,12 @@ initMidi();
 var pianoInst='adungu';
 var pianoRec=false;
 var pianoRecCount=0;
-var PIANO_ACCENTS={adungu:'#8a5aa8',kalimba:'#1f7a8c',lead:'#d6336c',pad:'#b7791f',subbass:'#1b3a6b',talkdrum:'#4e7a3a',odi:'#a05a2c',kirikire:'#7c4a12'};
-var PIANO_NAMES={adungu:'Adungu Harp',kalimba:'Kalimba',lead:'Lead Synth',pad:'Warm Pad',subbass:'Sub Bass',talkdrum:'Talking Drum',odi:'O’di Lyre',kirikire:'Kirikire Fiddle'};
+var PIANO_ACCENTS={adungu:'#8a5aa8',kalimba:'#1f7a8c',lead:'#d6336c',pad:'#b7791f',subbass:'#1b3a6b',talkdrum:'#4e7a3a',odi:'#a05a2c',kirikire:'#7c4a12',piano:'#8b93a7'};
+var PIANO_NAMES={adungu:'Adungu Harp',kalimba:'Kalimba',lead:'Lead Synth',pad:'Warm Pad',subbass:'Sub Bass',talkdrum:'Talking Drum',odi:'O’di Lyre',kirikire:'Kirikire Fiddle',piano:'Piano'};
 var pianoStatusEl=document.getElementById('pianoStatus');
 var pianoRecBtn=document.getElementById('pianoRecBtn');
 function pianoOctave(){
+ if(pianoInst==='piano')return 12;
  if(pianoInst==='kalimba'||pianoInst==='lead')return 24;
  if(pianoInst==='subbass')return -12;
  if(pianoInst==='pad')return 0;
@@ -5276,7 +5441,10 @@ function playPianoNote(deg){
  var t=audioCtx.currentTime+0.01;
  var f=pianoFreq(deg);
  var P=pk(pianoInst);
- if(pianoInst==='kalimba'){
+ if(pianoInst==='piano'){
+  /* The on-screen piano, sounding like one at last. */
+  pianoPlay(audioCtx,filterNode,t,f,0.85,pianoGate(P),0.5*P.peakMul);
+ }else if(pianoInst==='kalimba'){
   tone(audioCtx,filterNode,t,'sine',f,null,0.28*P.decMul,0.4*P.peakMul);
   tone(audioCtx,filterNode,t,'triangle',f*3,null,0.08,0.08*P.peakMul);
  }else if(pianoInst==='lead'){
@@ -5326,7 +5494,7 @@ function recordPianoNote(deg){
  if(pianoInst==='kalimba'){
   state.mel[(step+3)%16]=deg;
   state.pattern.kalimba[step]=1;
- }else if(pianoInst==='adungu'||pianoInst==='lead'||pianoInst==='odi'||pianoInst==='kirikire'){
+ }else if(pianoInst==='adungu'||pianoInst==='lead'||pianoInst==='odi'||pianoInst==='kirikire'||pianoInst==='piano'){
   state.mel[step]=deg;
   state.pattern[pianoInst][step]=1;
  }else if(pianoInst==='talkdrum'){
@@ -5379,7 +5547,7 @@ function renderPiano(){
   })(deg);
  }
 }
-var PIANO_BTN_IDS={adungu:'pianoInstAdungu',kalimba:'pianoInstKalimba',lead:'pianoInstLead',pad:'pianoInstPad',subbass:'pianoInstSub',talkdrum:'pianoInstTalk',odi:'pianoInstOdi',kirikire:'pianoInstKiri'};
+var PIANO_BTN_IDS={adungu:'pianoInstAdungu',kalimba:'pianoInstKalimba',lead:'pianoInstLead',pad:'pianoInstPad',subbass:'pianoInstSub',talkdrum:'pianoInstTalk',odi:'pianoInstOdi',kirikire:'pianoInstKiri',piano:'pianoInstPiano'};
 function setPianoInst(inst){
  pianoInst=inst;
  for(var k in PIANO_BTN_IDS){ var el=document.getElementById(PIANO_BTN_IDS[k]); if(el)el.classList.toggle('active',k===inst); }
@@ -5414,6 +5582,13 @@ if(pianoClearBtn)pianoClearBtn.addEventListener('click',function(){
  if(pianoStatusEl)pianoStatusEl.textContent='Cleared the '+PIANO_NAMES[pianoInst]+' steps — ready to record a fresh melody from the top.';
  toast(PIANO_NAMES[pianoInst]+' melody cleared — record a new one');
 });
+var pianoPedalBtn=document.getElementById('pianoPedalBtn');
+if(pianoPedalBtn)pianoPedalBtn.addEventListener('click',function(){
+ pianoState.pedal=!pianoState.pedal;
+ syncPianoPedalUI();
+ toast(pianoState.pedal?'Piano pedal on — notes ring out':'Piano pedal off — the damper falls at each note’s end');
+});
+syncPianoPedalUI();
 renderPiano();
 /* ---------- Ma'ditii lore cards ----------
    A small (i) on every sequencer row and every groove card opens the
@@ -5447,7 +5622,8 @@ var TRACK_LORE={
  pewere:{mad:'Pewere',region:'Mure festival grounds',role:'The bright flute of the winds bank — quick, sparkling calls an octave up that answer the melody line and set the circle alight at festival celebrations.'},
  lobule:{mad:'Lobule',region:'Mure festival grounds',role:'The second wooden trumpet of the winds bank, and the ture’s deeper partner — a long, hollow, low ceremonial voice that answers the ture an octave below and grounds the dance. It was folded into the ture’s sound for too long; here it speaks with its own row, its own steps and its own name.'},
  oliko:{mad:'Oliko',region:'Mure festival grounds',role:'The warm mid-register horn of the winds bank — it answers the trumpets on the fifth of the chord, the call-and-response voice built to carry across a festival ground. Distinct from both flutes: shorter, rounder and reedier than a ture call.'},
- oluru:{mad:'Oluru',region:'Mure festival grounds · storytelling fires',role:'The soft flute of the winds bank — a breathy, low line that glides into its notes and weaves under the pewere’s sparkle, as much at home by a storytelling fire as on the dance ground.'}
+ oluru:{mad:'Oluru',region:'Mure festival grounds · storytelling fires',role:'The soft flute of the winds bank — a breathy, low line that glides into its notes and weaves under the pewere’s sparkle, as much at home by a storytelling fire as on the dance ground.'},
+ piano:{mad:'Piano',region:'Church, school & studio — now Ma’di fusion',role:'The grand piano joins the circle: modelled strings with a hammer’s touch, soft steps felted and dark, hard steps bright. It answers the adungu from the middle of the mix — a warm upright in the Roots pack, a bright grand in Madi Modern — and the on-screen piano can finally sound like one.'}
 };
 var GROOVE_LORE={
  moyo:'A village-roots groove in the Moyo style — log drum and hand drum lead, the adungu answers. The home sound of this studio.',
@@ -6202,6 +6378,7 @@ function applyBeatData(beat){
  if(beat.str&&typeof applyStringSnapshot==='function')applyStringSnapshot(beat.str);
  if(beat.stage&&typeof applyStageSnapshot==='function')applyStageSnapshot(beat.stage);
  if(beat.synth&&typeof applySynthSnapshot==='function')applySynthSnapshot(beat.synth);
+ if(typeof applyPianoSnapshot==='function')applyPianoSnapshot(beat.piano);
  if(beat.auto&&typeof applyAutoSnapshot==='function')applyAutoSnapshot(beat.auto);
  if(typeof beat.padInv==='number'&&typeof setPadInv==='function')setPadInv(beat.padInv);
  if(typeof beat.sus==='boolean'&&typeof setMoodSus==='function')setMoodSus(beat.sus);
@@ -6290,6 +6467,7 @@ function snapshotBeat(name){
   str:(typeof snapshotString==='function')?snapshotString():null,
   stage:(typeof snapshotStage==='function')?snapshotStage():null,
   synth:(typeof snapshotSynth==='function')?snapshotSynth():null,
+  piano:(typeof snapshotPiano==='function')?snapshotPiano():null,
   auto:(typeof snapshotAuto==='function')?snapshotAuto():null,
   spoken:(typeof spokenState!=='undefined')?{on:!!spokenState.on,amt:spokenState.amount}:null,
   arrangement:serializeArrangement(),
@@ -6345,7 +6523,7 @@ function encodeBeatForShare(beat){
   fx:[(beat.fx&&beat.fx.reverbOn)?1:0,(beat.fx&&beat.fx.reverbAmt!=null)?beat.fx.reverbAmt:35,(beat.fx&&beat.fx.reverbRoom)||'medium',(beat.fx&&beat.fx.delayOn)?1:0,(beat.fx&&beat.fx.delayTime!=null)?beat.fx.delayTime:280,(beat.fx&&beat.fx.delayFb!=null)?beat.fx.delayFb:35,(beat.fx&&beat.fx.delayMix!=null)?beat.fx.delayMix:25,(beat.fx&&beat.fx.filterOn)?1:0,(beat.fx&&beat.fx.filterCutoff!=null)?beat.fx.filterCutoff:6500,(beat.fx&&beat.fx.filterReso!=null)?beat.fx.filterReso:4.1,(beat.fx&&beat.fx.tapeOn)?1:0,(beat.fx&&beat.fx.tapeAmt!=null)?beat.fx.tapeAmt:35,(beat.fx&&beat.fx.sweepOn)?1:0,(beat.fx&&beat.fx.sweep!=null)?beat.fx.sweep:0],
   tn:beat.tune?[beat.tune.a4].concat(beat.tune.micro||[]):[440,0,0,0,0,0,0,0,0,0,0,0,0], spk:beat.spoken?[beat.spoken.on?1:0,beat.spoken.amt]:[0,60], pv:beat.padInv||0, su:beat.sus?1:0, st:beat.str?[beat.str.odi,beat.str.adungu]:null,
   rl:beat.roll||{}, sp:beat.scape?[ (beat.scape.on?1:0), beat.scape.scene||'nile', beat.scape.vol!=null?beat.scape.vol:45, beat.scape.auto===false?0:1 ]:null, mp:(beat.mpc||[]), ln:beat.lane||null,
-  sg:beat.stage||null, sy:beat.synth||null, au:beat.auto||null,
+  sg:beat.stage||null, sy:beat.synth||null, au:beat.auto||null, pn:[(beat.piano&&beat.piano.pedal===false)?0:1],
   arr:(beat.arrangement||[]).map(function(s){return [s.type,s.bars,s.groove,s.bpm,s.energy];}),
   ly:(typeof beat.lyrics==='string'?beat.lyrics.slice(0,12000):'')
  };
@@ -6406,6 +6584,7 @@ function decodeSharedBeat(str){
   lane:(p.ln&&typeof p.ln==='object')?p.ln:null,
   stage:(p.sg&&typeof p.sg==='object')?p.sg:undefined,
   synth:(p.sy&&typeof p.sy==='object')?p.sy:undefined,
+  piano:(Array.isArray(p.pn)&&p.pn.length>=1)?{pedal:p.pn[0]!==0}:undefined,
   auto:(p.au&&typeof p.au==='object')?p.au:undefined,
   arrangement:arrangement,
   lyrics:(typeof p.ly==='string'?p.ly.slice(0,12000):undefined)
@@ -7229,7 +7408,7 @@ var ARR_TYPES=['Intro','Verse','Chorus','Bridge','Outro'];
 var ARR_TYPE_COLORS={Intro:'#d9920d',Verse:'#147a6e','Pre-Chorus':'#d96c33',Chorus:'#c2491d',Bridge:'#8a5aa8','Dance Break':'#b83a6e',Outro:'#5f6f2a'};
 var ARR_BAR_OPTIONS=[1,2,4,6,8,12,16];
 var DRUM_TRACKS={kick:1,hand:1,log:1,snare:1,shaker:1,hat:1,clave:1,agogo:1,talkdrum:1,odi:1,windhorn:1,chant:1,ambience:1,guitar:1,kengere:1,ture:1,pewere:1,lobule:1,oliko:1,oluru:1};
-var SPARSE_TRACKS={kick:1,snare:1,shaker:1,bass:1,subbass:1,pad:1,odi:1,ambience:1,windhorn:1,kirikire:1,kengere:1,ture:1,lobule:1,oluru:1};
+var SPARSE_TRACKS={kick:1,snare:1,shaker:1,bass:1,subbass:1,pad:1,odi:1,ambience:1,windhorn:1,kirikire:1,kengere:1,ture:1,lobule:1,oluru:1,piano:1};
 function energyAllows(energy,trackId){
  if(energy==='drums')return !!DRUM_TRACKS[trackId];
  if(energy==='sparse')return !!SPARSE_TRACKS[trackId];
@@ -11244,7 +11423,7 @@ if(synthToSeqBtn)synthToSeqBtn.addEventListener('click',function(){
    without quietly changing levels. Defaults mirror the real
    circle: kengere at the centre, mgbiri bells wide (alternating
    left/right per step while shimmer is on), horns at the back. */
-var STAGE_DEFAULTS={kengere:[0,8],subbass:[0,14],kick:[0,22],bass:[0,28],snare:[-14,34],hand:[-26,44],log:[26,44],talkdrum:[-44,50],odi:[-30,48],adungu:[-36,56],synth:[-12,52],kalimba:[38,58],guitar:[48,58],kirikire:[30,64],clave:[-58,68],agogo:[54,72],shaker:[68,78],hat:[102,84],chant:[-68,74],lead:[14,48],pad:[178,72],windhorn:[-172,82],ture:[168,84],lobule:[-158,86],oliko:[142,80],pewere:[118,78],oluru:[-118,76],ambience:[0,96]};
+var STAGE_DEFAULTS={kengere:[0,8],subbass:[0,14],kick:[0,22],bass:[0,28],snare:[-14,34],hand:[-26,44],log:[26,44],talkdrum:[-44,50],odi:[-30,48],adungu:[-36,56],synth:[-12,52],kalimba:[38,58],guitar:[48,58],kirikire:[30,64],clave:[-58,68],agogo:[54,72],shaker:[68,78],hat:[102,84],chant:[-68,74],lead:[14,48],pad:[178,72],windhorn:[-172,82],ture:[168,84],lobule:[-158,86],oliko:[142,80],pewere:[118,78],oluru:[-118,76],ambience:[0,96],piano:[-20,45]};
 var stageState={on:true,shimmer:true,pos:{}};
 function stageResetPos(){ stageState.pos={}; for(var k in STAGE_DEFAULTS)stageState.pos[k]=STAGE_DEFAULTS[k].slice(); }
 stageResetPos();
