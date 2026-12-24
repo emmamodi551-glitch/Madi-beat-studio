@@ -9195,20 +9195,22 @@ function buildGeneratedLyrics(){
  var bridgeLines=lyricsPickN(rng,theme.bridgeCalls,6)
   .concat(lyricsPickN(rng,theme.bridgeClose,1)[0]);
  var outro=lyricsFillAll(lyricsPickN(rng,theme.outros,1)[0],ctx);
+ /* Afrobeat format: spoken intro, verse, pre-chorus, hook chorus
+    repeated, a DIFFERENT second verse, pre-chorus, chorus, bridge
+    call-and-response, dance break, final chorus, outro. Only the
+    chorus repeats — every verse is written fresh. */
  var sections=[
-  ['[Intro]',lyricsFillAll(theme.intros[introIdx],ctx)],
-  ['[Verse 1]',verseLines(0)],
-  ['[Pre-Chorus]',preLines(0)],
-  ['[Chorus]',chorus],
-  ['[Verse 2]',verseLines(4)],
-  ['[Verse 3]',verseLines(8)],
-  ['[Pre-Chorus 2]',preLines(2)],
-  ['[Chorus]',chorus],
-  ['[Verse 4]',verseLines(12)],
-  ['[Bridge]',lyricsFillAll(bridgeLines,ctx)],
-  ['[Dance Break]',lyricsFillAll(danceLines,ctx)],
-  ['[Final Chorus]',finalChorus],
-  ['[Outro]',outro]
+  ['[Intro — spoken over the beat]',lyricsFillAll(theme.intros[introIdx],ctx)],
+  ['[Verse 1 — sing]',verseLines(0)],
+  ['[Pre-Chorus — build up]',preLines(0)],
+  ['[Chorus / Hook — repeat x2]',chorus.concat(chorus)],
+  ['[Verse 2 — new words, sing]',verseLines(4)],
+  ['[Pre-Chorus 2 — build up]',preLines(2)],
+  ['[Chorus / Hook — repeat x2]',chorus.concat(chorus)],
+  ['[Bridge — call and response]',lyricsFillAll(bridgeLines,ctx)],
+  ['[Dance Break — chant]',lyricsFillAll(danceLines,ctx)],
+  ['[Final Chorus / Hook — repeat x2, bigger]',finalChorus.concat(finalChorus)],
+  ['[Outro — spoken, fade out]',outro]
  ];
  var out=[], lineCount=0;
  sections.forEach(function(sec,idx){
