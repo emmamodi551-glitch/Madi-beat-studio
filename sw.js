@@ -10,7 +10,7 @@
    they rarely change and speed matters. Everything the producer
    saves (beats, takes, samples) already lives in the browser's own
    storage on the device, untouched by this worker. */
-var CACHE = 'madi-beat-studio-v4';
+var CACHE = 'madi-beat-studio-v5';
 var SHELL = [
   '../index.html',
   './manifest.json',

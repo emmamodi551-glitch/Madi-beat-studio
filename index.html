@@ -20,7 +20,7 @@
 :root{
   --bg:#fdf6ea; --bg2:#f7ead2; --surface:#fffdf8; --surface2:#fff6e6; --ink:#1d150c; --muted:#6f5d49; --line:#e7d5b8;
   --terra:#c2491d; --terra2:#9e3512; --ochre:#d9920d; --olive:#5f6f2a; --teal:#147a6e; --brown:#7a4a21;
-  --kick:#c2491d; --hand:#d97706; --clave:#ca8a04; --agogo:#64748b; --log:#7a4a21; --snare:#b83a5e; --shaker:#5f6f2a; --hat:#147a6e; --adungu:#8a5aa8; --kalimba:#1f7a8c; --bass:#2456a6; --subbass:#1b3a6b; --lead:#d6336c; --pad:#b7791f; --talk:#4e7a3a; --odi:#a05a2c; --kirikire:#7c4a12; --windhorn:#b45309; --guitar:#0e7490; --chant:#9d2c4a; --ambience:#2f6f4f; --kengere:#5e2f1c; --ture:#c96a1e; --pewere:#2f7d5f; --lobule:#9a3412; --oliko:#4d7c0f; --oluru:#0891b2; --piano:#8b93a7; --bass808:#c2410c;
+  --kick:#c2491d; --hand:#d97706; --clave:#ca8a04; --agogo:#64748b; --log:#7a4a21; --snare:#b83a5e; --shaker:#5f6f2a; --hat:#147a6e; --adungu:#8a5aa8; --kalimba:#1f7a8c; --bass:#2456a6; --subbass:#1b3a6b; --lead:#d6336c; --pad:#b7791f; --talk:#4e7a3a; --odi:#a05a2c; --kirikire:#7c4a12; --windhorn:#b45309; --guitar:#0e7490; --chant:#9d2c4a; --ambience:#2f6f4f; --kengere:#5e2f1c; --ture:#c96a1e; --pewere:#2f7d5f; --lobule:#9a3412; --oliko:#4d7c0f; --oluru:#0891b2; --piano:#8b93a7; --bass808:#c2410c; --congas:#92400e; --tambourine:#eab308; --traphats:#0284c7;
   --radius:18px; --shadow:0 10px 30px rgba(80,45,10,.10);
 }
 @media (prefers-color-scheme: dark){
@@ -191,6 +191,9 @@ canvas#viz{width:100%;height:54px;display:block;background:#1d150c;border-radius
 .step.on[data-track="oluru"]{background:var(--oluru);border-color:var(--oluru)}
 .step.on[data-track="piano"]{background:var(--piano);border-color:var(--piano)}
 .step.on[data-track="bass808"]{background:var(--bass808);border-color:var(--bass808)}
+.step.on[data-track="congas"]{background:var(--congas);border-color:var(--congas)}
+.step.on[data-track="tambourine"]{background:var(--tambourine);border-color:var(--tambourine)}
+.step.on[data-track="traphats"]{background:var(--traphats);border-color:var(--traphats)}
 .step.now{box-shadow:inset 0 0 0 2px var(--ink), 0 0 0 2px var(--surface);transform:scale(1.06)}
 /* Lore cards (Ma’ditii instrument & dance lore) */
 .lore-btn{width:30px;height:30px;min-height:30px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--terra);font-weight:800;font-style:italic;font-family:Georgia,serif;font-size:.92rem;line-height:1;cursor:pointer;flex:none;padding:0;display:inline-flex;align-items:center;justify-content:center}
@@ -786,10 +789,10 @@ html.unlocked #passGate{display:none}
       <p class="eyebrow">Sudan · Uganda · South Sudan</p>
       <h1>Madi Beat <span>Studio</span></h1>
       <p class="lede">Make your own Madi fusion instrumental — the way the Flyer Studio makes a flyer. Pick a hometown groove, tap the drums, harp and bass into a 16-step loop, play it, then download it as a WAV to sing or rap over.</p>
-      <div class="flags"><span class="flag">🥁 Hand &amp; log drums</span><span class="flag">Adungu harp</span><span class="flag">Kalimba &amp; shaker</span><span class="flag">Modern bass &amp; hats</span><span class="flag">Clave &amp; agogo bell</span><span class="flag">Sub bass &amp; lead synth</span><span class="flag">Warm pad &amp; talking drum</span><span class="flag">O’di bowl lyre</span><span class="flag">Kirikire fiddle</span><span class="flag">Ma’di Winds &amp; Horns bank</span><span class="flag">Soukous guitar</span><span class="flag">Chant &amp; breath</span><span class="flag">River &amp; market air</span><span class="flag">Kengere ceremonial drum</span><span class="flag">Ture trumpet</span><span class="flag">Lobule trumpet</span><span class="flag">Pewere flute</span><span class="flag">Oliko horn</span><span class="flag">Oluru flute</span><span class="flag">Grand piano</span><span class="flag">808 bass</span></div>
+      <div class="flags"><span class="flag">🥁 Hand &amp; log drums</span><span class="flag">Adungu harp</span><span class="flag">Kalimba &amp; shaker</span><span class="flag">Modern bass &amp; hats</span><span class="flag">Clave &amp; agogo bell</span><span class="flag">Sub bass &amp; lead synth</span><span class="flag">Warm pad &amp; talking drum</span><span class="flag">O’di bowl lyre</span><span class="flag">Kirikire fiddle</span><span class="flag">Ma’di Winds &amp; Horns bank</span><span class="flag">Soukous guitar</span><span class="flag">Chant &amp; breath</span><span class="flag">River &amp; market air</span><span class="flag">Kengere ceremonial drum</span><span class="flag">Ture trumpet</span><span class="flag">Lobule trumpet</span><span class="flag">Pewere flute</span><span class="flag">Oliko horn</span><span class="flag">Oluru flute</span><span class="flag">Grand piano</span><span class="flag">808 bass</span><span class="flag">Congas</span><span class="flag">Tambourine</span><span class="flag">Trap hats</span></div>
       <div class="stats">
         <div class="stat"><b>30</b><span>Starter grooves</span></div>
-        <div class="stat"><b>30</b><span>Instruments</span></div>
+        <div class="stat"><b>33</b><span>Instruments</span></div>
         <div class="stat"><b>16</b><span>Steps per loop</span></div>
       </div>
     </div>
@@ -982,7 +985,7 @@ html.unlocked #passGate{display:none}
           <h3>Compressor</h3>
           <span class="switch" style="margin-left:auto"><input type="checkbox" id="mstCompToggle" checked aria-label="Mastering compressor on or off" /><span class="track" aria-hidden="true"></span></span>
         </div>
-        <p class="fx-desc">Glue compression that holds the 30 instruments together and evens out the groove before the limiter.</p>
+        <p class="fx-desc">Glue compression that holds the 33 instruments together and evens out the groove before the limiter.</p>
         <div class="control"><label for="mstCompAmt">Drive <output id="mstCompAmtOut">30%</output></label><input id="mstCompAmt" type="range" min="0" max="100" step="1" value="30" /></div>
         <p class="fx-status" id="mstCompStatus">Threshold −13 dB · ratio 3.4:1.</p>
       </div>
@@ -1194,7 +1197,7 @@ html.unlocked #passGate{display:none}
   <!-- REGIONAL SOUNDSCAPE & FOLEY LAYER -->
   <section class="card" aria-label="Regional soundscape and foley layer">
     <h2>Soundscape — the land under the beat</h2>
-    <p class="sub">A dedicated ambient channel, separate from the 30 instruments: the place itself, breathing underneath your groove. <strong>Nile river water</strong> for the Laropi Ferry and Nimule nights, <strong>morning birds</strong> for Pageri Dawn and Opari Sunrise, <strong>marketplace chatter</strong> for Kajo-Keji Market, and <strong>evening fire crackle</strong> for o’di storytelling. The studio suggests the right scene for each groove — it never forces one: grooves with no natural scene get none, and the channel is yours to switch off. When it is on, the soundscape is carried into WAV and MP3 beat exports at the level you set.</p>
+    <p class="sub">A dedicated ambient channel, separate from the 33 instruments: the place itself, breathing underneath your groove. <strong>Nile river water</strong> for the Laropi Ferry and Nimule nights, <strong>morning birds</strong> for Pageri Dawn and Opari Sunrise, <strong>marketplace chatter</strong> for Kajo-Keji Market, and <strong>evening fire crackle</strong> for o’di storytelling. The studio suggests the right scene for each groove — it never forces one: grooves with no natural scene get none, and the channel is yours to switch off. When it is on, the soundscape is carried into WAV and MP3 beat exports at the level you set.</p>
     <div class="scape-suggest" id="scapeSuggest" hidden>
       <p id="scapeSuggestText"></p>
       <button id="scapeSuggestBtn" class="btn btn-dark" type="button">Use suggested scene</button>
@@ -2334,6 +2337,9 @@ Till the drums fade away, make we dance, make we turn</textarea>
       <article><h3>Oluru flute</h3><p>A soft, breathy flute that weaves a low, gentle line under the pewere’s sparkle — the quiet voice of the winds bank, heard at storytelling fires as much as at dances.</p></article>
       <article><h3>Grand piano</h3><p>A true piano voice, modelled string by string — inharmonic partials, a hammer’s thump, and a damper that falls when the note ends. Soft steps stay dark and felted, hard steps brighten the way a real key does. In the Roots pack it is a warm upright for the storytelling fire; in Madi Modern, a bright grand that can carry a club chorus beside the adungu. It follows your key, scale and chords, takes its own line in the piano roll, and the on-screen piano can finally sound like one.</p></article>
       <article><h3>808 bass</h3><p>The trap 808 — a tuned sine sub that drops into its note and booms long under the groove, with a click at the attack and a little saturation so it speaks on small speakers too. It follows your key, scale and chords from the sub octave and takes its own line in the piano roll, so it can walk a bassline instead of just thumping the root. In Madi Modern it is the long club boom; in Roots it shortens into a round, warm sub that sits under the log drum; Classic sits between. Give it the downbeats, let the kick punch through it, and the whole beat leans forward.</p></article>
+      <article><h3>Congas</h3><p>The hand-drum pair that talks back — a tuned skin membrane with open tones that ring, muted ghosts that whisper and a slap that cracks when you accent a step. It follows your key and scale in the middle register, so a tumbao pattern can walk with the adungu instead of just marking time. Roots keeps the skin warm and round; Madi Modern tightens it into a punchy club conga.</p></article>
+      <article><h3>Tambourine</h3><p>A ring of jingles shaken over the groove — each hit is a little cluster of metal discs arriving a breath apart, bright on the accent and ghosting underneath when you soften the step. It lifts a chorus the way a choir's hands do. Roots darkens the metal; Madi Modern makes it sparkle on top of the hats.</p></article>
+      <article><h3>Trap hats</h3><p>The modern hi-hat voice, built for rolls: very short, crisp metallic ticks that machine-gun when you give them short piano-roll notes, and open up into a sizzle when you stretch a note long. It sits above the Hat / Bell row, so the bell keeps the Ma'di pulse while the trap hats dance around it. Madi Modern is bright and cutting; Roots softens them toward brushed metal.</p></article>
     </div>
   </section>
 
@@ -2541,7 +2547,10 @@ var TRACKS=[
  {id:'oliko',name:'Oliko Horn',short:'Oliko',color:'var(--oliko)',hex:'#4d7c0f',desc:'Oliko horn — warm mid-register calls answering on the chord fifth'},
  {id:'oluru',name:'Oluru Flute',short:'Oluru',color:'var(--oluru)',hex:'#0891b2',desc:'Oluru flute — soft, breathy low flute line under the pewere',melodic:true},
  {id:'piano',name:'Piano',short:'Piano',color:'var(--piano)',hex:'#8b93a7',desc:'Grand piano — modelled strings, melody & chords',melodic:true},
- {id:'bass808',name:'808 Bass',short:'808',color:'var(--bass808)',hex:'#c2410c',desc:'Trap 808 — tuned sine sub, pitch-drop boom',melodic:true}
+ {id:'bass808',name:'808 Bass',short:'808',color:'var(--bass808)',hex:'#c2410c',desc:'Trap 808 — tuned sine sub, pitch-drop boom',melodic:true},
+ {id:'congas',name:'Congas',short:'Congas',color:'var(--congas)',hex:'#92400e',desc:'Tuned hand drums — open, muted & slap tones',melodic:true},
+ {id:'tambourine',name:'Tambourine',short:'Tamb',color:'var(--tambourine)',hex:'#eab308',desc:'Jingle cluster — accents & ghost shakes',melodic:true},
+ {id:'traphats',name:'Trap Hats',short:'TrapHat',color:'var(--traphats)',hex:'#0284c7',desc:'Crisp roll hats — short notes roll, long notes open',melodic:true}
 ];
 function A(s){return s.split('').map(function(c){return c==='1'?1:0;});}
 var PRESETS=[
@@ -2817,7 +2826,8 @@ var PACK_TWEAKS={
   guitar:{decMul:1.15,peakMul:0.9}, chant:{decMul:1.15,noiseMul:0.7}, ambience:{decMul:1.3,noiseMul:0.7},
   kengere:{decMul:1.3,peakMul:0.95}, ture:{decMul:1.25,peakMul:0.9}, pewere:{decMul:1.2,peakMul:0.9},
   lobule:{decMul:1.35,peakMul:0.92}, oliko:{decMul:1.25,peakMul:0.9}, oluru:{decMul:1.3,peakMul:0.9},
-  piano:{decMul:1.1,peakMul:0.92}, bass808:{decMul:0.8,peakMul:0.95}
+  piano:{decMul:1.1,peakMul:0.92}, bass808:{decMul:0.8,peakMul:0.95},
+  congas:{decMul:1.2,peakMul:0.95,noiseMul:0.7}, tambourine:{decMul:1.15,peakMul:0.85,noiseMul:0.6}, traphats:{decMul:1.1,peakMul:0.8,noiseMul:0.55}
  },
  modern:{
   kick:{fMul:1.1,decMul:0.85,peakMul:1.05,noiseMul:1.3}, hand:{noiseMul:1.3,decMul:0.9}, log:{fMul:1.08,decMul:0.9},
@@ -2829,7 +2839,8 @@ var PACK_TWEAKS={
   guitar:{decMul:0.9,peakMul:1.05}, chant:{decMul:0.9,noiseMul:1.4}, ambience:{decMul:0.9,noiseMul:1.2},
   kengere:{decMul:0.95,peakMul:1.05}, ture:{decMul:0.95,peakMul:1.05}, pewere:{decMul:0.9,peakMul:1.05},
   lobule:{decMul:0.9,peakMul:1.05}, oliko:{decMul:0.9,peakMul:1.05}, oluru:{decMul:0.85,peakMul:1.05},
-  piano:{decMul:1.05,peakMul:1.05}, bass808:{decMul:1.15,peakMul:1.08}
+  piano:{decMul:1.05,peakMul:1.05}, bass808:{decMul:1.15,peakMul:1.08},
+  congas:{decMul:0.85,peakMul:1.05,noiseMul:1.25}, tambourine:{decMul:0.9,peakMul:1.05,noiseMul:1.4}, traphats:{decMul:0.85,peakMul:1.05,noiseMul:1.5}
  }
 };
 function pk(track){
@@ -3725,6 +3736,175 @@ function bass808Play(ctx,dest,t,freq,vel,gateSec,peak){
 }
 function bass808Gate(P){ return 2.6*P.decMul; }
 
+/* ---------- Congas / Tambourine / Trap Hats ----------
+   Three percussion voices computed sample by sample in plain JS
+   like pianoSamples/bass808Samples, so the identical buffers
+   play live, in OfflineAudioContext exports and stems, and in
+   the backup JS renderer. All three are melodic rows, so the
+   piano roll can pitch the congas, ghost the tambourine and
+   roll/open the trap hats by note length. Pack voicings:
+   Roots warm/soft, Modern tight/bright, Classic neutral.
+   Cached per note/velocity-bucket/gate/pack, like the piano. */
+function percRnd(seed){ return function(){ seed=(seed*16807)%2147483647; return (seed/2147483647)*2-1; }; }
+var CONGA_VOICINGS={
+ classic:{dec:1.0,slap:0.7,skin:0.35,bright:1.0},
+ roots:{dec:1.3,slap:0.45,skin:0.5,bright:0.8},
+ modern:{dec:0.72,slap:1.0,skin:0.22,bright:1.25}
+};
+function congaVoicing(){ return CONGA_VOICINGS[state.pack]||CONGA_VOICINGS.classic; }
+var congaCache={}, congaCacheCount=0;
+function congaSamples(freq,vel,gateSec,sr,voicing){
+ /* Tuned membrane: inharmonic skin modes (1, 1.59, 2.14, 2.65,
+    3.16) over a slight pitch settle, plus skin noise. Velocity
+    chooses the stroke: soft = muted ghost (short, dark),
+    normal = open tone (rings), hard accent = slap (crack of
+    high modes + noise, shorter ring). */
+ freq=Math.max(80,Math.min(420,freq||165));
+ vel=Math.max(0.05,Math.min(1.6,vel==null?0.9:vel));
+ gateSec=Math.max(0.05,Math.min(2,gateSec==null?0.5:gateSec));
+ var V=voicing||congaVoicing();
+ var velBucket=Math.round(vel*8)/8;
+ var key=Math.round(freq*4)+'|'+velBucket+'|'+Math.round(gateSec*16)+'|'+sr+'|'+V.dec+','+V.slap+','+V.skin+','+V.bright;
+ if(congaCache[key])return congaCache[key];
+ if(congaCacheCount>260){ congaCache={}; congaCacheCount=0; }
+ var slap=velBucket>=1.125, ghost=velBucket<=0.625;
+ var tau=V.dec*(slap?0.09:(ghost?0.07:0.16))*Math.pow(165/freq,0.3);
+ var totalSec=Math.min(gateSec+0.25,tau*4.5+0.05);
+ var len=Math.max(16,Math.floor(sr*totalSec));
+ var out=new Float32Array(len);
+ var rnd=percRnd((Math.round(freq*7)%997)+31);
+ var ratios=[1,1.59,2.14,2.65,3.16,4.2];
+ var amps=slap?[0.35,0.5,0.65,0.7,0.55,0.4]:(ghost?[0.9,0.35,0.15,0.06,0.03,0.01]:[1,0.55,0.32,0.18,0.1,0.05]);
+ var phases=[0,0,0,0,0,0], lp=0, hp=0;
+ for(var n=0;n<len;n++){
+  var t=n/sr;
+  var fNow=freq*(1+0.06*Math.exp(-t/0.02));
+  var y=0;
+  for(var m=0;m<ratios.length;m++){
+   phases[m]+=2*Math.PI*fNow*ratios[m]*V.bright/sr;
+   y+=amps[m]*Math.sin(phases[m])*Math.exp(-t/(tau/(1+m*0.85)));
+  }
+  var nx=rnd(); lp+=0.22*(nx-lp); hp=nx-lp;
+  y+=hp*V.skin*(slap?1.6*V.slap:0.7)*Math.exp(-t/(slap?0.018:0.03));
+  y+=lp*0.35*Math.exp(-t/0.012);
+  out[n]=y*Math.min(1,t/0.0015);
+ }
+ var peak=0, velAmp=0.34*(0.4+0.6*Math.min(1,velBucket));
+ for(var n2=0;n2<len;n2++){
+  out[n2]*=velAmp*Math.min(1,(len-n2)/(0.03*sr));
+  var av=Math.abs(out[n2]); if(av>peak)peak=av;
+ }
+ if(peak>0.94){ var sc=0.94/peak; for(var n3=0;n3<len;n3++)out[n3]*=sc; }
+ congaCache[key]=out; congaCacheCount++;
+ return out;
+}
+var TAMB_VOICINGS={
+ classic:{dec:1.0,bright:1.0,jingle:0.8},
+ roots:{dec:1.2,bright:0.72,jingle:0.6},
+ modern:{dec:0.85,bright:1.3,jingle:1.0}
+};
+function tambVoicing(){ return TAMB_VOICINGS[state.pack]||TAMB_VOICINGS.classic; }
+var tambCache={}, tambCacheCount=0;
+function tambSamples(vel,gateSec,sr,voicing){
+ /* Jingle cluster: ~14 metal discs, each a few inharmonic
+    partials between 6-12 kHz, arriving staggered over the
+    first tens of milliseconds — that stagger is the shake.
+    Soft velocity = ghost shake (fewer, darker jingles);
+    hard = bright accent. */
+ vel=Math.max(0.05,Math.min(1.6,vel==null?0.9:vel));
+ gateSec=Math.max(0.05,Math.min(2,gateSec==null?0.35:gateSec));
+ var V=voicing||tambVoicing();
+ var velBucket=Math.round(vel*8)/8;
+ var key=velBucket+'|'+Math.round(gateSec*16)+'|'+sr+'|'+V.dec+','+V.bright+','+V.jingle;
+ if(tambCache[key])return tambCache[key];
+ if(tambCacheCount>160){ tambCache={}; tambCacheCount=0; }
+ var tau=0.085*V.dec*(0.6+0.4*Math.min(1,velBucket));
+ var totalSec=Math.min(gateSec+0.2,tau*4.5+0.09);
+ var len=Math.max(16,Math.floor(sr*totalSec));
+ var out=new Float32Array(len);
+ var rnd=percRnd(7919);
+ var discs=Math.round(8+7*Math.min(1,velBucket));
+ for(var d=0;d<discs;d++){
+  var t0=Math.abs(rnd())*0.055*(1.2-0.4*Math.min(1,velBucket));
+  var base=(6000+Math.abs(rnd())*4200)*V.bright;
+  var parts=[1,1.47,2.09], pamp=[1,0.55,0.3];
+  var start=Math.floor(t0*sr);
+  for(var n=start;n<len;n++){
+   var t=(n-start)/sr;
+   var y=0;
+   for(var m=0;m<3;m++)y+=pamp[m]*Math.sin(2*Math.PI*base*parts[m]*t+d*1.7);
+   out[n]+=y*0.16*V.jingle*Math.exp(-t/(tau/(1+d*0.12)))*Math.min(1,t/0.001);
+  }
+ }
+ var lp=0;
+ for(var n2=0;n2<len;n2++){
+  var t2=n2/sr, nx=rnd(); lp+=0.12*(nx-lp);
+  out[n2]+=(nx-lp)*0.22*V.jingle*Math.exp(-t2/(tau*0.8));
+ }
+ var peak=0, velAmp=0.5*(0.35+0.65*Math.min(1,velBucket));
+ for(var n3=0;n3<len;n3++){
+  out[n3]*=velAmp*Math.min(1,(len-n3)/(0.03*sr));
+  var av=Math.abs(out[n3]); if(av>peak)peak=av;
+ }
+ if(peak>0.94){ var sc=0.94/peak; for(var n4=0;n4<len;n4++)out[n4]*=sc; }
+ tambCache[key]=out; tambCacheCount++;
+ return out;
+}
+var TRAPHAT_VOICINGS={
+ classic:{dec:1.0,bright:1.0,body:0.5},
+ roots:{dec:1.25,bright:0.7,body:0.35},
+ modern:{dec:0.8,bright:1.35,body:0.65}
+};
+function trapHatVoicing(){ return TRAPHAT_VOICINGS[state.pack]||TRAPHAT_VOICINGS.classic; }
+var trapHatCache={}, trapHatCacheCount=0;
+function trapHatSamples(vel,gateSec,sr,voicing){
+ /* Trap hat: stacked square-ish metallic partials + high-passed
+    noise, very short decay for closed ticks and rolls. The
+    gate is the piano-roll length: short notes stay closed
+    (roll material), long notes open into a sizzle. */
+ vel=Math.max(0.05,Math.min(1.6,vel==null?0.9:vel));
+ gateSec=Math.max(0.02,Math.min(2,gateSec==null?0.09:gateSec));
+ var V=voicing||trapHatVoicing();
+ var velBucket=Math.round(vel*8)/8;
+ var key=velBucket+'|'+Math.round(gateSec*32)+'|'+sr+'|'+V.dec+','+V.bright+','+V.body;
+ if(trapHatCache[key])return trapHatCache[key];
+ if(trapHatCacheCount>160){ trapHatCache={}; trapHatCacheCount=0; }
+ var open=Math.max(0,Math.min(1,(gateSec-0.12)/0.3));
+ var tau=V.dec*(0.016+open*0.16);
+ var totalSec=Math.min(gateSec+0.3,tau*5+0.03);
+ var len=Math.max(16,Math.floor(sr*totalSec));
+ var out=new Float32Array(len);
+ var rnd=percRnd(104729);
+ var base=6200*V.bright;
+ var ratios=[1,1.34,1.67,2.1,2.6,3.4], amps=[0.5,0.42,0.36,0.28,0.2,0.13];
+ var lp=0;
+ for(var n=0;n<len;n++){
+  var t=n/sr, y=0;
+  for(var m=0;m<ratios.length;m++){
+   var ph=2*Math.PI*base*ratios[m]*t+m*2.3;
+   y+=amps[m]*(Math.sin(ph)>=0?0.6:-0.6)*Math.exp(-t/(tau*(1.15-m*0.11)));
+  }
+  var nx=rnd(); lp+=0.08*(nx-lp);
+  y+=(nx-lp)*0.85*Math.exp(-t/(tau*1.1));
+  out[n]=y*V.body*Math.min(1,t/0.0008);
+ }
+ var peak=0, velAmp=0.42*(0.4+0.6*Math.min(1,velBucket));
+ for(var n2=0;n2<len;n2++){
+  out[n2]*=velAmp*Math.min(1,(len-n2)/(0.02*sr));
+  var av=Math.abs(out[n2]); if(av>peak)peak=av;
+ }
+ if(peak>0.94){ var sc=0.94/peak; for(var n3=0;n3<len;n3++)out[n3]*=sc; }
+ trapHatCache[key]=out; trapHatCacheCount++;
+ return out;
+}
+function percPlay(ctx,dest,t,smp,peak){
+ var buf=ctx.createBuffer(1,smp.length,ctx.sampleRate);
+ buf.getChannelData(0).set(smp);
+ var src=ctx.createBufferSource(); src.buffer=buf;
+ var gn=ctx.createGain(); gn.gain.value=peak;
+ src.connect(gn); gn.connect(dest); src.start(t);
+}
+
 function snapshotString(){
  function row(s){ return [s.bright,s.damp,s.tension,s.body,s.lfo]; }
  return {odi:row(stringState.odi),adungu:row(stringState.adungu)};
@@ -4045,6 +4225,20 @@ function playTrack(ctx,dest,t,track,step,vel){
       roll length stretches the boom via decMul. */
    var b8deg=rollDegFor('bass808',step,state.mel[step%16]||0); var b8f=midiFreq(rootMidi()-12+scaleSemi(b8deg))*P.fMul;
    bass808Play(ctx,out,t,b8f,(vel!=null&&isFinite(vel)&&vel>0)?Math.min(1,vel):1,bass808Gate(P),0.85*P.peakMul);
+ }
+ if(track==='congas'){
+   /* Congas: tuned membrane in the mid register following the
+      scale; step velocity picks ghost / open / slap stroke. */
+   var cgdeg=rollDegFor('congas',step,state.mel[step%16]||0); var cgf=midiFreq(rootMidi()+7+scaleSemi(cgdeg))*P.fMul;
+   percPlay(ctx,out,t,congaSamples(cgf,(vel!=null&&isFinite(vel)&&vel>0)?vel:1,0.55*P.decMul,ctx.sampleRate),0.8*P.peakMul);
+ }
+ if(track==='tambourine'){
+   percPlay(ctx,out,t,tambSamples((vel!=null&&isFinite(vel)&&vel>0)?vel:1,0.4*P.decMul,ctx.sampleRate),0.75*P.peakMul);
+ }
+ if(track==='traphats'){
+   /* Roll length is the gate: short roll notes tick closed,
+      long ones open. P.decMul already carries the roll length. */
+   percPlay(ctx,out,t,trapHatSamples((vel!=null&&isFinite(vel)&&vel>0)?vel:1,0.09*P.decMul,ctx.sampleRate),0.8*P.peakMul);
  }
  if(track.indexOf('user')===0 && typeof playUserSampleAt==='function'){
    /* User Custom slots: the producer's own recorded one-shot,
@@ -5024,6 +5218,10 @@ function jsRenderPlan(segments,noTag,vocalMix){
   var start=Math.floor(t0*sr);
   for(var i=0;i<smp.length&&(start+i)<len;i++){ mix[start+i]+=smp[i]*peak; }
  }
+ function addPercJs(t0,smp,peak){
+  var start=Math.floor(t0*sr);
+  for(var i=0;i<smp.length&&(start+i)<len;i++){ mix[start+i]+=smp[i]*peak; }
+ }
  function playJS(track,step,t,sg,vel){
   var P=pk(track);
   if(vel!=null&&vel!==1&&isFinite(vel)&&vel>0){ P={fMul:P.fMul,decMul:P.decMul,noiseMul:P.noiseMul,peakMul:P.peakMul*vel}; }
@@ -5059,6 +5257,9 @@ function jsRenderPlan(segments,noTag,vocalMix){
   if(track==='oluru'){var udeg2=rollDegFor('oluru',step,sg.mel[(step+7)%16]||0,sg);var uf2=midiFreq(rootMidi()+12+scaleSemi(udeg2))*P.fMul;addTone(t,'sine',uf2*0.97,uf2,0.52*P.decMul,0.3*P.peakMul);addTone(t,'sine',uf2*2,null,0.22*P.decMul,0.05*P.peakMul);addNoise(t,'bandpass',2600*P.noiseMul,0.24,0.07*P.peakMul,0.24*P.decMul);}
   if(track==='piano'){var pndeg2=rollDegFor('piano',step,sg.mel[step%16]||0,sg);var pnf2=midiFreq(rootMidi()+12+scaleSemi(pndeg2))*P.fMul;var pnvel=((vel!=null&&isFinite(vel)&&vel>0)?vel:1)*(_rn?(_rn.vel||1):1);addPianoJs(t,pnf2,Math.min(1,pnvel),pianoGate(P),0.5*P.peakMul);}
   if(track==='bass808'){var b8deg2=rollDegFor('bass808',step,sg.mel[step%16]||0,sg);var b8f2=midiFreq(rootMidi()-12+scaleSemi(b8deg2))*P.fMul;var b8vel=((vel!=null&&isFinite(vel)&&vel>0)?vel:1)*(_rn?(_rn.vel||1):1);add808Js(t,b8f2,Math.min(1,b8vel),bass808Gate(P),0.85*P.peakMul);}
+  if(track==='congas'){var cgdeg2=rollDegFor('congas',step,sg.mel[step%16]||0,sg);var cgf2=midiFreq(rootMidi()+7+scaleSemi(cgdeg2))*P.fMul;var cgvel=((vel!=null&&isFinite(vel)&&vel>0)?vel:1)*(_rn?(_rn.vel||1):1);addPercJs(t,congaSamples(cgf2,cgvel,0.55*P.decMul,sr),0.8*P.peakMul);}
+  if(track==='tambourine'){var tbvel=((vel!=null&&isFinite(vel)&&vel>0)?vel:1)*(_rn?(_rn.vel||1):1);addPercJs(t,tambSamples(tbvel,0.4*P.decMul,sr),0.75*P.peakMul);}
+  if(track==='traphats'){var thvel=((vel!=null&&isFinite(vel)&&vel>0)?vel:1)*(_rn?(_rn.vel||1):1);addPercJs(t,trapHatSamples(thvel,0.09*P.decMul,sr),0.8*P.peakMul);}
   if(track.indexOf('user')===0){ mixUserSampleJs(mix,sr,t,track,(vel!=null&&isFinite(vel)&&vel>0)?vel:1); }
  }
  /* Producer tag at the very start, before the beat drops */
@@ -5338,7 +5539,7 @@ function buildMidiFile(){
  var swing=parseInt(document.getElementById('swing').value,10)/100;
  function tickOf(absStep){ var s=absStep%16; return absStep*STEP + (s%2===1 ? Math.round(swing*STEP) : 0); }
  var root=rootMidi();
- var drumEv=[], adunguEv=[], kalimbaEv=[], bassEv=[], subEv=[], leadEv=[], padEv=[], odiEv=[], kiriEv=[], guitarEv=[], hornEv=[], chantEv=[], tureEv=[], pewereEv=[], lobuleEv=[], olikoEv=[], oluruEv=[], synthEv=[], pianoEv=[], bass808Ev=[];
+ var drumEv=[], adunguEv=[], kalimbaEv=[], bassEv=[], subEv=[], leadEv=[], padEv=[], odiEv=[], kiriEv=[], guitarEv=[], hornEv=[], chantEv=[], tureEv=[], pewereEv=[], lobuleEv=[], olikoEv=[], oluruEv=[], synthEv=[], pianoEv=[], bass808Ev=[], congaEv=[], tambEv=[], trapHatEv=[];
  function pushNote(list,tick,chan,note,vel,dur){
   /* Tuning travels into the MIDI file as a pitch-bend just ahead of
      each pitched note (drums on channel 10 stay clean): the A4
@@ -5408,6 +5609,16 @@ function buildMidiFile(){
        voice means no program fight in a DAW. It still gets its
        own named track, with long notes so the boom reads. */
     pushNote(bass808Ev,tk,3,midiClampNote(root-12+scaleSemi(rollDegFor('bass808',s,state.mel[s]||0))),V(108),Math.round(STEP*6*_rlen));
+   }else if(tr.id==='congas'){
+    /* Congas: drum channel 10, GM conga notes — muted 62 for
+       ghost strokes, open hi 63, low 64 for low degrees; each
+       new percussion voice still gets its own named track. */
+    pushNote(congaEv,tk,9,vm<=0.625?62:(scaleSemi(rollDegFor('congas',s,state.mel[s]||0))<=2?64:63),V(102),Math.round(STEP/2*_rlen));
+   }else if(tr.id==='tambourine'){
+    pushNote(tambEv,tk,9,54,V(96),Math.round(STEP/2*_rlen));
+   }else if(tr.id==='traphats'){
+    /* Closed 42 / open 46 by piano-roll length, like the voice. */
+    pushNote(trapHatEv,tk,9,_rlen>=2?46:42,V(100),Math.round(STEP/2*_rlen));
    }else if(tr.id==='agogo'){
     pushNote(drumEv,tk,9,(s%2===0)?67:68,V(100),STEP/2);
    }else if(MIDI_DRUM_NOTES[tr.id]!=null){
@@ -5417,7 +5628,7 @@ function buildMidiFile(){
  }
  function byTick(x,y){ return x.tick-y.tick; }
  if(pianoEv.length&&pianoState.pedal){ pianoEv.push({tick:0,bytes:[0xBF,64,127]}); pianoEv.push({tick:totalSteps*STEP,bytes:[0xBF,64,0]}); }
- drumEv.sort(byTick); adunguEv.sort(byTick); kalimbaEv.sort(byTick); bassEv.sort(byTick); subEv.sort(byTick); leadEv.sort(byTick); padEv.sort(byTick); odiEv.sort(byTick); kiriEv.sort(byTick); guitarEv.sort(byTick); hornEv.sort(byTick); chantEv.sort(byTick); tureEv.sort(byTick); pewereEv.sort(byTick); lobuleEv.sort(byTick); olikoEv.sort(byTick); oluruEv.sort(byTick); synthEv.sort(byTick); pianoEv.sort(byTick); bass808Ev.sort(byTick);
+ drumEv.sort(byTick); adunguEv.sort(byTick); kalimbaEv.sort(byTick); bassEv.sort(byTick); subEv.sort(byTick); leadEv.sort(byTick); padEv.sort(byTick); odiEv.sort(byTick); kiriEv.sort(byTick); guitarEv.sort(byTick); hornEv.sort(byTick); chantEv.sort(byTick); tureEv.sort(byTick); pewereEv.sort(byTick); lobuleEv.sort(byTick); olikoEv.sort(byTick); oluruEv.sort(byTick); synthEv.sort(byTick); pianoEv.sort(byTick); bass808Ev.sort(byTick); congaEv.sort(byTick); tambEv.sort(byTick); trapHatEv.sort(byTick);
  var beatTitle=(document.getElementById('beatName').value||'My Madi Beat').trim()||'My Madi Beat';
  var tempoUs=Math.round(60000000/state.bpm);
  var conductor=[
@@ -5445,6 +5656,9 @@ function buildMidiFile(){
  if(synthEv.length)tracks.push(midiTrackChunk([{tick:0,bytes:[0xCC,81]}].concat(synthEv),'Madi Synth'));
  if(pianoEv.length)tracks.push(midiTrackChunk([{tick:0,bytes:[0xCF,0]}].concat(pianoEv),'Piano'));
  if(bass808Ev.length)tracks.push(midiTrackChunk([{tick:0,bytes:[0xC3,38]}].concat(bass808Ev),'808 Bass'));
+ if(congaEv.length)tracks.push(midiTrackChunk([{tick:0,bytes:[0xC9,0]}].concat(congaEv),'Congas'));
+ if(tambEv.length)tracks.push(midiTrackChunk([{tick:0,bytes:[0xC9,0]}].concat(tambEv),'Tambourine'));
+ if(trapHatEv.length)tracks.push(midiTrackChunk([{tick:0,bytes:[0xC9,0]}].concat(trapHatEv),'Trap Hats'));
  var ntrk=tracks.length;
  var bytes=[0x4D,0x54,0x68,0x64,0,0,0,6,0,1,(ntrk>>>8)&0xFF,ntrk&0xFF,(PPQ>>>8)&0xFF,PPQ&0xFF];
  tracks.forEach(function(t){ bytes=bytes.concat(t); });
@@ -5463,7 +5677,7 @@ if(exportMidiBtn)exportMidiBtn.addEventListener('click',function(){
   var url=URL.createObjectURL(blob);
   var a=document.createElement('a'); a.href=url; a.download=name+'.mid'; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function(){URL.revokeObjectURL(url);},60000);
-  status.textContent='Downloaded '+name+'.mid — '+bars+' bars at '+state.bpm+' BPM, '+built.trackCount+' tracks (drums on channel 10, adungu, kalimba, bass, sub bass, lead synth, warm pad, o’di lyre, kirikire, soukous guitar, wind horn, ture trumpet, pewere flute, lobule trumpet, oliko horn, oluru flute, madi synth, grand piano, 808 bass and chant as notes and chords, with the kengere on the drum track, in your key and scale, with your velocity accents written into the note velocities). Open it in BandLab or FL Studio Mobile and put your own sounds on each track.';
+  status.textContent='Downloaded '+name+'.mid — '+bars+' bars at '+state.bpm+' BPM, '+built.trackCount+' tracks (drums on channel 10, adungu, kalimba, bass, sub bass, lead synth, warm pad, o’di lyre, kirikire, soukous guitar, wind horn, ture trumpet, pewere flute, lobule trumpet, oliko horn, oluru flute, madi synth, grand piano, 808 bass, congas, tambourine, trap hats and chant as notes and chords, with the kengere on the drum track, in your key and scale, with your velocity accents written into the note velocities). Open it in BandLab or FL Studio Mobile and put your own sounds on each track.';
   toast('MIDI downloaded');
  }catch(e){
   status.textContent='MIDI download failed in this browser — please try again.';
@@ -5758,7 +5972,10 @@ var TRACK_LORE={
  oliko:{mad:'Oliko',region:'Mure festival grounds',role:'The warm mid-register horn of the winds bank — it answers the trumpets on the fifth of the chord, the call-and-response voice built to carry across a festival ground. Distinct from both flutes: shorter, rounder and reedier than a ture call.'},
  oluru:{mad:'Oluru',region:'Mure festival grounds · storytelling fires',role:'The soft flute of the winds bank — a breathy, low line that glides into its notes and weaves under the pewere’s sparkle, as much at home by a storytelling fire as on the dance ground.'},
  piano:{mad:'Piano',region:'Church, school & studio — now Ma’di fusion',role:'The grand piano joins the circle: modelled strings with a hammer’s touch, soft steps felted and dark, hard steps bright. It answers the adungu from the middle of the mix — a warm upright in the Roots pack, a bright grand in Madi Modern — and the on-screen piano can finally sound like one.'},
- bass808:{mad:'808',region:'Modern fusion layer — trap & club',role:'The tuned 808 sub: a sine that drops into its note and booms long under the dance, the sound that carries Ma’di fusion into the club. In Madi Modern it rings for seconds with grit on top; in Roots it shortens into a round sub under the log drum. It walks the melody in the sub octave, so give it downbeats and let the big drum punch through.'}
+ bass808:{mad:'808',region:'Modern fusion layer — trap & club',role:'The tuned 808 sub: a sine that drops into its note and booms long under the dance, the sound that carries Ma’di fusion into the club. In Madi Modern it rings for seconds with grit on top; in Roots it shortens into a round sub under the log drum. It walks the melody in the sub octave, so give it downbeats and let the big drum punch through.'},
+ congas:{mad:'Congas',region:'Congo road · pan-African layer',role:'The tuned hand-drum pair: open tones that ring in key, muted ghosts underneath and a slap that cracks on the accent. It answers the hand drum and log drum in the middle of the groove — warm skin in Roots, tight and punchy in Madi Modern.'},
+ tambourine:{mad:'Tambourine',region:'Choir & celebration layer',role:'A ring of jingles shaken over the dance — bright clusters on the accent, soft ghosts between. It lifts a chorus like hands clapping in church, darker metal in Roots and sparkling in Madi Modern.'},
+ traphats:{mad:'Trap hats',region:'Modern fusion layer — trap & club',role:'The roll hats of modern club music: crisp metallic ticks that machine-gun on short notes and sizzle open on long ones, dancing above the Ma’di bell pulse. Bright and cutting in Madi Modern, softer brushed metal in Roots.'}
 };
 var GROOVE_LORE={
  moyo:'A village-roots groove in the Moyo style — log drum and hand drum lead, the adungu answers. The home sound of this studio.',
@@ -7542,8 +7759,8 @@ if(exportMixMp3Btn)exportMixMp3Btn.addEventListener('click',function(){startMixe
 var ARR_TYPES=['Intro','Verse','Chorus','Bridge','Outro'];
 var ARR_TYPE_COLORS={Intro:'#d9920d',Verse:'#147a6e','Pre-Chorus':'#d96c33',Chorus:'#c2491d',Bridge:'#8a5aa8','Dance Break':'#b83a6e',Outro:'#5f6f2a'};
 var ARR_BAR_OPTIONS=[1,2,4,6,8,12,16];
-var DRUM_TRACKS={kick:1,hand:1,log:1,snare:1,shaker:1,hat:1,clave:1,agogo:1,talkdrum:1,odi:1,windhorn:1,chant:1,ambience:1,guitar:1,kengere:1,ture:1,pewere:1,lobule:1,oliko:1,oluru:1};
-var SPARSE_TRACKS={kick:1,snare:1,shaker:1,bass:1,subbass:1,pad:1,odi:1,ambience:1,windhorn:1,kirikire:1,kengere:1,ture:1,lobule:1,oluru:1,piano:1,bass808:1};
+var DRUM_TRACKS={kick:1,hand:1,log:1,snare:1,shaker:1,hat:1,congas:1,tambourine:1,traphats:1,clave:1,agogo:1,talkdrum:1,odi:1,windhorn:1,chant:1,ambience:1,guitar:1,kengere:1,ture:1,pewere:1,lobule:1,oliko:1,oluru:1};
+var SPARSE_TRACKS={kick:1,snare:1,shaker:1,bass:1,subbass:1,pad:1,odi:1,ambience:1,windhorn:1,kirikire:1,kengere:1,ture:1,lobule:1,oluru:1,piano:1,bass808:1,congas:1,tambourine:1};
 function energyAllows(energy,trackId){
  if(energy==='drums')return !!DRUM_TRACKS[trackId];
  if(energy==='sparse')return !!SPARSE_TRACKS[trackId];
@@ -7565,7 +7782,7 @@ function energyAllows(energy,trackId){
    state.bassAuthored and restored when the switch goes off. */
 var VARIATION_NAMES={full:'Full Dance',pocket:'Verse / Vocal Pocket',break:'Break / Build'};
 state.variation='full'; state.humanize=35; state.bassCounter=false; state.bassAuthored=null;
-var BREAK_TRACKS={log:1,agogo:1,odi:1,subbass:1,bass808:1,pad:1,windhorn:1,ambience:1,shaker:1,ture:1,kengere:1,lobule:1};
+var BREAK_TRACKS={log:1,agogo:1,odi:1,subbass:1,bass808:1,congas:1,pad:1,windhorn:1,ambience:1,shaker:1,ture:1,kengere:1,lobule:1};
 function pocketRule(trackId,step){
  if(trackId==='lead')return false;
  if(trackId==='kick'||trackId==='kengere')return step%4===0;
@@ -11558,7 +11775,7 @@ if(synthToSeqBtn)synthToSeqBtn.addEventListener('click',function(){
    without quietly changing levels. Defaults mirror the real
    circle: kengere at the centre, mgbiri bells wide (alternating
    left/right per step while shimmer is on), horns at the back. */
-var STAGE_DEFAULTS={kengere:[0,8],subbass:[0,14],kick:[0,22],bass:[0,28],snare:[-14,34],hand:[-26,44],log:[26,44],talkdrum:[-44,50],odi:[-30,48],adungu:[-36,56],synth:[-12,52],kalimba:[38,58],guitar:[48,58],kirikire:[30,64],clave:[-58,68],agogo:[54,72],shaker:[68,78],hat:[102,84],chant:[-68,74],lead:[14,48],pad:[178,72],windhorn:[-172,82],ture:[168,84],lobule:[-158,86],oliko:[142,80],pewere:[118,78],oluru:[-118,76],ambience:[0,96],piano:[-20,45],bass808:[8,18]};
+var STAGE_DEFAULTS={kengere:[0,8],subbass:[0,14],kick:[0,22],bass:[0,28],snare:[-14,34],hand:[-26,44],log:[26,44],talkdrum:[-44,50],odi:[-30,48],adungu:[-36,56],synth:[-12,52],kalimba:[38,58],guitar:[48,58],kirikire:[30,64],clave:[-58,68],agogo:[54,72],shaker:[68,78],hat:[102,84],chant:[-68,74],lead:[14,48],pad:[178,72],windhorn:[-172,82],ture:[168,84],lobule:[-158,86],oliko:[142,80],pewere:[118,78],oluru:[-118,76],ambience:[0,96],piano:[-20,45],bass808:[8,18],congas:[-38,44],tambourine:[84,72],traphats:[116,86]};
 var stageState={on:true,shimmer:true,pos:{}};
 function stageResetPos(){ stageState.pos={}; for(var k in STAGE_DEFAULTS)stageState.pos[k]=STAGE_DEFAULTS[k].slice(); }
 stageResetPos();
