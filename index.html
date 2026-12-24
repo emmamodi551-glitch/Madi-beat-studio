@@ -14317,5 +14317,55 @@ $('veSave').onclick=function(){
 refresh();
 })();
 </script>
+<section id="undo-autosave" style="max-width:900px;margin:24px auto;padding:20px;font-family:system-ui">
+<h2>↩️ Undo &amp; Autosave</h2>
+<p>Your beat autosaves on this device every few seconds. Made a wrong tap? Undo it.</p>
+<button id="uaUndo" style="padding:14px 22px;border-radius:12px;background:#c2491d;color:#fff;border:0">↩ Undo</button>
+<button id="uaRedo" style="padding:14px 22px;border-radius:12px">↪ Redo</button>
+<button id="uaRestore" style="padding:14px 22px;border-radius:12px">Restore autosave</button>
+<p id="uaStatus" role="status">Autosave on.</p>
+</section>
+<script>
+(function(){
+var stack=[],redoStack=[],last='';
+function snap(){
+ try{return JSON.stringify({presetId:state.preset?state.preset.id:'',pattern:state.pattern,mel:state.mel,bassN:state.bassN,bpm:state.bpm})}catch(e){return ''}
+}
+function apply(json){
+ try{
+  var s=JSON.parse(json);
+  var p=null;PRESETS.forEach(function(x){if(x.id===s.presetId)p=x});
+  if(p)state.preset=p;
+  state.pattern=s.pattern;state.mel=s.mel;state.bassN=s.bassN;state.bpm=s.bpm;
+  var b=document.getElementById('bpm');if(b)b.value=s.bpm;
+  var bo=document.getElementById('bpmOut');if(bo)bo.textContent=s.bpm+' BPM';
+  var np=document.getElementById('nowPreset');if(np&&p)np.textContent=p.name;
+  if(typeof renderSeq==='function')renderSeq();
+  last=json;
+ }catch(e){}
+}
+function status(t){document.getElementById('uaStatus').textContent=t}
+setInterval(function(){
+ var s=snap();if(!s||s===last)return;
+ if(last){stack.push(last);if(stack.length>50)stack.shift();redoStack=[]}
+ last=s;
+ try{localStorage.setItem('madi-autosave-v1',s)}catch(e){}
+ status('Autosaved '+new Date().toLocaleTimeString()+' · Undo steps: '+stack.length);
+},2000);
+document.getElementById('uaUndo').onclick=function(){
+ if(!stack.length){status('Nothing to undo yet.');return}
+ redoStack.push(last);apply(stack.pop());status('Undone. Undo steps left: '+stack.length);
+};
+document.getElementById('uaRedo').onclick=function(){
+ if(!redoStack.length){status('Nothing to redo.');return}
+ stack.push(last);apply(redoStack.pop());status('Redone.');
+};
+document.getElementById('uaRestore').onclick=function(){
+ var s=null;try{s=localStorage.getItem('madi-autosave-v1')}catch(e){}
+ if(!s){status('No autosave found yet — make a change first.');return}
+ apply(s);status('Autosave restored.');
+};
+})();
+</script>
 </body>
 </html>
