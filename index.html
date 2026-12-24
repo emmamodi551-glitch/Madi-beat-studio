@@ -14193,5 +14193,124 @@ if(form){
 <section id="release-checklist" style="max-width:900px;margin:24px auto;padding:20px;font-family:system-ui"><h2>✅ Release Checklist</h2><p>Before distribute:</p><label><input type="checkbox"> Producer tag: 5s Madi Beat Studio, beginning only (audit middle/end)</label><br><label><input type="checkbox"> Beat is fresh — no repeated loop from another song (no Gayi Bounce on every beat)</label><br><label><input type="checkbox"> Stems saved (drums / bass / melody separate)</label><br><label><input type="checkbox"> Vocal chain: normalizer +3dB, limiter -1dB, reverb + delay checked</label><br><label><input type="checkbox"> Whisper lyrics check done, sections match lyric sheet</label><br><label><input type="checkbox"> Cover 3000x3000, no text</label><br><label><input type="checkbox"> Title/metadata match ISRC if reusing a released track</label><br><label><input type="checkbox"> DistroKid declarations confirmed, $0 add-ons</label><br><label><input type="checkbox"> YouTube Official Audio public on @madi-beat-studio</label><br><label><input type="checkbox"> 30s + 60s teasers ready</label><br><label><input type="checkbox"> WAV master + stems backup saved</label><br></section><script>
 // Competitive lyrics upgrade: anti-repeat history + varied structure
 (function(){try{let h=JSON.parse(localStorage.getItem('lyricHistory')||'[]');window.__lyricSeen=new Set(h);window.__lyricRemember=function(t){let k=t.slice(0,120);if(!window.__lyricSeen.has(k)){window.__lyricSeen.add(k);h.push(k);localStorage.setItem('lyricHistory',JSON.stringify(h.slice(-50)))}};window.__shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}}catch(e){}})();
-</script><section id="lyrics-organizer" style="max-width:900px;margin:24px auto;padding:20px;font-family:system-ui"><h2>🎤 Lyrics Organizer</h2><p>Paste lyrics from Rap Fame — breaks into arrangement.</p><textarea id="orgIn" rows="10" style="width:100%"></textarea><br><button onclick="organizeLyrics()" style="display:block;margin:16px 0 120px;padding:16px 28px;font-size:18px;background:#c2491d;color:#fff;border-radius:12px">Organize Lyrics</button><button onclick="saveLyrics()" style="padding:14px 22px;margin:8px;border-radius:12px">Save Lyrics</button><button onclick="printLyrics()" style="padding:14px 22px;margin:8px;border-radius:12px">Print Lyrics</button><button onclick="downloadLyrics()" style="padding:14px 22px;margin:8px;border-radius:12px">Download Lyrics (.txt)</button><div id="savedLyrics"></div><script>function saveLyrics(){var t=document.getElementById("orgOut").textContent||document.getElementById("orgIn").value;var a=JSON.parse(localStorage.getItem("savedLyrics")||"[]");a.push({d:new Date().toLocaleString(),t:t});localStorage.setItem("savedLyrics",JSON.stringify(a));showSaved()}function showSaved(){var a=JSON.parse(localStorage.getItem("savedLyrics")||"[]");document.getElementById("savedLyrics").innerHTML=a.map(function(x,i){return "<div><b>"+x.d+"</b> <button onclick=deleteLyrics("+i+") style=background:#b00020;color:#fff;padding:10px;border-radius:10px>🗑 Delete Saved Lyrics</button><pre style=white-space:pre-wrap>"+x.t.replace(/</g,"&lt;")+"</pre></div>"}).join("")}function printLyrics(){var t=document.getElementById("orgOut").textContent||document.getElementById("orgIn").value;var w=window.open("","_blank");w.document.write("<pre style=white-space:pre-wrap;font-family:monospace>"+t.replace(/</g,"&lt;")+"</pre>");w.document.close();w.print()}function downloadLyrics(){var t=document.getElementById("orgOut").textContent||document.getElementById("orgIn").value;var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/plain"}));a.download="lyrics.txt";a.click()}function deleteLyrics(i){if(!confirm("Delete saved lyrics?"))return;var a=JSON.parse(localStorage.getItem("savedLyrics")||"[]");a.splice(i,1);localStorage.setItem("savedLyrics",JSON.stringify(a));showSaved()}showSaved()</script><pre id="orgOut" style="white-space:pre-wrap;padding-bottom:180px"></pre></section><script>function organizeLyrics(){var v=document.getElementById('orgIn').value;var lines=v.split(String.fromCharCode(10)).map(function(x){return x.trim()}).filter(function(x){return x&&x[0]!='['});if(!lines.length){alert('Paste lyrics first');return}var plan=[['[Intro]',4],['[Verse 1]',8],['[Pre-Chorus]',4],['[Chorus]',8],['[Verse 2]',8],['[Pre-Chorus 2]',4],['[Chorus]',8],['[Verse 3]',8],['[Bridge]',4],['[Dance Break]',4],['[Final Chorus]',8],['[Outro]',4]];var out=[],i=0;plan.forEach(function(p){out.push(p[0]);for(var k=0;k<p[1];k++){out.push(lines[i%lines.length]);i++}out.push('')});document.getElementById('orgOut').textContent=out.join(String.fromCharCode(10));document.getElementById('orgOut').scrollIntoView()}</script></body>
+</script><section id="lyrics-organizer" style="max-width:900px;margin:24px auto;padding:20px;font-family:system-ui"><h2>🎤 Lyrics Organizer</h2><p>Paste lyrics from Rap Fame — breaks into arrangement.</p><textarea id="orgIn" rows="10" style="width:100%"></textarea><br><button onclick="organizeLyrics()" style="display:block;margin:16px 0 120px;padding:16px 28px;font-size:18px;background:#c2491d;color:#fff;border-radius:12px">Organize Lyrics</button><button onclick="saveLyrics()" style="padding:14px 22px;margin:8px;border-radius:12px">Save Lyrics</button><button onclick="printLyrics()" style="padding:14px 22px;margin:8px;border-radius:12px">Print Lyrics</button><button onclick="downloadLyrics()" style="padding:14px 22px;margin:8px;border-radius:12px">Download Lyrics (.txt)</button><div id="savedLyrics"></div><script>function saveLyrics(){var t=document.getElementById("orgOut").textContent||document.getElementById("orgIn").value;var a=JSON.parse(localStorage.getItem("savedLyrics")||"[]");a.push({d:new Date().toLocaleString(),t:t});localStorage.setItem("savedLyrics",JSON.stringify(a));showSaved()}function showSaved(){var a=JSON.parse(localStorage.getItem("savedLyrics")||"[]");document.getElementById("savedLyrics").innerHTML=a.map(function(x,i){return "<div><b>"+x.d+"</b> <button onclick=deleteLyrics("+i+") style=background:#b00020;color:#fff;padding:10px;border-radius:10px>🗑 Delete Saved Lyrics</button><pre style=white-space:pre-wrap>"+x.t.replace(/</g,"&lt;")+"</pre></div>"}).join("")}function printLyrics(){var t=document.getElementById("orgOut").textContent||document.getElementById("orgIn").value;var w=window.open("","_blank");w.document.write("<pre style=white-space:pre-wrap;font-family:monospace>"+t.replace(/</g,"&lt;")+"</pre>");w.document.close();w.print()}function downloadLyrics(){var t=document.getElementById("orgOut").textContent||document.getElementById("orgIn").value;var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/plain"}));a.download="lyrics.txt";a.click()}function deleteLyrics(i){if(!confirm("Delete saved lyrics?"))return;var a=JSON.parse(localStorage.getItem("savedLyrics")||"[]");a.splice(i,1);localStorage.setItem("savedLyrics",JSON.stringify(a));showSaved()}showSaved()</script><pre id="orgOut" style="white-space:pre-wrap;padding-bottom:180px"></pre></section><script>function organizeLyrics(){var v=document.getElementById('orgIn').value;var lines=v.split(String.fromCharCode(10)).map(function(x){return x.trim()}).filter(function(x){return x&&x[0]!='['});if(!lines.length){alert('Paste lyrics first');return}var plan=[['[Intro]',4],['[Verse 1]',8],['[Pre-Chorus]',4],['[Chorus]',8],['[Verse 2]',8],['[Pre-Chorus 2]',4],['[Chorus]',8],['[Verse 3]',8],['[Bridge]',4],['[Dance Break]',4],['[Final Chorus]',8],['[Outro]',4]];var out=[],i=0;plan.forEach(function(p){out.push(p[0]);for(var k=0;k<p[1];k++){out.push(lines[i%lines.length]);i++}out.push('')});document.getElementById('orgOut').textContent=out.join(String.fromCharCode(10));document.getElementById('orgOut').scrollIntoView()}</script><section id="vocal-editor" style="max-width:900px;margin:24px auto;padding:20px;font-family:system-ui">
+<h2>🎚️ Vocal Track Editor</h2>
+<p>Trim, fade and level a recorded take, then save it as a new take. Original stays safe.</p>
+<label>Take <select id="veTake" style="min-height:44px"></select></label>
+<button id="veRefresh" style="padding:12px 18px;border-radius:10px">Refresh takes</button>
+<canvas id="veWave" width="860" height="140" style="width:100%;background:#111;border-radius:12px;margin:14px 0"></canvas>
+<div id="veInfo">Pick a take, then Load.</div>
+<button id="veLoad" style="padding:14px 22px;border-radius:12px;background:#c2491d;color:#fff;border:0">Load take</button>
+<div style="margin:14px 0">
+<label>Trim start <span id="veStartVal">0.0s</span><br><input id="veStart" type="range" min="0" max="100" value="0" step="0.1" style="width:100%"></label>
+<label>Trim end <span id="veEndVal">0.0s</span><br><input id="veEnd" type="range" min="0" max="100" value="100" step="0.1" style="width:100%"></label>
+<label>Fade in (seconds)<br><input id="veFadeIn" type="number" min="0" max="5" step="0.1" value="0.1" style="min-height:44px"></label>
+<label>Fade out (seconds)<br><input id="veFadeOut" type="number" min="0" max="5" step="0.1" value="0.3" style="min-height:44px"></label>
+<label>Volume (dB)<br><input id="veGain" type="number" min="-12" max="12" step="1" value="0" style="min-height:44px"></label>
+</div>
+<button id="vePreview" style="padding:14px 22px;border-radius:12px">▶ Preview edited</button>
+<button id="veSave" style="padding:14px 22px;border-radius:12px;background:#1d7a3a;color:#fff;border:0">Save as new take</button>
+<button id="veDownload" style="padding:14px 22px;border-radius:12px">Download WAV</button>
+<p id="veStatus" role="status"></p>
+</section>
+<script>
+(function(){
+var buf=null,ctx=null,src=null,recName='Vocal take';
+function $(id){return document.getElementById(id)}
+function status(t){$('veStatus').textContent=t}
+function refresh(){
+ var sel=$('veTake');sel.innerHTML='';
+ var takes=(typeof vocalCache!=='undefined')?vocalCache:[];
+ if(!takes.length){var o=document.createElement('option');o.textContent='No takes yet — record one first';sel.appendChild(o);return}
+ takes.forEach(function(r){var o=document.createElement('option');o.value=r.id;o.textContent=r.name;sel.appendChild(o)});
+}
+function draw(){
+ var c=$('veWave'),g=c.getContext('2d');g.fillStyle='#111';g.fillRect(0,0,c.width,c.height);
+ if(!buf)return;
+ var d=buf.getChannelData(0),step=Math.ceil(d.length/c.width);
+ g.fillStyle='#f59e0b';
+ for(var x=0;x<c.width;x++){var m=0;for(var i=0;i<step;i++){var v=Math.abs(d[x*step+i]||0);if(v>m)m=v}var h=Math.max(2,m*c.height);g.fillRect(x,(c.height-h)/2,1,h)}
+ var s=parseFloat($('veStart').value)/100*c.width,e=parseFloat($('veEnd').value)/100*c.width;
+ g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,0,s,c.height);g.fillRect(e,0,c.width-e,c.height);
+}
+function times(){
+ if(!buf)return[0,0];
+ var s=buf.duration*parseFloat($('veStart').value)/100;
+ var e=buf.duration*parseFloat($('veEnd').value)/100;
+ if(e<=s)e=Math.min(buf.duration,s+0.1);
+ $('veStartVal').textContent=s.toFixed(1)+'s';$('veEndVal').textContent=e.toFixed(1)+'s';
+ return[s,e];
+}
+function editedBuffer(){
+ var t=times(),s=t[0],e=t[1],sr=buf.sampleRate,len=Math.floor((e-s)*sr);
+ var out=ctx.createBuffer(buf.numberOfChannels,len,sr);
+ var gain=Math.pow(10,parseFloat($('veGain').value||0)/20);
+ var fi=parseFloat($('veFadeIn').value||0),fo=parseFloat($('veFadeOut').value||0);
+ for(var ch=0;ch<buf.numberOfChannels;ch++){
+  var inp=buf.getChannelData(ch),o=out.getChannelData(ch),off=Math.floor(s*sr);
+  for(var i=0;i<len;i++){
+   var f=1,sec=i/sr;
+   if(fi>0&&sec<fi)f*=sec/fi;
+   if(fo>0&&sec>(e-s)-fo)f*=Math.max(0,((e-s)-sec)/fo);
+   o[i]=Math.max(-1,Math.min(1,inp[off+i]*gain*f));
+  }
+ }
+ return out;
+}
+function wavBlob(b){
+ var ch=b.numberOfChannels,sr=b.sampleRate,len=b.length,bytes=44+len*ch*2;
+ var ab=new ArrayBuffer(bytes),v=new DataView(ab);
+ function ws(o,s){for(var i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))}
+ ws(0,'RIFF');v.setUint32(4,bytes-8,true);ws(8,'WAVEfmt ');v.setUint32(16,16,true);
+ v.setUint16(20,1,true);v.setUint16(22,ch,true);v.setUint32(24,sr,true);
+ v.setUint32(28,sr*ch*2,true);v.setUint16(32,ch*2,true);v.setUint16(34,16,true);
+ ws(36,'data');v.setUint32(40,len*ch*2,true);
+ var off=44;
+ for(var i=0;i<len;i++)for(var c=0;c<ch;c++){
+  var s=Math.max(-1,Math.min(1,b.getChannelData(c)[i]));
+  v.setInt16(off,s<0?s*32768:s*32767,true);off+=2;
+ }
+ return new Blob([ab],{type:'audio/wav'});
+}
+$('veRefresh').onclick=refresh;
+$('veLoad').onclick=function(){
+ var id=$('veTake').value;
+ var rec=(typeof findVocal==='function')?findVocal(id):null;
+ if(!rec){status('No take found. Record a take first, then Refresh.');return}
+ recName=rec.name||'Vocal take';
+ ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+ rec.blob.arrayBuffer().then(function(ab){return ctx.decodeAudioData(ab)}).then(function(b){
+  buf=b;$('veStart').value=0;$('veEnd').value=100;times();draw();
+  $('veInfo').textContent=recName+' · '+b.duration.toFixed(1)+'s — drag trim sliders.';
+  status('Loaded. Trim, fade, preview, then save.');
+ }).catch(function(){status('Could not load that take in this browser.')});
+};
+['veStart','veEnd'].forEach(function(id){$(id).oninput=function(){times();draw()}});
+$('vePreview').onclick=function(){
+ if(!buf){status('Load a take first.');return}
+ if(src){try{src.stop()}catch(e){}}
+ src=ctx.createBufferSource();src.buffer=editedBuffer();src.connect(ctx.destination);src.start();
+ status('Playing edited preview…');
+};
+$('veDownload').onclick=function(){
+ if(!buf){status('Load a take first.');return}
+ var a=document.createElement('a');a.href=URL.createObjectURL(wavBlob(editedBuffer()));
+ a.download=recName.replace(/[^\w\- ]+/g,'').replace(/\s+/g,'-').toLowerCase()+'-edited.wav';
+ document.body.appendChild(a);a.click();a.remove();status('Edited WAV downloaded.');
+};
+$('veSave').onclick=function(){
+ if(!buf){status('Load a take first.');return}
+ var b=editedBuffer(),blob=wavBlob(b);
+ var rec={id:'ve-'+Date.now(),name:recName+' (edited)',createdAt:new Date().toISOString(),mimeType:'audio/wav',duration:b.duration,blob:blob};
+ if(typeof vocalDbPut==='function'){
+  vocalDbPut(rec).then(function(){
+   vocalCache.unshift(rec);if(typeof renderVocals==='function')renderVocals();refresh();
+   status('Saved as new take: '+rec.name);
+  }).catch(function(){status('Save failed — use Download WAV instead.')});
+ }else status('Storage unavailable — use Download WAV.');
+};
+refresh();
+})();
+</script>
+</body>
 </html>
