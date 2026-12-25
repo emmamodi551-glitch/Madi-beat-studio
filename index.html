@@ -20,7 +20,7 @@
 :root{
   --bg:#fdf6ea; --bg2:#f7ead2; --surface:#fffdf8; --surface2:#fff6e6; --ink:#1d150c; --muted:#6f5d49; --line:#e7d5b8;
   --terra:#c2491d; --terra2:#9e3512; --ochre:#d9920d; --olive:#5f6f2a; --teal:#147a6e; --brown:#7a4a21;
-  --kick:#c2491d; --hand:#d97706; --clave:#ca8a04; --agogo:#64748b; --log:#7a4a21; --snare:#b83a5e; --shaker:#5f6f2a; --hat:#147a6e; --adungu:#8a5aa8; --kalimba:#1f7a8c; --bass:#2456a6; --subbass:#1b3a6b; --lead:#d6336c; --pad:#b7791f; --talk:#4e7a3a; --odi:#a05a2c; --kirikire:#7c4a12; --windhorn:#b45309; --guitar:#0e7490; --chant:#9d2c4a; --ambience:#2f6f4f; --kengere:#5e2f1c; --ture:#c96a1e; --pewere:#2f7d5f; --lobule:#9a3412; --oliko:#4d7c0f; --oluru:#0891b2; --piano:#8b93a7; --bass808:#c2410c; --congas:#92400e; --tambourine:#eab308; --traphats:#0284c7;
+  --kick:#c2491d; --hand:#d97706; --clave:#ca8a04; --agogo:#64748b; --log:#7a4a21; --snare:#b83a5e; --shaker:#5f6f2a; --hat:#147a6e; --adungu:#8a5aa8; --kalimba:#1f7a8c; --bass:#2456a6; --subbass:#1b3a6b; --lead:#d6336c; --pad:#b7791f; --talk:#4e7a3a; --odi:#a05a2c; --kirikire:#7c4a12; --windhorn:#b45309; --guitar:#0e7490; --chant:#9d2c4a; --ambience:#2f6f4f; --kengere:#5e2f1c; --ture:#c96a1e; --pewere:#2f7d5f; --lobule:#9a3412; --oliko:#4d7c0f; --oluru:#0891b2; --piano:#8b93a7; --bass808:#c2410c; --congas:#92400e; --tambourine:#eab308; --traphats:#0284c7; --sax:#b45309; --jazztpt:#d97706; --upright:#78350f; --rhodes:#0f766e; --brushes:#64748b;
   --radius:18px; --shadow:0 10px 30px rgba(80,45,10,.10);
 }
 @media (prefers-color-scheme: dark){
@@ -194,6 +194,11 @@ canvas#viz{width:100%;height:54px;display:block;background:#1d150c;border-radius
 .step.on[data-track="congas"]{background:var(--congas);border-color:var(--congas)}
 .step.on[data-track="tambourine"]{background:var(--tambourine);border-color:var(--tambourine)}
 .step.on[data-track="traphats"]{background:var(--traphats);border-color:var(--traphats)}
+.step.on[data-track="sax"]{background:var(--sax);border-color:var(--sax)}
+.step.on[data-track="jazztpt"]{background:var(--jazztpt);border-color:var(--jazztpt)}
+.step.on[data-track="upright"]{background:var(--upright);border-color:var(--upright)}
+.step.on[data-track="rhodes"]{background:var(--rhodes);border-color:var(--rhodes)}
+.step.on[data-track="brushes"]{background:var(--brushes);border-color:var(--brushes)}
 .step.now{box-shadow:inset 0 0 0 2px var(--ink), 0 0 0 2px var(--surface);transform:scale(1.06)}
 /* Lore cards (Ma’ditii instrument & dance lore) */
 .lore-btn{width:30px;height:30px;min-height:30px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--terra);font-weight:800;font-style:italic;font-family:Georgia,serif;font-size:.92rem;line-height:1;cursor:pointer;flex:none;padding:0;display:inline-flex;align-items:center;justify-content:center}
@@ -2551,7 +2556,12 @@ var TRACKS=[
  {id:'bass808',name:'808 Bass',short:'808',color:'var(--bass808)',hex:'#c2410c',desc:'Trap 808 — tuned sine sub, pitch-drop boom',melodic:true},
  {id:'congas',name:'Congas',short:'Congas',color:'var(--congas)',hex:'#92400e',desc:'Tuned hand drums — open, muted & slap tones',melodic:true},
  {id:'tambourine',name:'Tambourine',short:'Tamb',color:'var(--tambourine)',hex:'#eab308',desc:'Jingle cluster — accents & ghost shakes',melodic:true},
- {id:'traphats',name:'Trap Hats',short:'TrapHat',color:'var(--traphats)',hex:'#0284c7',desc:'Crisp roll hats — short notes roll, long notes open',melodic:true}
+ {id:'traphats',name:'Trap Hats',short:'TrapHat',color:'var(--traphats)',hex:'#0284c7',desc:'Crisp roll hats — short notes roll, long notes open',melodic:true},
+ {id:'sax',name:'Jazz Saxophone',short:'Sax',color:'var(--sax)',hex:'#b45309',desc:'Warm tenor sax — breathy, bending jazz line',melodic:true},
+ {id:'jazztpt',name:'Jazz Trumpet',short:'JazzTpt',color:'var(--jazztpt)',hex:'#d97706',desc:'Bright muted jazz trumpet stabs',melodic:true},
+ {id:'upright',name:'Upright Bass',short:'Upright',color:'var(--upright)',hex:'#78350f',desc:'Walking upright bass — woody pluck',melodic:true},
+ {id:'rhodes',name:'Rhodes Piano',short:'Rhodes',color:'var(--rhodes)',hex:'#0f766e',desc:'Electric Rhodes chords — bell-soft jazz keys',melodic:true},
+ {id:'brushes',name:'Brushes & Ride',short:'Brush',color:'var(--brushes)',hex:'#64748b',desc:'Jazz brushes and ride cymbal swing'}
 ];
 function A(s){return s.split('').map(function(c){return c==='1'?1:0;});}
 var PRESETS=[
@@ -2608,7 +2618,10 @@ var PRESETS=[
   mel:[4,4,2,4,5,4,2,0,4,5,4,2,1,2,4,0],bassN:[0,0,3,0,0,0,-4,0,0,0,3,0,0,0,5,0]},
  {id:'pop',name:'Pop Shine',origin:'Pop · Radio-ready',desc:'Bright, catchy pop — four-on-the-floor kick, snappy clap, offbeat hats and a hook-first harp and kalimba melody over a simple driving bassline. Made to stick in your head.',bpm:112,blend:70,key:45,chords:'A — F#m — D — E',
   pat:{kick:A('1000100010001000'),hand:A('0010001000100010'),log:A('1000000110010000'),snare:A('0000100000001001'),shaker:A('1010101010101010'),hat:A('0010001000100011'),adungu:A('1010100110101010'),kalimba:A('0001001000010010'),bass:A('1010101010101010'),clave:A('0000100000001000'),agogo:A('1000000010000010'),subbass:A('1000000010000000'),lead:A('0000101000001010'),pad:A('1000100010001000'),talkdrum:A('0000010000000100')},
-  mel:[4,5,4,2,4,5,4,2,0,2,4,5,4,2,1,0],bassN:[0,0,0,0,0,0,0,0,-4,0,0,0,-2,0,3,0]}
+  mel:[4,5,4,2,4,5,4,2,0,2,4,5,4,2,1,0],bassN:[0,0,0,0,0,0,0,0,-4,0,0,0,-2,0,3,0]},
+ {id:'nile-jazz',name:'Nile Jazz Groove',origin:'Jazz · Madi fusion',desc:'Swinging sax, Rhodes chords, walking upright bass and brushes over a Madi heartbeat.',bpm:96,blend:40,key:43,chords:'G — Em — C — D',
+  pat:{kick:A('1000000010000000'),hand:A('0000001000000010'),log:A('1000000000000000'),snare:A('0000100000001000'),shaker:A('0010001000100010'),hat:A('0000000000000000'),adungu:A('1000100100000000'),kalimba:A('0000000000000000'),bass:A('0000000000000000'),clave:A('0000000000000000'),agogo:A('0000000000000000'),subbass:A('1000000000000000'),lead:A('0000000000000000'),synth:A('0000000000000000'),pad:A('0000000000000000'),talkdrum:A('0000000000000000'),odi:A('0000000000000000'),kirikire:A('0000000000000000'),windhorn:A('0000000000000000'),guitar:A('0010001000100010'),chant:A('0000000000000000'),ambience:A('1000000000000000'),kengere:A('0000000000000000'),ture:A('0000000000000000'),pewere:A('0000000000000000'),lobule:A('0000000000000000'),oliko:A('0000000000000000'),oluru:A('0000000000000000'),piano:A('0000000000000000'),bass808:A('0000000000000000'),congas:A('1001001000100100'),tambourine:A('0000000000000000'),traphats:A('0000000000000000'),sax:A('1010010101001010'),jazztpt:A('0000100000100000'),upright:A('1010101010101010'),rhodes:A('1000100010001000'),brushes:A('1011101110111011')},
+  mel:[0,2,4,5,4,2,1,2,4,5,7,5,4,2,1,0],bassN:[0,2,4,2,0,2,4,7,5,4,2,0,-2,0,2,4]}
 ];
 /* ---------- New Madi voices on the existing grooves + cross-pollination presets ----------
    The six new tracks (o'di, kirikire, wind/horn, soukous guitar, chant &
@@ -4255,6 +4268,12 @@ function playTrack(ctx,dest,t,track,step,vel){
       long ones open. P.decMul already carries the roll length. */
    percPlay(ctx,out,t,trapHatSamples((vel!=null&&isFinite(vel)&&vel>0)?vel:1,0.09*P.decMul,ctx.sampleRate),0.8*P.peakMul);
  }
+
+ if(track==='sax'){var sxdeg=rollDegFor('sax',step,state.mel[step%16]||0);var sxf=midiFreq(rootMidi()+12+scaleSemi(sxdeg))*P.fMul;tone(ctx,out,t,'sawtooth',sxf*0.98,sxf,0.55*P.decMul,0.16*P.peakMul);tone(ctx,out,t,'triangle',sxf,null,0.55*P.decMul,0.28*P.peakMul);noise(ctx,out,t,0.2,'bandpass',1400*P.noiseMul,0.06*P.peakMul,0.2);}
+ if(track==='jazztpt'){var jtdeg=rollDegFor('jazztpt',step,state.mel[(step+2)%16]||0);var jtf=midiFreq(rootMidi()+19+scaleSemi(jtdeg))*P.fMul;tone(ctx,out,t,'sawtooth',jtf,null,0.32*P.decMul,0.18*P.peakMul);tone(ctx,out,t,'square',jtf,null,0.25*P.decMul,0.08*P.peakMul);noise(ctx,out,t,0.08,'bandpass',2200*P.noiseMul,0.07*P.peakMul,0.08);}
+ if(track==='upright'){var uboff=rollBassOff('upright',step,state.bassN[step%16]||0);var ubf=midiFreq(rootMidi()-12+uboff)*P.fMul;tone(ctx,out,t,'triangle',ubf,null,0.42*P.decMul,0.62*P.peakMul);tone(ctx,out,t,'sine',ubf*2,null,0.18*P.decMul,0.14*P.peakMul);noise(ctx,out,t,0.04,'lowpass',700*P.noiseMul,0.12*P.peakMul,0.04);}
+ if(track==='rhodes'){var rg4=Math.floor((step%16)/4);var rbase=rootMidi()+progSemis()[rg4];[0,4,7,11].forEach(function(iv){var rf=midiFreq(rbase+iv)*P.fMul;tone(ctx,out,t,'sine',rf,null,1.1*P.decMul,0.16*P.peakMul);tone(ctx,out,t,'sine',rf*3,null,0.25*P.decMul,0.035*P.peakMul);});}
+ if(track==='brushes'){noise(ctx,out,t,0.22,'bandpass',5200*P.noiseMul,0.16*P.peakMul,0.2*P.decMul);tone(ctx,out,t,'square',6200*P.fMul,null,0.35*P.decMul,0.025*P.peakMul);tone(ctx,out,t,'square',8400*P.fMul,null,0.22*P.decMul,0.018*P.peakMul);}
  if(track.indexOf('user')===0 && typeof playUserSampleAt==='function'){
    /* User Custom slots: the producer's own recorded one-shot,
       retriggered on every lit step at the step's velocity. */
@@ -5275,6 +5294,12 @@ function jsRenderPlan(segments,noTag,vocalMix){
   if(track==='congas'){var cgdeg2=rollDegFor('congas',step,sg.mel[step%16]||0,sg);var cgf2=midiFreq(rootMidi()+7+scaleSemi(cgdeg2))*P.fMul;var cgvel=((vel!=null&&isFinite(vel)&&vel>0)?vel:1)*(_rn?(_rn.vel||1):1);addPercJs(t,congaSamples(cgf2,cgvel,0.55*P.decMul,sr),0.8*P.peakMul);}
   if(track==='tambourine'){var tbvel=((vel!=null&&isFinite(vel)&&vel>0)?vel:1)*(_rn?(_rn.vel||1):1);addPercJs(t,tambSamples(tbvel,0.4*P.decMul,sr),0.75*P.peakMul);}
   if(track==='traphats'){var thvel=((vel!=null&&isFinite(vel)&&vel>0)?vel:1)*(_rn?(_rn.vel||1):1);addPercJs(t,trapHatSamples(thvel,0.09*P.decMul,sr),0.8*P.peakMul);}
+
+  if(track==='sax'){var sxd=rollDegFor('sax',step,sg.mel[step%16]||0,sg);var sxf2=midiFreq(rootMidi()+12+scaleSemi(sxd))*P.fMul;addTone(t,'sawtooth',sxf2*0.98,sxf2,0.55*P.decMul,0.16*P.peakMul);addTone(t,'triangle',sxf2,null,0.55*P.decMul,0.28*P.peakMul);}
+  if(track==='jazztpt'){var jtd=rollDegFor('jazztpt',step,sg.mel[(step+2)%16]||0,sg);var jtf2=midiFreq(rootMidi()+19+scaleSemi(jtd))*P.fMul;addTone(t,'sawtooth',jtf2,null,0.32*P.decMul,0.18*P.peakMul);}
+  if(track==='upright'){var ubf2=midiFreq(rootMidi()-12+(sg.bassN[step%16]||0))*P.fMul;addTone(t,'triangle',ubf2,null,0.42*P.decMul,0.62*P.peakMul);addTone(t,'sine',ubf2*2,null,0.18*P.decMul,0.14*P.peakMul);}
+  if(track==='rhodes'){var rg5=Math.floor((step%16)/4);var rb2=rootMidi()+progSemis()[rg5];[0,4,7,11].forEach(function(iv){addTone(t,'sine',midiFreq(rb2+iv)*P.fMul,null,1.1*P.decMul,0.16*P.peakMul);});}
+  if(track==='brushes'){addNoise(t,'bandpass',5200*P.noiseMul,0.22,0.16*P.peakMul,0.2*P.decMul);addTone(t,'square',6200*P.fMul,null,0.35*P.decMul,0.025*P.peakMul);}
   if(track.indexOf('user')===0){ mixUserSampleJs(mix,sr,t,track,(vel!=null&&isFinite(vel)&&vel>0)?vel:1); }
  }
  /* Producer tag at the very start, before the beat drops */
