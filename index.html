@@ -9218,6 +9218,29 @@ function lyricsRng(seed){ var t=(seed>>>0)||1; return function(){ t+=0x6D2B79F5;
 function lyricsPickN(rng,arr,n){ var pool=arr.slice(),out=[]; while(out.length<n&&pool.length){ out.push(pool.splice(Math.floor(rng()*pool.length),1)[0]); } return out; }
 function lyricsFill(line,ctx){ return line.replace(/\{P2\}/g,ctx.p2).replace(/\{P\}/g,ctx.p).replace(/\{G\}/g,ctx.groove).replace(/\{K\}/g,ctx.key); }
 function lyricsFillAll(lines,ctx){ return lines.map(function(l){ return lyricsFill(l,ctx); }); }
+
+function lyricsWords(s){ return String(s).toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(function(w){return w.length>2;}); }
+function lyricsSimilarity(a,b){ var A={},B={},i,inter=0,uni=0; lyricsWords(a).forEach(function(w){A[w]=1;}); lyricsWords(b).forEach(function(w){B[w]=1;}); for(i in A){uni++; if(B[i])inter++;} for(i in B){if(!A[i])uni++;} return uni?inter/uni:0; }
+function lyricsHistory(){ try{return JSON.parse(localStorage.getItem('madi-lyrics-similarity-history-v1')||'[]');}catch(e){return[];} }
+function lyricsSaveHistory(lines){ try{var h=lyricsHistory().concat(lines).slice(-300); localStorage.setItem('madi-lyrics-similarity-history-v1',JSON.stringify(h));}catch(e){} }
+function lyricsPickFresh(rng,arr,n,ctx){
+ var pool=arr.slice(),out=[],pickedLines=[],hist=lyricsHistory();
+ while(out.length<n&&pool.length){
+  var scored=pool.map(function(item,idx){
+   var lines=Array.isArray(item)?item:[item]; var maxSim=0;
+   lines.forEach(function(l){ var filled=lyricsFill(l,ctx);
+    pickedLines.concat(hist).forEach(function(h){ var s=lyricsSimilarity(filled,h); if(s>maxSim)maxSim=s; });
+   });
+   return {idx:idx,item:item,sim:maxSim,rand:rng()};
+  });
+  scored.sort(function(a,b){ return (a.sim-b.sim)||(a.rand-b.rand); });
+  var fresh=scored.filter(function(s){return s.sim<0.55;});
+  var chosen=fresh.length?fresh[Math.floor(rng()*Math.min(fresh.length,4))]:scored[0];
+  pool.splice(chosen.idx,1); out.push(chosen.item);
+  (Array.isArray(chosen.item)?chosen.item:[chosen.item]).forEach(function(l){pickedLines.push(lyricsFill(l,ctx));});
+ }
+ return out;
+}
 function buildGeneratedLyrics(){
  var preset=state.preset||PRESETS[0];
  var pl=LYRICS_PLACES[preset.id]||{p:'Moyo',p2:'the Nile'};
@@ -9244,19 +9267,19 @@ function buildGeneratedLyrics(){
  if(finalLine!==finalChorus[5])finalChorus[5]=finalLine;
  /* Verses, pre-choruses and the dance break draw couplets without
     replacement, so no verse repeats another verse's words. */
- var verseCouplets=lyricsPickN(rng,theme.verses,16);
+ var verseCouplets=lyricsPickFresh(rng,theme.verses,8,ctx);
  function verseLines(start){
   var lines=[];
   for(var i=start;i<start+4;i++)lines=lines.concat(verseCouplets[i]);
   return lyricsFillAll(lines,ctx);
  }
- var preCouplets=lyricsPickN(rng,theme.preChorus,4);
+ var preCouplets=lyricsPickFresh(rng,theme.preChorus,4,ctx);
  function preLines(start){
   return lyricsFillAll(preCouplets[start].concat(preCouplets[start+1]),ctx);
  }
  var danceLines=[];
- lyricsPickN(rng,theme.danceBreak,4).forEach(function(c){ danceLines=danceLines.concat(c); });
- var bridgeLines=lyricsPickN(rng,theme.bridgeCalls,6)
+ lyricsPickFresh(rng,theme.danceBreak,4,ctx).forEach(function(c){ danceLines=danceLines.concat(c); });
+ var bridgeLines=lyricsPickFresh(rng,theme.bridgeCalls,6,ctx)
   .concat(lyricsPickN(rng,theme.bridgeClose,1)[0]);
  var outro=lyricsFillAll(lyricsPickN(rng,theme.outros,1)[0],ctx);
  /* Afrobeat format: spoken intro, verse, pre-chorus, hook chorus
@@ -9283,7 +9306,8 @@ function buildGeneratedLyrics(){
   out=out.concat(sec[1]);
   lineCount+=sec[1].length;
  });
- return {text:out.join('\n'),groove:preset.name,origin:preset.origin,bpm:state.bpm,key:keyName,theme:themeLabel,lines:lineCount,feel:slow?'slow and story-deep':(fast?'fast and party-ready':'steady and grooving')};
+ var _vlines=verseLines(0).concat(verseLines(4)); var _maxSim=0; for(var _i=0;_i<_vlines.length;_i++)for(var _j=_i+1;_j<_vlines.length;_j++){var _s=lyricsSimilarity(_vlines[_i],_vlines[_j]); if(_s>_maxSim)_maxSim=_s;} lyricsSaveHistory(_vlines);
+ return {similarity:Math.round(_maxSim*100),text:out.join('\n'),groove:preset.name,origin:preset.origin,bpm:state.bpm,key:keyName,theme:themeLabel,lines:lineCount,feel:slow?'slow and story-deep':(fast?'fast and party-ready':'steady and grooving')};
 }
 function lyricsPadIsOwn(){
  if(!lyricsPadEl)return false;
@@ -9300,7 +9324,7 @@ function applyGeneratedLyrics(gen){
  lyricsPending=null;
  if(lyricsGenConfirmEl)lyricsGenConfirmEl.hidden=true;
  updateLyricsCount();
- var msg='Generated '+gen.theme+' lyrics for '+gen.groove+' ('+gen.origin+') — '+gen.lines+' lines, full song length, '+gen.bpm+' BPM, '+gen.feel+', key of '+gen.key+'. Sing them as they are, or edit any line to make them yours — once you edit, they count as your own lyrics.';
+ var msg='Generated '+gen.theme+' lyrics for '+gen.groove+' ('+gen.origin+') — '+gen.lines+' lines, full song length, '+gen.bpm+' BPM, '+gen.feel+', key of '+gen.key+'. Similarity check: verses max '+gen.similarity+'% alike (chorus repeats on purpose). Sing them as they are, or edit any line to make them yours — once you edit, they count as your own lyrics.';
  if(lyricsGenStatusEl)lyricsGenStatusEl.textContent=msg;
  if(lyricsStatusEl)lyricsStatusEl.textContent=msg+' Save the beat to keep them with it.';
  toast('New '+gen.theme+' lyrics generated for '+gen.groove);
