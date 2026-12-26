@@ -20,7 +20,7 @@
 :root{
   --bg:#fdf6ea; --bg2:#f7ead2; --surface:#fffdf8; --surface2:#fff6e6; --ink:#1d150c; --muted:#6f5d49; --line:#e7d5b8;
   --terra:#c2491d; --terra2:#9e3512; --ochre:#d9920d; --olive:#5f6f2a; --teal:#147a6e; --brown:#7a4a21;
-  --kick:#c2491d; --hand:#d97706; --clave:#ca8a04; --agogo:#64748b; --log:#7a4a21; --snare:#b83a5e; --shaker:#5f6f2a; --hat:#147a6e; --adungu:#8a5aa8; --kalimba:#1f7a8c; --bass:#2456a6; --subbass:#1b3a6b; --lead:#d6336c; --pad:#b7791f; --talk:#4e7a3a; --odi:#a05a2c; --kirikire:#7c4a12; --windhorn:#b45309; --guitar:#0e7490; --chant:#9d2c4a; --ambience:#2f6f4f; --kengere:#5e2f1c; --ture:#c96a1e; --pewere:#2f7d5f; --lobule:#9a3412; --oliko:#4d7c0f; --oluru:#0891b2; --piano:#8b93a7; --bass808:#c2410c; --congas:#92400e; --tambourine:#eab308; --traphats:#0284c7; --sax:#b45309; --jazztpt:#d97706; --upright:#78350f; --rhodes:#0f766e; --brushes:#64748b;
+  --kick:#c2491d; --hand:#d97706; --clave:#ca8a04; --agogo:#64748b; --log:#7a4a21; --snare:#b83a5e; --shaker:#5f6f2a; --hat:#147a6e; --adungu:#8a5aa8; --kalimba:#1f7a8c; --bass:#2456a6; --subbass:#1b3a6b; --lead:#d6336c; --pad:#b7791f; --talk:#4e7a3a; --odi:#a05a2c; --kirikire:#7c4a12; --windhorn:#b45309; --guitar:#0e7490; --chant:#9d2c4a; --ambience:#2f6f4f; --kengere:#5e2f1c; --ture:#c96a1e; --pewere:#2f7d5f; --lobule:#9a3412; --oliko:#4d7c0f; --oluru:#0891b2; --piano:#8b93a7; --bass808:#c2410c; --congas:#92400e; --tambourine:#eab308; --traphats:#0284c7; --sax:#b45309; --jazztpt:#d97706; --upright:#78350f; --rhodes:#0f766e; --brushes:#64748b; --shekere:#65a30d; --djembe:#b45309; --balafon:#a16207; --kora:#0f766e; --mbira:#7c3aed; --udu:#57534e; --cowbell:#ca8a04; --brass:#dc2626; --organ:#334155; --amapiano:#0891b2;
   --radius:18px; --shadow:0 10px 30px rgba(80,45,10,.10);
 }
 @media (prefers-color-scheme: dark){
@@ -195,6 +195,16 @@ canvas#viz{width:100%;height:54px;display:block;background:#1d150c;border-radius
 .step.on[data-track="tambourine"]{background:var(--tambourine);border-color:var(--tambourine)}
 .step.on[data-track="traphats"]{background:var(--traphats);border-color:var(--traphats)}
 .step.on[data-track="sax"]{background:var(--sax);border-color:var(--sax)}
+.step.on[data-track="shekere"]{background:var(--shekere);border-color:var(--shekere)}
+.step.on[data-track="djembe"]{background:var(--djembe);border-color:var(--djembe)}
+.step.on[data-track="balafon"]{background:var(--balafon);border-color:var(--balafon)}
+.step.on[data-track="kora"]{background:var(--kora);border-color:var(--kora)}
+.step.on[data-track="mbira"]{background:var(--mbira);border-color:var(--mbira)}
+.step.on[data-track="udu"]{background:var(--udu);border-color:var(--udu)}
+.step.on[data-track="cowbell"]{background:var(--cowbell);border-color:var(--cowbell)}
+.step.on[data-track="brass"]{background:var(--brass);border-color:var(--brass)}
+.step.on[data-track="organ"]{background:var(--organ);border-color:var(--organ)}
+.step.on[data-track="amapiano"]{background:var(--amapiano);border-color:var(--amapiano)}
 .step.on[data-track="jazztpt"]{background:var(--jazztpt);border-color:var(--jazztpt)}
 .step.on[data-track="upright"]{background:var(--upright);border-color:var(--upright)}
 .step.on[data-track="rhodes"]{background:var(--rhodes);border-color:var(--rhodes)}
@@ -796,8 +806,8 @@ html.unlocked #passGate{display:none}
       <p class="lede">Make your own Madi fusion instrumental — the way the Flyer Studio makes a flyer. Pick a hometown groove, tap the drums, harp and bass into a 16-step loop, play it, then download it as a WAV to sing or rap over.</p>
       <div class="flags"><span class="flag">🥁 Hand &amp; log drums</span><span class="flag">Adungu harp</span><span class="flag">Kalimba &amp; shaker</span><span class="flag">Modern bass &amp; hats</span><span class="flag">Clave &amp; agogo bell</span><span class="flag">Sub bass &amp; lead synth</span><span class="flag">Warm pad &amp; talking drum</span><span class="flag">O’di bowl lyre</span><span class="flag">Kirikire fiddle</span><span class="flag">Ma’di Winds &amp; Horns bank</span><span class="flag">Soukous guitar</span><span class="flag">Chant &amp; breath</span><span class="flag">River &amp; market air</span><span class="flag">Kengere ceremonial drum</span><span class="flag">Ture trumpet</span><span class="flag">Lobule trumpet</span><span class="flag">Pewere flute</span><span class="flag">Oliko horn</span><span class="flag">Oluru flute</span><span class="flag">Grand piano</span><span class="flag">808 bass</span><span class="flag">Congas</span><span class="flag">Tambourine</span><span class="flag">Trap hats</span></div>
       <div class="stats">
-        <div class="stat"><b>30</b><span>Starter grooves</span></div>
-        <div class="stat"><b>33</b><span>Instruments</span></div>
+        <div class="stat"><b>36</b><span>Starter grooves</span></div>
+        <div class="stat"><b>48</b><span>Instruments</span></div>
         <div class="stat"><b>16</b><span>Steps per loop</span></div>
       </div>
     </div>
@@ -2561,7 +2571,17 @@ var TRACKS=[
  {id:'jazztpt',name:'Jazz Trumpet',short:'JazzTpt',color:'var(--jazztpt)',hex:'#d97706',desc:'Bright muted jazz trumpet stabs',melodic:true},
  {id:'upright',name:'Upright Bass',short:'Upright',color:'var(--upright)',hex:'#78350f',desc:'Walking upright bass — woody pluck',melodic:true},
  {id:'rhodes',name:'Rhodes Piano',short:'Rhodes',color:'var(--rhodes)',hex:'#0f766e',desc:'Electric Rhodes chords — bell-soft jazz keys',melodic:true},
- {id:'brushes',name:'Brushes & Ride',short:'Brush',color:'var(--brushes)',hex:'#64748b',desc:'Jazz brushes and ride cymbal swing'}
+ {id:'brushes',name:'Brushes & Ride',short:'Brush',color:'var(--brushes)',hex:'#64748b',desc:'Jazz brushes and ride cymbal swing'},
+ {id:'shekere',name:'Shekere',short:'Shekere',color:'var(--shekere)',hex:'#65a30d',desc:'Beaded gourd shake — Afrobeat heartbeat'},
+ {id:'djembe',name:'Djembe',short:'Djembe',color:'var(--djembe)',hex:'#b45309',desc:'Deep hand drum — bass, tone and slap',melodic:true},
+ {id:'balafon',name:'Balafon',short:'Balafon',color:'var(--balafon)',hex:'#a16207',desc:'Wooden xylophone — bright African melody',melodic:true},
+ {id:'kora',name:'Kora / Ngoni',short:'Kora',color:'var(--kora)',hex:'#0f766e',desc:'Harp-lute pluck — griot strings',melodic:true},
+ {id:'mbira',name:'Mbira',short:'Mbira',color:'var(--mbira)',hex:'#7c3aed',desc:'Thumb piano — deep metal tines',melodic:true},
+ {id:'udu',name:'Udu',short:'Udu',color:'var(--udu)',hex:'#57534e',desc:'Clay pot drum — soft bass thump',melodic:true},
+ {id:'cowbell',name:'Cowbell',short:'Cowbell',color:'var(--cowbell)',hex:'#ca8a04',desc:'Afrobeat cowbell — Fela signature'},
+ {id:'brass',name:'Brass Section',short:'Brass',color:'var(--brass)',hex:'#dc2626',desc:'Horns together — Afrobeat stabs',melodic:true},
+ {id:'organ',name:'Organ',short:'Organ',color:'var(--organ)',hex:'#334155',desc:'Highlife organ chords',melodic:true},
+ {id:'amapiano',name:'Amapiano Log Drum',short:'AmaLog',color:'var(--amapiano)',hex:'#0891b2',desc:'Modern log drum bounce',melodic:true}
 ];
 function A(s){return s.split('').map(function(c){return c==='1'?1:0;});}
 var PRESETS=[
@@ -2815,6 +2835,12 @@ PRESETS.push(
  {id:'psquare',name:'P-Square Groove',origin:'Nigerian pop dance · Madi fusion',desc:'Nigerian pop dance in the P-Square family — punchy kick, snappy clap, piano chords, bright guitar and a hook-first bassline built for a big chorus. Original melody.',bpm:108,blend:70,key:45,chords:'A — F#m — D — E',
   pat:{kick:A('1000100010001000'),hand:A('0010001000100010'),log:A('1000000110010000'),snare:A('0000100000001001'),shaker:A('1010101010101010'),hat:A('0010001000100011'),adungu:A('1010100110101010'),kalimba:A('0001001000010010'),bass:A('1010101010101010'),clave:A('0000100000001000'),agogo:A('1000000010000010'),subbass:A('1000000010000000'),lead:A('0000101000001010'),synth:A('0000000000000000'),pad:A('1000100010001000'),talkdrum:A('0000010000000100'),odi:A('1000100010001000'),kirikire:A('0000000000000000'),windhorn:A('0000000000000000'),guitar:A('1001001010010010'),chant:A('0000100000001000'),ambience:A('0000000000000000'),kengere:A('1000100010001000'),ture:A('0000000000000000'),pewere:A('0010001000100000'),lobule:A('0000100000001000'),oliko:A('0010001000100000'),oluru:A('0001001000100000'),piano:A('1000100010101000'),bass808:A('1000000010000000'),congas:A('0010001000100010'),tambourine:A('0010001000100010'),traphats:A('0000000000000000')},
   mel:[4,5,4,2,4,5,4,2,0,2,4,5,4,2,1,0],bassN:[0,0,0,0,0,0,0,0,-4,0,0,0,-2,0,3,0]}
+);
+
+PRESETS.push(
+ {id:'afro-roots',name:'Afro Roots Groove',origin:'Afrobeat · Madi fusion',desc:'Shekere, djembe, balafon, kora, cowbell and brass over a Madi heartbeat — full Afro roots.',bpm:106,blend:50,key:43,chords:'G — Em — C — D',
+  pat:{kick:A('1000100010001000'),hand:A('0010001000100010'),log:A('1000000010000000'),snare:A('0000100000001000'),shaker:A('1010101010101010'),hat:A('0010001000100010'),adungu:A('1010010110100100'),kalimba:A('0001000000010000'),bass:A('1010101010101010'),clave:A('0010001000100010'),agogo:A('1000000010000000'),subbass:A('1000000010000000'),lead:A('0000000000000000'),synth:A('0000000000000000'),pad:A('1000000010000000'),talkdrum:A('0010000000100000'),odi:A('1000010010000100'),kirikire:A('0000000000000000'),windhorn:A('0000000000000000'),guitar:A('1011010110110101'),chant:A('0000100000001000'),ambience:A('0000000000000000'),kengere:A('1000000010000000'),ture:A('0000000000000000'),pewere:A('0001000000001000'),lobule:A('1000000000000000'),oliko:A('0000100000001000'),oluru:A('0000100000001000'),piano:A('1000000010100000'),bass808:A('0000000000000000'),congas:A('1001001000100100'),tambourine:A('0010001000100010'),traphats:A('0000000000000000'),sax:A('0000000000000000'),jazztpt:A('0000000000000000'),upright:A('0000000000000000'),rhodes:A('0000000000000000'),brushes:A('0000000000000000'),shekere:A('1011101110111011'),djembe:A('1001001000100100'),balafon:A('1010010110100100'),kora:A('1000100100100010'),mbira:A('0010001000100010'),udu:A('1000000010000000'),cowbell:A('1001001000100100'),brass:A('0000100000001000'),organ:A('1000100010001000'),amapiano:A('1000000010001000')},
+  mel:[4,5,4,2,4,2,1,2,4,5,4,2,1,2,0,0],bassN:[0,0,12,0,7,0,12,10,0,0,12,0,7,0,5,0]}
 );
 var state={preset:PRESETS[0],pattern:{},mel:[],bassN:[],muted:{},bpm:92,playing:false,blend:50,scale:'pentatonic',prog:'classic',pack:'classic'};
 /* ---------- Velocity accents ----------
@@ -4274,6 +4300,16 @@ function playTrack(ctx,dest,t,track,step,vel){
  if(track==='upright'){var uboff=rollBassOff('upright',step,state.bassN[step%16]||0);var ubf=midiFreq(rootMidi()-12+uboff)*P.fMul;tone(ctx,out,t,'triangle',ubf,null,0.42*P.decMul,0.62*P.peakMul);tone(ctx,out,t,'sine',ubf*2,null,0.18*P.decMul,0.14*P.peakMul);noise(ctx,out,t,0.04,'lowpass',700*P.noiseMul,0.12*P.peakMul,0.04);}
  if(track==='rhodes'){var rg4=Math.floor((step%16)/4);var rbase=rootMidi()+progSemis()[rg4];[0,4,7,11].forEach(function(iv){var rf=midiFreq(rbase+iv)*P.fMul;tone(ctx,out,t,'sine',rf,null,1.1*P.decMul,0.16*P.peakMul);tone(ctx,out,t,'sine',rf*3,null,0.25*P.decMul,0.035*P.peakMul);});}
  if(track==='brushes'){noise(ctx,out,t,0.22,'bandpass',5200*P.noiseMul,0.16*P.peakMul,0.2*P.decMul);tone(ctx,out,t,'square',6200*P.fMul,null,0.35*P.decMul,0.025*P.peakMul);tone(ctx,out,t,'square',8400*P.fMul,null,0.22*P.decMul,0.018*P.peakMul);}
+ if(track==='shekere'){noise(ctx,out,t,0.14,'highpass',4500*P.noiseMul,0.22*P.peakMul,0.12*P.decMul);}
+ if(track==='djembe'){var djf=midiFreq(rootMidi()-5)*P.fMul;tone(ctx,out,t,'sine',djf*1.4,djf,0.28*P.decMul,0.55*P.peakMul);noise(ctx,out,t,0.05,'bandpass',900*P.noiseMul,0.15*P.peakMul,0.05);}
+ if(track==='balafon'){var badeg=rollDegFor('balafon',step,state.mel[step%16]||0);var baf=midiFreq(rootMidi()+12+scaleSemi(badeg))*P.fMul;tone(ctx,out,t,'triangle',baf,null,0.35*P.decMul,0.34*P.peakMul);tone(ctx,out,t,'sine',baf*3.9,null,0.08*P.decMul,0.08*P.peakMul);}
+ if(track==='kora'){var kodeg=rollDegFor('kora',step,state.mel[(step+1)%16]||0);var kof=midiFreq(rootMidi()+12+scaleSemi(kodeg))*P.fMul;tone(ctx,out,t,'triangle',kof,null,0.5*P.decMul,0.26*P.peakMul);tone(ctx,out,t,'sine',kof*2,null,0.2*P.decMul,0.08*P.peakMul);}
+ if(track==='mbira'){var mbdeg=rollDegFor('mbira',step,state.mel[(step+3)%16]||0);var mbf=midiFreq(rootMidi()+19+scaleSemi(mbdeg))*P.fMul;tone(ctx,out,t,'sine',mbf,null,0.45*P.decMul,0.24*P.peakMul);tone(ctx,out,t,'sine',mbf*2.76,null,0.12*P.decMul,0.07*P.peakMul);}
+ if(track==='udu'){var udf=midiFreq(rootMidi()-12+(state.bassN[step%16]||0))*P.fMul;tone(ctx,out,t,'sine',udf*1.2,udf,0.35*P.decMul,0.5*P.peakMul);noise(ctx,out,t,0.04,'lowpass',500*P.noiseMul,0.1*P.peakMul,0.04);}
+ if(track==='cowbell'){tone(ctx,out,t,'square',587*P.fMul,null,0.18*P.decMul,0.12*P.peakMul);tone(ctx,out,t,'square',845*P.fMul,null,0.14*P.decMul,0.09*P.peakMul);}
+ if(track==='brass'){var brg=Math.floor((step%16)/4);var brbase=rootMidi()+12+progSemis()[brg];[0,4,7].forEach(function(iv){var brf=midiFreq(brbase+iv)*P.fMul;tone(ctx,out,t,'sawtooth',brf,null,0.38*P.decMul,0.13*P.peakMul);});}
+ if(track==='organ'){var og3=Math.floor((step%16)/4);var obase=rootMidi()+progSemis()[og3];[0,4,7].forEach(function(iv){var orf=midiFreq(obase+iv)*P.fMul;tone(ctx,out,t,'sine',orf,null,0.9*P.decMul,0.15*P.peakMul);tone(ctx,out,t,'sine',orf*2,null,0.9*P.decMul,0.06*P.peakMul);});}
+ if(track==='amapiano'){var amf=midiFreq(rootMidi()-12+(state.bassN[step%16]||0))*P.fMul;tone(ctx,out,t,'sine',amf*1.5,amf,0.4*P.decMul,0.6*P.peakMul);tone(ctx,out,t,'triangle',amf*2,null,0.15*P.decMul,0.12*P.peakMul);}
  if(track.indexOf('user')===0 && typeof playUserSampleAt==='function'){
    /* User Custom slots: the producer's own recorded one-shot,
       retriggered on every lit step at the step's velocity. */
@@ -5300,6 +5336,16 @@ function jsRenderPlan(segments,noTag,vocalMix){
   if(track==='upright'){var ubf2=midiFreq(rootMidi()-12+(sg.bassN[step%16]||0))*P.fMul;addTone(t,'triangle',ubf2,null,0.42*P.decMul,0.62*P.peakMul);addTone(t,'sine',ubf2*2,null,0.18*P.decMul,0.14*P.peakMul);}
   if(track==='rhodes'){var rg5=Math.floor((step%16)/4);var rb2=rootMidi()+progSemis()[rg5];[0,4,7,11].forEach(function(iv){addTone(t,'sine',midiFreq(rb2+iv)*P.fMul,null,1.1*P.decMul,0.16*P.peakMul);});}
   if(track==='brushes'){addNoise(t,'bandpass',5200*P.noiseMul,0.22,0.16*P.peakMul,0.2*P.decMul);addTone(t,'square',6200*P.fMul,null,0.35*P.decMul,0.025*P.peakMul);}
+  if(track==='shekere'){addNoise(t,'highpass',4500*P.noiseMul,0.14,0.22*P.peakMul,0.12*P.decMul);}
+  if(track==='djembe'){var djf2=midiFreq(rootMidi()-5)*P.fMul;addTone(t,'sine',djf2*1.4,djf2,0.28*P.decMul,0.55*P.peakMul);}
+  if(track==='balafon'){var baf2=midiFreq(rootMidi()+12+scaleSemi(rollDegFor('balafon',step,sg.mel[step%16]||0,sg)))*P.fMul;addTone(t,'triangle',baf2,null,0.35*P.decMul,0.34*P.peakMul);}
+  if(track==='kora'){var kof2=midiFreq(rootMidi()+12+scaleSemi(rollDegFor('kora',step,sg.mel[(step+1)%16]||0,sg)))*P.fMul;addTone(t,'triangle',kof2,null,0.5*P.decMul,0.26*P.peakMul);}
+  if(track==='mbira'){var mbf2=midiFreq(rootMidi()+19+scaleSemi(rollDegFor('mbira',step,sg.mel[(step+3)%16]||0,sg)))*P.fMul;addTone(t,'sine',mbf2,null,0.45*P.decMul,0.24*P.peakMul);}
+  if(track==='udu'){var udf2=midiFreq(rootMidi()-12+(sg.bassN[step%16]||0))*P.fMul;addTone(t,'sine',udf2*1.2,udf2,0.35*P.decMul,0.5*P.peakMul);}
+  if(track==='cowbell'){addTone(t,'square',587*P.fMul,null,0.18*P.decMul,0.12*P.peakMul);addTone(t,'square',845*P.fMul,null,0.14*P.decMul,0.09*P.peakMul);}
+  if(track==='brass'){var brb=rootMidi()+12+progSemis()[Math.floor((step%16)/4)];[0,4,7].forEach(function(iv){addTone(t,'sawtooth',midiFreq(brb+iv)*P.fMul,null,0.38*P.decMul,0.13*P.peakMul);});}
+  if(track==='organ'){var ob2=rootMidi()+progSemis()[Math.floor((step%16)/4)];[0,4,7].forEach(function(iv){addTone(t,'sine',midiFreq(ob2+iv)*P.fMul,null,0.9*P.decMul,0.15*P.peakMul);});}
+  if(track==='amapiano'){var amf2=midiFreq(rootMidi()-12+(sg.bassN[step%16]||0))*P.fMul;addTone(t,'sine',amf2*1.5,amf2,0.4*P.decMul,0.6*P.peakMul);}
   if(track.indexOf('user')===0){ mixUserSampleJs(mix,sr,t,track,(vel!=null&&isFinite(vel)&&vel>0)?vel:1); }
  }
  /* Producer tag at the very start, before the beat drops */
