@@ -10,9 +10,9 @@
    they rarely change and speed matters. Everything the producer
    saves (beats, takes, samples) already lives in the browser's own
    storage on the device, untouched by this worker. */
-var CACHE = 'madi-beat-studio-v6';
+var CACHE = 'madi-beat-studio-v3';
 var SHELL = [
-  '../index.html',
+  './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
@@ -51,7 +51,7 @@ self.addEventListener('fetch', function (event) {
         return res;
       }).catch(function () {
         return caches.match(event.request, { ignoreSearch: true }).then(function (hit) {
-          return hit || caches.match('../index.html');
+          return hit || caches.match('./index.html');
         });
       })
     );
