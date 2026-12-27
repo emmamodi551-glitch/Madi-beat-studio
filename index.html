@@ -794,6 +794,8 @@ button,a,input,select,textarea{min-height:44px}
 .groove-search input[type="search"]{width:100%;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:12px;padding:11px 14px;font-size:1rem}
 .search-tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
 .search-tools button{border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:999px;padding:9px 14px;font-weight:700;cursor:pointer}
+/* Quick jumps land below the sticky tab bar, not underneath it */
+h2,h3{scroll-margin-top:84px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 <script>try{if(localStorage.getItem('madi-beat-studio-unlocked')==='1'){document.documentElement.classList.add('unlocked');}}catch(e){}</script>
@@ -3396,12 +3398,52 @@ document.querySelectorAll('[data-gfilter]').forEach(function(btn){
 });
 var grooveSearchEl=document.getElementById('grooveSearch');
 var grooveSearchClearEl=document.getElementById('grooveSearchClear');
-var TOOL_JUMPS={stems:'Finish & export',export:'Finish & export',lyrics:'Lyrics',piano:'On-screen piano',sequencer:'Step sequencer',library:'My saved beats',saved:'My saved beats',record:'Record',mix:'Mix',master:'Mastering',similarity:'Check Library similarity'};
+/* Quick jumps: each target lives in a tab panel, and hidden panels
+   cannot be scrolled to. So activate the target's tab first, then
+   scroll and focus after the panel has painted. Labels are the exact
+   heading text (the sequencer heading is "The sequencer", not its
+   aria-label "Step sequencer"). */
+var TOOL_JUMPS={
+ stems:{tab:'library',label:'Finish & export'},
+ export:{tab:'library',label:'Finish & export'},
+ lyrics:{tab:'arrange',label:'Song lyrics'},
+ piano:{tab:'make',label:'On-screen piano'},
+ sequencer:{tab:'make',label:'The sequencer'},
+ library:{tab:'library',label:'My saved beats'},
+ saved:{tab:'library',label:'My saved beats'},
+ record:{tab:'record',label:'Record vocals over your beat'},
+ mix:{tab:'mix',label:'Mixer'},
+ master:{tab:'mix',label:'Mastering — the studio finish'},
+ similarity:{tab:'make',label:'Check Library similarity'}
+};
 function jumpToTool(word){
- var label=TOOL_JUMPS[word]; if(!label)return false;
- var heads=document.querySelectorAll('h2,h3,button');
- for(var i=0;i<heads.length;i++){ if((heads[i].textContent||'').indexOf(label)>=0){ heads[i].scrollIntoView({behavior:'smooth',block:'start'}); if(heads[i].tabIndex<0)heads[i].tabIndex=-1; heads[i].focus({preventScroll:true}); return true; } }
- return false;
+ var jump=TOOL_JUMPS[word]; if(!jump)return false;
+ /* Headings first, so "Mix"/"Record" never match a tab or transport
+    button; fall back to an exact-text button (similarity check). */
+ var target=null,heads=document.querySelectorAll('h2,h3'),i,text;
+ for(i=0;i<heads.length;i++){ text=(heads[i].textContent||'').trim(); if(text===jump.label||text.indexOf(jump.label)===0){ target=heads[i]; break; } }
+ if(!target){
+  var btns=document.querySelectorAll('button');
+  for(i=0;i<btns.length;i++){ if((btns[i].textContent||'').trim()===jump.label){ target=btns[i]; break; } }
+ }
+ if(!target)return false;
+ /* The panel the target actually sits in wins over the map, so this
+    keeps working if cards are ever moved between tabs. dawShowTab is
+    declared later in this script and hoisted; by click time the
+    panels exist. */
+ var panel=target.closest?target.closest('.daw-panel'):null;
+ var tab=(panel&&panel.id.indexOf('dawPanel-')===0)?panel.id.slice('dawPanel-'.length):jump.tab;
+ if(tab&&typeof dawShowTab==='function'&&document.getElementById('dawPanel-'+tab))dawShowTab(tab);
+ var go=function(){
+  target.scrollIntoView({behavior:'smooth',block:'start'});
+  if(target.tabIndex<0)target.tabIndex=-1;
+  try{ target.focus({preventScroll:true}); }catch(e){ target.focus(); }
+ };
+ /* Two frames: the first unhides the panel, the second lets it lay
+    out, so scrollIntoView measures the real position. */
+ if(window.requestAnimationFrame)requestAnimationFrame(function(){ requestAnimationFrame(go); });
+ else setTimeout(go,0);
+ return true;
 }
 if(grooveSearchEl){
  grooveSearchEl.addEventListener('input',function(){
