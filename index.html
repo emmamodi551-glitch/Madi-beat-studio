@@ -7574,7 +7574,7 @@ function renderVocals(){
     rec.name=newName; renderVocals(); toast('Renamed to “'+newName+'”');
    }).catch(function(){toast('Could not rename — storage is unavailable in this browser');});
   });
-  var dlB=mkBtn('Download','');
+  var dlB=mkBtn('⬇ Download clean vocal (no beat)','btn-primary');
   dlB.addEventListener('click',function(){
    var url=URL.createObjectURL(rec.blob);
    var a=document.createElement('a');a.href=url;
