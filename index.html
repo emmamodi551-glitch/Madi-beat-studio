@@ -7164,13 +7164,17 @@ if(saveNameField&&exportNameField){
 }
 /* ---------- Share a beat as a link ---------- */
 function b64urlEncode(str){
- var b64=btoa(unescape(encodeURIComponent(str)));
+ var bytes=new TextEncoder().encode(str), bin='';
+ for(var i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
+ var b64=btoa(bin);
  return b64.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
 function b64urlDecode(str){
  var b64=String(str).replace(/-/g,'+').replace(/_/g,'/');
  while(b64.length%4)b64+='=';
- return decodeURIComponent(escape(atob(b64)));
+ var bin=atob(b64), bytes=new Uint8Array(bin.length);
+ for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+ return new TextDecoder().decode(bytes);
 }
 function encodeBeatForShare(beat){
  var pat={};
@@ -14117,6 +14121,7 @@ var fsCloseBtn=document.getElementById('fsCloseBtn');
 if(fsCloseBtn)fsCloseBtn.addEventListener('click',function(){ fsPending=null; if(fsPanel)fsPanel.hidden=true; });
 fsMarkClean();
 })();
+//# sourceMappingURL=index.html.map
 </script>
 <script>
 (function(){
@@ -14476,14 +14481,13 @@ function init(){
 
   var copyBtn=$('cloudCopySqlBtn');
   if(copyBtn)copyBtn.addEventListener('click',function(){
-    var pre=$('cloudSqlBlock'); var sql=pre?pre.textContent:'';
+    var sqlEl=$('cloudSqlBlock'); var sql=sqlEl?sqlEl.textContent:'';
     function done(){ toastMsg('Sync SQL copied — paste it in the Supabase SQL Editor'); }
     if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(sql).then(done).catch(function(){ fallback(); }); }
     else fallback();
     function fallback(){
-      var ta=document.createElement('textarea'); ta.value=sql; document.body.appendChild(ta); ta.select();
-      try{ document.execCommand('copy'); done(); }catch(e){ toastMsg('Copy not available — long-press the SQL to copy it'); }
-      document.body.removeChild(ta);
+      if(sqlEl){var range=document.createRange();range.selectNodeContents(sqlEl);var sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);}
+      toastMsg('Copy blocked — SQL is selected, copy it by hand');
     }
   });
 
@@ -14524,7 +14528,7 @@ function sha256hex(ascii){
  ascii+='\x80';
  while(ascii.length%64-56)ascii+='\x00';
  for(i=0;i<ascii.length;i++){
-  j=ascii.charCodeAt(i); if(j>>8)return sha256hex(unescape(encodeURIComponent(ascii)));
+  j=ascii.charCodeAt(i); if(j>>8){var _b=new TextEncoder().encode(ascii),_s='';for(var _i=0;_i<_b.length;_i++)_s+=String.fromCharCode(_b[_i]);return sha256hex(_s);}
   words[i>>2]|=j<<((3-i)%4)*8;
  }
  words[words.length]=(ab/mw)|0;
