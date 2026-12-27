@@ -869,6 +869,21 @@ html.unlocked #passGate{display:none}
     </div>
   </section>
 
+
+  <!-- EMOTION EFFECTS -->
+  <section class="card" aria-label="Emotion effects">
+    <h2>Emotion Effects</h2>
+    <p class="sub">One tap, the whole beat feels it. Each emotion sets reverb, delay and filter together — romantic warm, heartbreak distant, worship big hall, joy bright, fire aggressive. Plays live and baked into exports. Tap Dry to clear.</p>
+    <div class="fx-actions" style="flex-wrap:wrap;gap:8px">
+      <button class="btn" type="button" data-emotion="romantic">Romantic</button>
+      <button class="btn" type="button" data-emotion="heartbreak">Heartbreak</button>
+      <button class="btn" type="button" data-emotion="worship">Worship</button>
+      <button class="btn" type="button" data-emotion="joy">Joy</button>
+      <button class="btn" type="button" data-emotion="fire">Fire</button>
+      <button class="btn" type="button" data-emotion="dry">Dry / Off</button>
+    </div>
+    <p class="fx-status" id="emotionStatus" role="status" style="margin-top:10px">No emotion yet — pick one and press Play.</p>
+  </section>
   <!-- EFFECTS -->
   <section class="card" aria-label="Effects — reverb, delay and filter">
     <h2>Effects</h2>
@@ -4987,6 +5002,25 @@ function fxNamesList(){
  if(fxState.filterOn)names.push('Filter');
  return names;
 }
+
+/* Emotion Effects */
+var EMOTIONS={
+ romantic:{label:'Romantic — warm room, soft echo, gentle top',fx:{reverbOn:true,reverbAmt:45,reverbRoom:'medium',delayOn:true,delayTime:320,delayFb:30,delayMix:22,filterOn:true,filterCutoff:5200,filterReso:2}},
+ heartbreak:{label:'Heartbreak — distant hall, long echo, dark top',fx:{reverbOn:true,reverbAmt:65,reverbRoom:'large',delayOn:true,delayTime:450,delayFb:45,delayMix:30,filterOn:true,filterCutoff:3200,filterReso:2}},
+ worship:{label:'Worship — big hall, lifting echo, open top',fx:{reverbOn:true,reverbAmt:70,reverbRoom:'large',delayOn:true,delayTime:380,delayFb:35,delayMix:25,filterOn:false,filterCutoff:9000,filterReso:2}},
+ joy:{label:'Joy — bright room, bouncing echo, open top',fx:{reverbOn:true,reverbAmt:30,reverbRoom:'small',delayOn:true,delayTime:240,delayFb:25,delayMix:18,filterOn:false,filterCutoff:12000,filterReso:2}},
+ fire:{label:'Fire — tight room, slap echo, hot top',fx:{reverbOn:true,reverbAmt:18,reverbRoom:'small',delayOn:true,delayTime:160,delayFb:20,delayMix:15,filterOn:true,filterCutoff:10000,filterReso:6}}
+};
+document.querySelectorAll('[data-emotion]').forEach(function(b){b.addEventListener('click',function(){
+ var k=b.dataset.emotion, st=document.getElementById('emotionStatus');
+ document.querySelectorAll('[data-emotion]').forEach(function(x){x.classList.toggle('active',x===b);});
+ if(k==='dry'){resetFxState();updateFxUI();applyFxToLive(true);if(st)st.textContent='Dry — emotion off, beat plays clean.';toast('Emotion off');return;}
+ var e=EMOTIONS[k]; if(!e)return;
+ for(var key in e.fx)fxState[key]=e.fx[key];
+ updateFxUI();applyFxToLive(true);
+ if(st)st.textContent=e.label+'. Press Play and feel it.';
+ toast('Emotion: '+b.textContent.trim());
+});});
 /* ---------- Mastering controls ---------- */
 var masterLimToggleEl=document.getElementById('masterLimToggle');
 var masterRevToggleEl=document.getElementById('masterRevToggle');
