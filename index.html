@@ -3400,7 +3400,7 @@ var GROOVE_CATS={
 };
 var grooveFilter='all';
 var grooveQuery='';
-function grooveMatchesSearch(p){ if(!grooveQuery)return true; var hay=(p.name+' '+p.origin+' '+p.desc+' '+p.bpm+' bpm '+p.chords).toLowerCase(); return grooveQuery.split(/\s+/).every(function(w){return hay.indexOf(w)>=0;}); }
+function grooveMatchesSearch(p){ if(!grooveQuery)return true; var hay=(p.name+' '+p.origin+' '+p.desc+' '+p.bpm+' bpm '+p.chords).toLowerCase().replace(/[\u2019\u2018]/g,"'"); return grooveQuery.split(/\s+/).every(function(w){return hay.indexOf(w)>=0;}); }
 function grooveMatchesFilter(p){
  if(grooveFilter==='all')return true;
  if(grooveFilter==='fav')return isFavGroove(p.id);
@@ -3496,7 +3496,7 @@ function jumpToTool(word){
 }
 if(grooveSearchEl){
  grooveSearchEl.addEventListener('input',function(){
-  grooveQuery=grooveSearchEl.value.trim().toLowerCase();
+  grooveQuery=grooveSearchEl.value.trim().toLowerCase().replace(/[\u2019\u2018]/g,"'");
   if(grooveSearchClearEl)grooveSearchClearEl.hidden=!grooveQuery;
   renderGrooves();
  });
