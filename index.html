@@ -1311,6 +1311,75 @@ h2,h3{scroll-margin-top:84px}
     </div>
   </section>
 
+  <!-- WEAPONS / AI SONG STARTER -->
+  <style>
+  .weapons-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .weapons-chip{min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font-weight:700;cursor:pointer}
+  .weapons-chip[aria-pressed="true"]{background:var(--accent,#e8a33d);color:#141414;border-color:transparent}
+  .weapons-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:12px 0}
+  .weapons-field label{font-weight:700;font-size:.9rem;display:block;margin-bottom:6px}
+  .weapons-field select,.weapons-field input{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);padding:10px;box-sizing:border-box}
+  .weapons-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .weapons-output{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface2);white-space:pre-wrap;line-height:1.55}
+  .weapons-output:empty{display:none}
+  .weapons-saved{margin:10px 0;padding:0;list-style:none}
+  .weapons-saved li{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:8px}
+  .weapons-status{color:var(--muted);font-size:.9rem}
+  .weapons-mic{font-size:1.05rem;font-weight:700;margin:8px 0}
+  </style>
+  <section class="card" id="weaponsCard" aria-labelledby="weaponsHeading">
+    <h2 id="weaponsHeading">Weapons — AI Song Starter</h2>
+    <p class="sub">Pick a weapon, set the mood, drop a topic — get title ideas, a recommended groove from your own studio, a hook and a verse starter. Open mic freestyle timer included. English main, Madi names inside.</p>
+    <div class="weapons-chips" role="group" aria-label="Genre weapons">
+      <button type="button" class="weapons-chip" data-weapon="hot" aria-pressed="true">🔥 Hot Now</button>
+      <button type="button" class="weapons-chip" data-weapon="afro" aria-pressed="false">🌍 Afro</button>
+      <button type="button" class="weapons-chip" data-weapon="trap" aria-pressed="false">🎤 Trap</button>
+      <button type="button" class="weapons-chip" data-weapon="dancehall" aria-pressed="false">💃 Dancehall</button>
+      <button type="button" class="weapons-chip" data-weapon="pop" aria-pressed="false">✨ Pop</button>
+      <button type="button" class="weapons-chip" data-weapon="gospel" aria-pressed="false">🙏 Christian &amp; Gospel</button>
+      <button type="button" class="weapons-chip" data-weapon="roots" aria-pressed="false">🌱 Madi Roots</button>
+      <button type="button" class="weapons-chip" data-weapon="jazz" aria-pressed="false">🎷 Jazz Worship</button>
+    </div>
+    <div class="weapons-grid">
+      <div class="weapons-field">
+        <label for="weaponsMood">Mood</label>
+        <select id="weaponsMood">
+          <option>Joyful</option><option>Romantic</option><option>Heartbreak</option>
+          <option>Fire/Party</option><option>Worship</option><option>Hustle</option>
+          <option>Homecoming</option><option>Winter/Fire-Ice</option>
+        </select>
+      </div>
+      <div class="weapons-field">
+        <label for="weaponsDelivery">Delivery</label>
+        <select id="weaponsDelivery">
+          <option>Singing</option><option>Rap verses + sung chorus</option><option>Sing-rap</option>
+        </select>
+      </div>
+      <div class="weapons-field">
+        <label for="weaponsTopic">Topic</label>
+        <input id="weaponsTopic" type="text" maxlength="90" placeholder="queen of the Nile, Minnesota winter, thank God" />
+      </div>
+    </div>
+    <p class="weapons-status">Language: English main — Madi place and instrument names ride inside, untranslated.</p>
+    <div class="weapons-actions">
+      <button type="button" class="btn" id="weaponsGenerate">✨ Generate song starter</button>
+      <button type="button" class="btn" id="weaponsSurprise">🎲 Surprise me</button>
+      <button type="button" class="btn" id="weaponsMic">🎙 Open Mic — 60s freestyle</button>
+      <button type="button" class="btn" id="weaponsMicStop" hidden>■ Stop open mic</button>
+    </div>
+    <p class="weapons-mic" id="weaponsMicStatus" role="status"></p>
+    <div class="weapons-output" id="weaponsOutput" aria-live="polite"></div>
+    <div class="weapons-actions" id="weaponsOutputActions" hidden>
+      <button type="button" class="btn" id="weaponsLoadGroove">Load recommended groove</button>
+      <button type="button" class="btn" id="weaponsCopy">Copy starter</button>
+      <button type="button" class="btn" id="weaponsSave">Save starter</button>
+      <button type="button" class="btn" id="weaponsToLyrics">Send hook to lyrics pad</button>
+    </div>
+    <p class="weapons-status" id="weaponsStatus" role="status"></p>
+    <h3>Saved starters</h3>
+    <ul class="weapons-saved" id="weaponsSavedList"></ul>
+  </section>
+
   <!-- PRESETS -->
   <section class="card">
     <h2>Start from a groove</h2>
@@ -3463,7 +3532,11 @@ var TOOL_JUMPS={
  record:{tab:'record',label:'Record vocals over your beat'},
  mix:{tab:'mix',label:'Mixer'},
  master:{tab:'mix',label:'Mastering — the studio finish'},
- similarity:{tab:'make',label:'Check Library similarity'}
+ similarity:{tab:'make',label:'Check Library similarity'},
+ starter:{tab:'make',label:'Weapons — AI Song Starter'},
+ weapons:{tab:'make',label:'Weapons — AI Song Starter'},
+ hook:{tab:'make',label:'Weapons — AI Song Starter'},
+ open:{tab:'make',label:'Weapons — AI Song Starter'}
 };
 function jumpToTool(word){
  var jump=TOOL_JUMPS[word]; if(!jump)return false;
@@ -14828,6 +14901,185 @@ document.getElementById('uaRestore').onclick=function(){
  if(!s){status('No autosave found yet — make a change first.');return}
  apply(s);status('Autosave restored.');
 };
+})();
+</script>
+<script>
+(function(){
+'use strict';
+var GENRES={
+ hot:{label:'Hot Now',search:'dance',keys:['dance','fire','wedding','shine','queen','groove'],fallback:'Juba Arabic Wedding Pop',topics:['queen of the Nile','dancefloor fire','Nimule nights','golden hour']},
+ afro:{label:'Afro',search:'afro',keys:['afro','awilo','queen','castro','p-square','roots fire'],fallback:'African Queen Groove',topics:['African queen','Madi heart','Nile moon','Dufile dancefloor']},
+ trap:{label:'Trap',search:'trap',keys:['trap','rap','hip hop','808'],fallback:'Nile Trap Groove',topics:['from Pageri to the world','no sleep hustle','ice on the Nile','counting blessings']},
+ dancehall:{label:'Dancehall',search:'dancehall',keys:['dancehall','reggae','riddim','one drop'],fallback:'Dancehall Riddim',topics:['wine slow','summer body','island fever','midnight whine']},
+ pop:{label:'Pop',search:'pop',keys:['pop','shine','velvet','queen','romance'],fallback:'Pop Shine',topics:['only you','electric love','shine tonight','heart on replay']},
+ gospel:{label:'Christian & Gospel',search:'gospel',keys:['gospel','worship','guard','mercy','heart full','hallelujah'],fallback:'South Sudan Gospel Choir',topics:['thank God','God my life guard','mercy at dawn','praise in the valley']},
+ roots:{label:'Madi Roots',search:'roots',keys:['moyo','pageri','odi','agwara','moru','east africa','roots','sosoliso','endingidi'],fallback:'East Africa Madi Groove',topics:['homecoming to Moyo','Lobule horns','Opari sunrise','ankle bells dancing']},
+ jazz:{label:'Jazz Worship',search:'jazz',keys:['jazz','worship','mercy','light for','guard me','heart full'],fallback:'Nile Jazz Groove',topics:['still waters','light for my steps','Sunday morning','rock of my salvation']}
+};
+var PLACES=['Pageri','Opari','Nimule','Moyo','Adjumani','Metu','Laropi','Dufile','Lobule'];
+var HOOKS={
+ hot:[['{Topic}, turn the whole room up','{Place} fire in my blood tonight','Hands in the air, we no dey slow down','{Topic} — we run this town'],
+      ['She walked in and the beat caught fire','{Topic}, take my heart higher','Every eye on you, every light on us','Dance with me, baby, no discuss'],
+      ['Hot now, hot now, feel the temperature','{Topic} written in my signature','From {place} to the world we glow','Turn it louder, let everybody know']],
+ afro:[['{Topic}, you dey scatter my brain','African beauty, sweet like sugarcane','{Place} girl, you are my melody','Dance for me, my remedy'],
+      ['Oh {topic}, oh {topic}','Your waist is talking, my heart is knocking','Adungu playing, the night is ours','{Place} to the world, feel the power'],
+      ['Madi heart, African soul','{Topic} makes me whole','Kalimba rain on a summer night','Hold me close till the morning light']],
+ trap:[['{Topic}, I came from the mud','{Place} in my veins, fire in my blood','No handouts, I built it brick by brick','Madi Beat Studio, we too legit'],
+      ['Ice on my neck but my heart still {place}','{Topic}, I am running my race','Trap drums knocking like a heart attack','Once I go forward, I never go back'],
+      ['Count it up, count it up, blessings on blessings','{Topic} — no more stressing','From the village to the city lights','We gon shine through the darkest nights']],
+ dancehall:[['{Topic}, wine it slow for me','Body like a wave on a Caribbean sea','{Place} boy with the island fever','Dancehall queen, I will never leave her'],
+      ['Slow wine, slow wine, take your time','{Topic}, your body is a crime','Bassline heavy and the night is young','Every move you make is a song unsung'],
+      ['{Topic} pon di dancefloor','She a come back and she want more','Riddim a play and di people a shout','{Place} to the islands, turn it out']],
+ pop:[['{Topic}, you light up my screen','Prettiest thing that I ever seen','Heart on replay, playing your song','With you is right where I belong'],
+     ['Shine tonight, shine tonight','{Topic} in the neon light','Every heartbeat says your name','Love will never be the same'],
+     ['{Topic}, electric and true','Every road keeps leading to you','{Place} summer in your smile','Stay with me a little while']],
+ gospel:[['{Topic}, I will praise Your name','Through the valley, You remain the same','God my life guard, standing near','With You beside me, I will not fear'],
+      ['Mercy rises with the morning sun','{Topic} — the victory is won','Hands lifted high in the house of praise','Your love will carry all my days'],
+      ['Hallelujah, let the choir sing','{Topic} to the risen King','From {place} to the ends of earth','We declare Your matchless worth']],
+ roots:[['{Topic}, hear the agwara call','Ankle bells dancing, we give it our all','{Place} roots in the red earth ground','East African fire, hear the sound'],
+      ['Odi strings and the endingidi cry','{Topic} under a {place} sky','Sosoliso steps in a circle wide','Madi to the world, we ride with pride'],
+      ['Kudi harp and the gara shake','{Topic} for the homeland sake','From the village fire to the city stage','Our story written on every page']],
+ jazz:[['{Topic}, in the quiet of dawn','Rhodes and saxophone carry me on','God my life guard through the night','Lead me gently into light'],
+      ['Still waters, my soul at rest','{Topic}, I am truly blessed','Brushes whisper, upright walks','Heaven listens when my heart talks'],
+      ['Sunday morning, choir in gold','{Topic}, a story retold','Trumpet answers my prayer','Grace is floating in the air']]
+};
+var VERSES={
+ 'Joyful':['Sun came up and my feet found the rhythm','{Place} morning with a song in my system','Mama smiling, the whole house is glowing','Joy like a river, it just keeps flowing'],
+ 'Romantic':['I saw you laughing by the river bend','Time stood still, I did not want it to end','Your hand in mine and the world went quiet','My heart is yours, I cannot deny it'],
+ 'Heartbreak':['Your chair is empty at the table tonight','I keep your picture in the phone light','Love walked out with the evening rain','All that is left is a sweet kind of pain'],
+ 'Fire/Party':['Speakers shaking and the floor is alive','Everybody moving, we came to survive','Sweat and laughter in the midnight heat','Nobody sitting when they hear this beat'],
+ 'Worship':['Before the sunrise I am on my knees','Thanking heaven for the air I breathe','Every scar is a story of grace','I found my shelter in Your embrace'],
+ 'Hustle':['Alarm at five and my boots on the ground','Building a future, I am glory bound','Every dollar has a dream attached','{Place} boy, watch the empire hatch'],
+ 'Homecoming':['Dust on the road and my heart beating fast','{Place} is calling, I am home at last','Mama at the gate with her arms open wide','All of my journeys led back to her side'],
+ 'Winter/Fire-Ice':['Snow on my boots in a Minnesota town','Sudan fire burning, it will not go down','Frozen river but my blood runs warm','Two worlds in me through every storm']
+};
+var TITLES=['{Topic}','{Topic} Tonight','{Place} {Topic}','{Topic} (Madi to the World)','Fire of {Topic}','{Topic} Forever','{Place} Nights, {Topic}','{Topic} Anthem'];
+var MIC_WORDS=['Nile','fire','Moyo','queen','winter','blessing','dancefloor','home','river','gold','mama','victory','moonlight','hustle','grace','Dufile','thunder','heart','journey','shine'];
+var genre='hot', current=null, micTimer=null;
+function $(id){return document.getElementById(id);}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s;}
+function fill(line,topic,place){return line.replace(/\{Topic\}/g,cap(topic)).replace(/\{topic\}/g,topic).replace(/\{Place\}/g,place).replace(/\{place\}/g,place);}
+function status(msg){var el=$('weaponsStatus');if(el)el.textContent=msg;}
+function recommend(g){
+ var conf=GENRES[g],best=null,bestScore=-1;
+ if(typeof PRESETS!=='undefined'&&PRESETS.length){
+  PRESETS.forEach(function(p){
+   var hay=((p.name||'')+' '+(p.desc||'')+' '+(p.origin||'')).toLowerCase(),score=0;
+   conf.keys.forEach(function(k){if(hay.indexOf(k)>-1)score+= (p.name||'').toLowerCase().indexOf(k)>-1?3:1;});
+   score+=Math.random()*0.9;
+   if(score>bestScore){bestScore=score;best=p;}
+  });
+  if(bestScore<1){var fb=PRESETS.filter(function(p){return p.name===conf.fallback;})[0];if(fb)best=fb;}
+ }
+ return best;
+}
+function keyName(p){if(!p||typeof p.key!=='number')return '';var n=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];return n[((p.key%12)+12)%12];}
+function generate(){
+ var conf=GENRES[genre];
+ var mood=$('weaponsMood').value,delivery=$('weaponsDelivery').value;
+ var topic=($('weaponsTopic').value||'').trim()||pick(conf.topics);
+ var place=pick(PLACES);
+ var preset=recommend(genre);
+ var hook=pick(HOOKS[genre]).map(function(l){return fill(l,topic,place);});
+ var verse=(VERSES[mood]||VERSES['Joyful']).map(function(l){return fill(l,topic,place);});
+ var titles=[],seen={};
+ while(titles.length<3){var t=fill(pick(TITLES),topic,place);if(!seen[t]){seen[t]=1;titles.push(t);}}
+ current={genre:conf.label,mood:mood,delivery:delivery,topic:topic,place:place,
+  groove:preset?preset.name:conf.fallback,bpm:preset?preset.bpm:null,key:keyName(preset),
+  chords:preset?(preset.chords||''):'' ,titles:titles,hook:hook,verse:verse,preset:preset,when:new Date().toISOString()};
+ var lines=['🎯 '+conf.label+' · '+mood+' · '+delivery,
+  'Title ideas: 1) '+titles[0]+'  2) '+titles[1]+'  3) '+titles[2],
+  'Recommended groove: '+current.groove+(current.bpm?' — '+current.bpm+' BPM':'')+(current.key?' · Key '+current.key:'')+(current.chords?' · '+current.chords:''),
+  'Structure: Intro (4) · Verse 1 (16) · Pre-Chorus (8) · Chorus (16) · Verse 2 (16) · Bridge (8) · Final Chorus — under 4 minutes',
+  '','[Hook]'].concat(hook).concat(['','[Verse starter]']).concat(verse);
+ current.text=lines.join('\n');
+ $('weaponsOutput').textContent=current.text;
+ $('weaponsOutputActions').hidden=false;
+ status('Starter ready — load the groove, copy it, save it, or send the hook to your lyrics pad.');
+}
+function saved(){try{return JSON.parse(localStorage.getItem('madi-song-starters-v1')||'[]');}catch(e){return[];}}
+function renderSaved(){
+ var list=$('weaponsSavedList');if(!list)return;list.innerHTML='';
+ var items=saved();
+ if(!items.length){var li=document.createElement('li');li.textContent='No saved starters yet — generate one and tap Save starter.';list.appendChild(li);return;}
+ items.forEach(function(it,idx){
+  var li=document.createElement('li');
+  var span=document.createElement('span');span.textContent=(it.titles&&it.titles[0]?it.titles[0]:it.topic)+' · '+it.genre+' · '+it.groove;
+  var del=document.createElement('button');del.type='button';del.className='btn';del.textContent='Delete';
+  del.setAttribute('aria-label','Delete saved starter '+(it.titles&&it.titles[0]?it.titles[0]:it.topic));
+  del.addEventListener('click',function(){
+   if(!window.confirm('Delete this saved starter?'))return;
+   var arr=saved();arr.splice(idx,1);
+   try{localStorage.setItem('madi-song-starters-v1',JSON.stringify(arr));}catch(e){}
+   renderSaved();status('Saved starter deleted.');
+  });
+  li.appendChild(span);li.appendChild(del);list.appendChild(li);
+ });
+}
+document.querySelectorAll('.weapons-chip').forEach(function(chip){
+ chip.addEventListener('click',function(){
+  genre=chip.dataset.weapon;
+  document.querySelectorAll('.weapons-chip').forEach(function(c){c.setAttribute('aria-pressed',c===chip?'true':'false');});
+  var search=$('grooveSearch');
+  if(search){search.value=GENRES[genre].search;search.dispatchEvent(new Event('input',{bubbles:true}));}
+  status(GENRES[genre].label+' weapon selected — groove grid filtered below. Generate your starter.');
+ });
+});
+$('weaponsGenerate').addEventListener('click',generate);
+$('weaponsSurprise').addEventListener('click',function(){
+ var keys=Object.keys(GENRES);genre=pick(keys);
+ document.querySelectorAll('.weapons-chip').forEach(function(c){c.setAttribute('aria-pressed',c.dataset.weapon===genre?'true':'false');});
+ var mood=$('weaponsMood'),del=$('weaponsDelivery');
+ mood.selectedIndex=Math.floor(Math.random()*mood.options.length);
+ del.selectedIndex=Math.floor(Math.random()*del.options.length);
+ $('weaponsTopic').value=pick(GENRES[genre].topics);
+ generate();
+});
+$('weaponsMic').addEventListener('click',function(){
+ var words=[];while(words.length<4){var w=pick(MIC_WORDS);if(words.indexOf(w)<0)words.push(w);}
+ var left=60,el=$('weaponsMicStatus');
+ $('weaponsMicStop').hidden=false;$('weaponsMic').hidden=true;
+ el.textContent='🎙 Open mic — '+left+'s · Freestyle with: '+words.join(' · ');
+ clearInterval(micTimer);
+ micTimer=setInterval(function(){
+  left--;
+  if(left<=0){stopMic('🎙 Time! Open mic finished — words were: '+words.join(' · '));return;}
+  el.textContent='🎙 Open mic — '+left+'s · Freestyle with: '+words.join(' · ');
+ },1000);
+});
+function stopMic(msg){clearInterval(micTimer);micTimer=null;$('weaponsMicStop').hidden=true;$('weaponsMic').hidden=false;if(msg)$('weaponsMicStatus').textContent=msg;}
+$('weaponsMicStop').addEventListener('click',function(){stopMic('🎙 Open mic stopped.');});
+$('weaponsLoadGroove').addEventListener('click',function(){
+ if(!current)return;
+ var p=current.preset;
+ if(!p&&typeof PRESETS!=='undefined')p=PRESETS.filter(function(x){return x.name===current.groove;})[0];
+ if(p&&typeof loadPreset==='function'){loadPreset(p);if(typeof ensureCtx==='function')ensureCtx();if(typeof toast==='function')toast(p.name+' loaded — press Play');status(p.name+' loaded — press Play and sing your hook over it.');}
+ else status('Could not load the groove — search for '+current.groove+' in Start from a groove.');
+});
+$('weaponsCopy').addEventListener('click',function(){
+ if(!current)return;
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(current.text).then(function(){status('Starter copied.');},function(){status('Copy blocked — long-press the starter text to copy it.');});
+ }else status('Copy not available here — long-press the starter text to copy it.');
+});
+$('weaponsSave').addEventListener('click',function(){
+ if(!current)return;
+ var arr=saved(),copy={};Object.keys(current).forEach(function(k){if(k!=='preset')copy[k]=current[k];});
+ arr.unshift(copy);
+ try{localStorage.setItem('madi-song-starters-v1',JSON.stringify(arr.slice(0,50)));}catch(e){status('Save failed — storage full.');return;}
+ renderSaved();status('Starter saved on this device.');
+});
+$('weaponsToLyrics').addEventListener('click',function(){
+ if(!current)return;
+ var pad=$('lyricsPad');
+ if(!pad){status('Lyrics pad not found.');return;}
+ var block='['+(current.titles[0]||current.topic)+' — Hook]\n'+current.hook.join('\n')+'\n\n[Verse starter]\n'+current.verse.join('\n')+'\n';
+ pad.value=(pad.value&&pad.value.trim()?pad.value.replace(/\s+$/,'')+'\n\n':'')+block;
+ if(typeof updateLyricsCount==='function')updateLyricsCount();
+ status('Hook + verse starter sent to your lyrics pad (Arrange tab) — your existing words were kept.');
+});
+renderSaved();
 })();
 </script>
 </body>
