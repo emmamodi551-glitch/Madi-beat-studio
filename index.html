@@ -798,6 +798,16 @@ h2,h3{scroll-margin-top:84px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 <script>try{if(localStorage.getItem('madi-beat-studio-unlocked')==='1'){document.documentElement.classList.add('unlocked');}}catch(e){}</script>
+<style>
+/* Push-to-limit batch: vault, vocal chain, hook lab, mobile perf */
+section.card{content-visibility:auto;contain-intrinsic-size:auto 700px}
+.limit-actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.limit-actions .btn{min-height:44px}
+.limit-status{color:var(--muted);font-size:.92rem}
+.limit-hooks{margin:10px 0;padding:0;list-style:none}
+.limit-hooks li{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:8px;flex-wrap:wrap}
+.limit-hooks .btn{min-height:44px}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#grooveSearch">Skip to groove search</a>
@@ -966,6 +976,21 @@ h2,h3{scroll-margin-top:84px}
       <button id="fxResetBtn" class="btn" type="button">Reset effects</button>
       <p class="fx-status" id="fxStatus" role="status">All effects are off — your beat plays dry, exactly as before.</p>
     </div>
+  </section>
+
+
+  <!-- VOCAL CHAIN PRESETS -->
+  <section class="card" id="vocalChainCard" aria-labelledby="vocalChainHeading">
+    <h2 id="vocalChainHeading">Vocal chain — one-tap presets</h2>
+    <p class="sub">One tap sets your existing Effects and Mastering controls for the voice. It only moves controls that already exist in this studio — check the status line for exactly what changed, then fine-tune by ear.</p>
+    <div class="limit-actions" role="group" aria-label="Vocal chain presets">
+      <button type="button" class="btn" data-vocal-preset="worship">🙏 Worship Warm</button>
+      <button type="button" class="btn" data-vocal-preset="afro">🌍 Afro Pop</button>
+      <button type="button" class="btn" data-vocal-preset="trap">🎤 Trap Dry</button>
+      <button type="button" class="btn" data-vocal-preset="radio">📻 Radio Loud</button>
+      <button type="button" class="btn" data-vocal-preset="emmanuel">⭐ Emmanuel +3</button>
+    </div>
+    <p class="limit-status" id="vocalChainStatus" role="status">No vocal preset yet. Emmanuel +3 = gentle space, compressor drive for the normalizer feel, limiter on (your +3 dB / −1 dB chain as guidance — exact gain staging stays in your mix).</p>
   </section>
 
   <!-- AUTOMATION LANES -->
@@ -1376,6 +1401,14 @@ h2,h3{scroll-margin-top:84px}
       <button type="button" class="btn" id="weaponsToLyrics">Send hook to lyrics pad</button>
     </div>
     <p class="weapons-status" id="weaponsStatus" role="status"></p>
+
+    <h3>Hook Lab</h3>
+    <p class="weapons-status">Eight fresh hook lines from your topic above — copy one, or send it to your lyrics pad.</p>
+    <div class="weapons-actions">
+      <button type="button" class="btn" id="hookLabBtn">🧪 8 hook variations</button>
+    </div>
+    <ul class="limit-hooks" id="hookLabList" aria-live="polite"></ul>
+    <p class="weapons-status" id="hookLabStatus" role="status"></p>
     <h3>Saved starters</h3>
     <ul class="weapons-saved" id="weaponsSavedList"></ul>
   </section>
@@ -1790,6 +1823,24 @@ h2,h3{scroll-margin-top:84px}
     </div>
     <div id="savedBeatsList" class="saved-list" aria-live="polite"></div>
     <p id="savedBeatsEmpty" class="saved-empty">No saved beats yet — make a beat you like, give it a name above, and tap Save Beat.</p>
+  </section>
+
+
+  <!-- STUDIO VAULT -->
+  <section class="card" id="vaultCard" aria-labelledby="vaultHeading">
+    <h2 id="vaultHeading">Studio Vault — backup everything</h2>
+    <p class="sub">One file with your saved beats, saved lyrics, song starters, favourites and studio settings from this device. Download it, keep it safe, import it on your other device. Passcode and session keys are never included.</p>
+    <div class="limit-actions">
+      <button type="button" class="btn" id="vaultExportBtn">⬇ Export vault (.json)</button>
+    </div>
+    <div>
+      <label for="vaultImportFile" style="font-weight:700;display:block;margin-bottom:6px">Import a vault file</label>
+      <input id="vaultImportFile" type="file" accept=".json,application/json" style="width:100%;min-height:44px" />
+    </div>
+    <div class="limit-actions">
+      <button type="button" class="btn" id="vaultImportBtn">Import vault</button>
+    </div>
+    <p class="limit-status" id="vaultStatus" role="status">Vault ready. Export before switching phones or clearing browser data.</p>
   </section>
 
   <!-- CLOUD SYNC (Phase 1 — private, owner-only) -->
@@ -3537,7 +3588,11 @@ var TOOL_JUMPS={
  starter:{tab:'make',label:'Weapons — AI Song Starter'},
  weapons:{tab:'make',label:'Weapons — AI Song Starter'},
  hook:{tab:'make',label:'Weapons — AI Song Starter'},
- open:{tab:'make',label:'Weapons — AI Song Starter'}
+ open:{tab:'make',label:'Weapons — AI Song Starter'},
+ vault:{tab:'library',label:'Studio Vault — backup everything'},
+ backup:{tab:'library',label:'Studio Vault — backup everything'},
+ vocal:{tab:'mix',label:'Vocal chain — one-tap presets'},
+ chain:{tab:'mix',label:'Vocal chain — one-tap presets'}
 };
 function jumpToTool(word){
  var jump=TOOL_JUMPS[word]; if(!jump)return false;
@@ -15083,6 +15138,156 @@ $('weaponsToLyrics').addEventListener('click',function(){
  status('Hook + verse starter sent to your lyrics pad (Arrange tab) — your existing words were kept.');
 });
 renderSaved();
+})();
+</script>
+
+<script>
+(function(){
+'use strict';
+function $(id){return document.getElementById(id);}
+function setStatus(id,msg){var el=$(id);if(el)el.textContent=msg;}
+/* ---- Mobile perf: lazy non-hero images ---- */
+try{document.querySelectorAll('img').forEach(function(img){
+ if(img.getAttribute('fetchpriority')==='high')return;
+ if(!img.getAttribute('loading'))img.setAttribute('loading','lazy');
+ if(!img.getAttribute('decoding'))img.setAttribute('decoding','async');
+});}catch(e){}
+
+/* ---- Studio Vault ---- */
+var VAULT_EXTRA=['savedLyrics','lyricHistory'];
+var VAULT_EXCLUDE=/unlocked|collab|jam-revoked|token|auth|pass|secret|credential|supabase|session/i;
+function vaultKeys(){
+ var keys=[],i,k;
+ try{for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(!k)continue;
+  if(VAULT_EXCLUDE.test(k))continue;
+  if(k.indexOf('madi-')===0||VAULT_EXTRA.indexOf(k)>=0)keys.push(k);}}catch(e){}
+ return keys.sort();
+}
+function vaultCounts(data){
+ var beats=0,lyrics=0,starters=0;
+ try{beats=(JSON.parse(data['madi-beat-studio-saved-beats-v1']||'[]')||[]).length;}catch(e){}
+ try{lyrics=(JSON.parse(data['savedLyrics']||'[]')||[]).length;}catch(e){}
+ try{starters=(JSON.parse(data['madi-song-starters-v1']||'[]')||[]).length;}catch(e){}
+ return {beats:beats,lyrics:lyrics,starters:starters};
+}
+function vaultExport(){
+ var keys=vaultKeys(),data={};
+ keys.forEach(function(k){try{data[k]=localStorage.getItem(k);}catch(e){}});
+ var vault={app:'Madi Beat Studio',kind:'studio-vault',version:1,exportedAt:new Date().toISOString(),keys:keys,data:data};
+ var c=vaultCounts(data);
+ var blob=new Blob([JSON.stringify(vault,null,2)],{type:'application/json'});
+ var a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);
+ a.download='madi-beat-studio-vault-'+new Date().toISOString().slice(0,10)+'.json';
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){try{URL.revokeObjectURL(a.href);}catch(e){}},2000);
+ setStatus('vaultStatus','Vault exported: '+keys.length+' keys · '+c.beats+' saved beats · '+c.lyrics+' saved lyrics · '+c.starters+' starters. Keep the file safe.');
+ return vault;
+}
+function vaultImportData(vault){
+ if(!vault||vault.kind!=='studio-vault'||!vault.data||typeof vault.data!=='object')throw new Error('Not a Madi Beat Studio vault file.');
+ var keys=Object.keys(vault.data).filter(function(k){return !VAULT_EXCLUDE.test(k)&&(k.indexOf('madi-')===0||VAULT_EXTRA.indexOf(k)>=0);});
+ if(!keys.length)throw new Error('Vault contains no restorable studio keys.');
+ var c=vaultCounts(vault.data);
+ if(typeof window.confirm==='function'&&!window.confirm('Import vault from '+(vault.exportedAt||'unknown date')+'? This overwrites '+keys.length+' keys on this device ('+c.beats+' beats, '+c.lyrics+' lyrics, '+c.starters+' starters).'))return {cancelled:true};
+ keys.forEach(function(k){localStorage.setItem(k,String(vault.data[k]));});
+ setStatus('vaultStatus','Vault imported: '+keys.length+' keys restored ('+c.beats+' beats, '+c.lyrics+' lyrics, '+c.starters+' starters). Reload the studio to see everything.');
+ return {keys:keys,counts:c};
+}
+var vExp=$('vaultExportBtn');if(vExp)vExp.addEventListener('click',function(){try{vaultExport();}catch(e){setStatus('vaultStatus','Export failed: '+e.message);}});
+var vImp=$('vaultImportBtn');if(vImp)vImp.addEventListener('click',function(){
+ var f=$('vaultImportFile'),file=f&&f.files&&f.files[0];
+ if(!file){setStatus('vaultStatus','Choose a vault .json file first, then tap Import vault.');return;}
+ var reader=new FileReader();
+ reader.onload=function(){try{vaultImportData(JSON.parse(String(reader.result||'')));}catch(e){setStatus('vaultStatus','Import failed: '+e.message);}};
+ reader.onerror=function(){setStatus('vaultStatus','Import failed: could not read that file.');};
+ reader.readAsText(file);
+});
+
+/* ---- Vocal chain presets: set existing controls only ---- */
+function setCtl(id,value,changed,label){
+ var el=$(id);if(!el)return;
+ if(el.type==='checkbox'){el.checked=!!value;}
+ else{el.value=String(value);}
+ el.dispatchEvent(new Event('input',{bubbles:true}));
+ el.dispatchEvent(new Event('change',{bubbles:true}));
+ changed.push(label+' '+(el.type==='checkbox'?(value?'on':'off'):value));
+}
+var VOCAL_PRESETS={
+ worship:{name:'Worship Warm',set:{fxReverbOn:true,fxReverbAmt:55,fxReverbRoom:'large',fxDelayOn:true,fxDelayTime:340,fxDelayFb:30,fxDelayMix:18,fxFilterOn:false,fxTapeOn:true,fxTapeAmt:30,mstOnToggle:true,mstEqToggle:true,mstEqLow:1,mstEqMid:1,mstEqHigh:2,mstCompToggle:true,mstCompAmt:35,mstLoud:-14,masterLimToggle:true,masterRevToggle:true,masterRevAmt:25}},
+ afro:{name:'Afro Pop',set:{fxReverbOn:true,fxReverbAmt:35,fxReverbRoom:'medium',fxDelayOn:true,fxDelayTime:280,fxDelayFb:35,fxDelayMix:25,fxFilterOn:false,fxTapeOn:true,fxTapeAmt:25,mstOnToggle:true,mstEqToggle:true,mstEqLow:2,mstEqMid:1,mstEqHigh:3,mstCompToggle:true,mstCompAmt:45,mstLoud:-13,masterLimToggle:true,masterRevToggle:true,masterRevAmt:15}},
+ trap:{name:'Trap Dry',set:{fxReverbOn:true,fxReverbAmt:15,fxReverbRoom:'small',fxDelayOn:true,fxDelayTime:220,fxDelayFb:25,fxDelayMix:15,fxFilterOn:false,fxTapeOn:false,mstOnToggle:true,mstEqToggle:true,mstEqLow:3,mstEqMid:0,mstEqHigh:2,mstCompToggle:true,mstCompAmt:55,mstLoud:-12,masterLimToggle:true,masterRevToggle:false,masterRevAmt:5}},
+ radio:{name:'Radio Loud',set:{fxReverbOn:true,fxReverbAmt:25,fxReverbRoom:'medium',fxDelayOn:false,fxFilterOn:false,fxTapeOn:true,fxTapeAmt:40,mstOnToggle:true,mstEqToggle:true,mstEqLow:2,mstEqMid:2,mstEqHigh:4,mstCompToggle:true,mstCompAmt:65,mstLoud:-10,masterLimToggle:true,masterRevToggle:true,masterRevAmt:10}},
+ emmanuel:{name:'Emmanuel +3',set:{fxReverbOn:true,fxReverbAmt:30,fxReverbRoom:'medium',fxDelayOn:true,fxDelayTime:280,fxDelayFb:30,fxDelayMix:20,fxFilterOn:false,fxTapeOn:true,fxTapeAmt:30,mstOnToggle:true,mstEqToggle:true,mstEqLow:1,mstEqMid:1,mstEqHigh:2,mstCompToggle:true,mstCompAmt:40,mstLoud:-14,masterLimToggle:true,masterRevToggle:true,masterRevAmt:15}}
+};
+var LABELS={fxReverbOn:'Reverb',fxReverbAmt:'Reverb amount',fxReverbRoom:'Room',fxDelayOn:'Delay',fxDelayTime:'Delay time',fxDelayFb:'Delay feedback',fxDelayMix:'Delay mix',fxFilterOn:'Filter',fxTapeOn:'Tape warmth',fxTapeAmt:'Tape amount',mstOnToggle:'Mastering',mstEqToggle:'EQ',mstEqLow:'EQ low dB',mstEqMid:'EQ mid dB',mstEqHigh:'EQ high dB',mstCompToggle:'Compressor',mstCompAmt:'Comp drive',mstLoud:'Loudness LUFS',masterLimToggle:'Limiter',masterRevToggle:'Master reverb',masterRevAmt:'Master reverb amount'};
+function applyVocalPreset(key){
+ var preset=VOCAL_PRESETS[key];if(!preset)return;
+ var changed=[],missing=[];
+ Object.keys(preset.set).forEach(function(id){
+  if(!$(id)){missing.push(id);return;}
+  setCtl(id,preset.set[id],changed,LABELS[id]||id);
+ });
+ var msg=preset.name+' set: '+changed.join(' · ')+'.';
+ if(key==='emmanuel')msg+=' Guidance: normalizer +3 dB, limiter −1 dB in your mix chain.';
+ if(missing.length)msg+=' Not present in this studio, skipped: '+missing.join(', ')+'.';
+ setStatus('vocalChainStatus',msg);
+ return changed;
+}
+document.querySelectorAll('[data-vocal-preset]').forEach(function(btn){
+ btn.addEventListener('click',function(){applyVocalPreset(btn.dataset.vocalPreset);});
+});
+
+/* ---- Hook Lab ---- */
+var HOOK_PLACES=['Pageri','Opari','Nimule','Moyo','Adjumani','Metu','Laropi','Dufile','Lobule'];
+function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s;}
+function hookLines(topic){
+ var t=(topic||'').trim()||'Madi to the world';
+ var T=cap(t),p1=HOOK_PLACES[Math.floor(Math.random()*HOOK_PLACES.length)],p2=HOOK_PLACES[Math.floor(Math.random()*HOOK_PLACES.length)];
+ return [
+  T+', turn the whole room up tonight',
+  'From '+p1+' dust to the city light — '+t,
+  'Oh '+t+', oh '+t+', my heart no dey lie',
+  T+' — East African fire, watch us fly',
+  'Call my name when the agwara blows, '+t,
+  T+', hold me close and never let go',
+  'Sudan fire in my blood, '+t+' in my soul',
+  'From '+p2+' to the world, '+t+' takes control'
+ ];
+}
+function sendHookToPad(line){
+ var pad=$('lyricsPad');
+ if(!pad){setStatus('hookLabStatus','Lyrics pad not found.');return false;}
+ pad.value=(pad.value&&pad.value.trim()?pad.value.replace(/\s+$/,'')+'\n':'')+line+'\n';
+ if(typeof window.updateLyricsCount==='function')window.updateLyricsCount();
+ setStatus('hookLabStatus','Sent to lyrics pad: '+line);
+ return true;
+}
+function renderHookLab(){
+ var topicEl=$('weaponsTopic');
+ var lines=hookLines(topicEl?topicEl.value:'');
+ var list=$('hookLabList');if(!list)return lines;
+ list.innerHTML='';
+ lines.forEach(function(line,i){
+  var li=document.createElement('li');
+  var span=document.createElement('span');span.textContent=(i+1)+'. '+line;
+  var copy=document.createElement('button');copy.type='button';copy.className='btn';copy.textContent='Copy';
+  copy.setAttribute('aria-label','Copy hook '+(i+1));
+  copy.addEventListener('click',function(){
+   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(line).then(function(){setStatus('hookLabStatus','Hook copied: '+line);},function(){setStatus('hookLabStatus','Copy blocked — long-press the hook to copy it.');});}
+   else setStatus('hookLabStatus','Copy not available here — long-press the hook to copy it.');
+  });
+  var send=document.createElement('button');send.type='button';send.className='btn';send.textContent='Send to lyrics pad';
+  send.setAttribute('aria-label','Send hook '+(i+1)+' to lyrics pad');
+  send.addEventListener('click',function(){sendHookToPad(line);});
+  li.appendChild(span);li.appendChild(copy);li.appendChild(send);list.appendChild(li);
+ });
+ setStatus('hookLabStatus','8 hook variations ready — copy one or send it to your lyrics pad.');
+ return lines;
+}
+var hBtn=$('hookLabBtn');if(hBtn)hBtn.addEventListener('click',renderHookLab);
+/* test hooks (harmless, used by verification) */
+window.__limitBatch={vaultKeys:vaultKeys,vaultExport:vaultExport,vaultImportData:vaultImportData,applyVocalPreset:applyVocalPreset,hookLines:hookLines,renderHookLab:renderHookLab};
 })();
 </script>
 </body>
