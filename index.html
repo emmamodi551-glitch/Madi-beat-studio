@@ -862,7 +862,8 @@ h2,h3{scroll-margin-top:84px}
       </div>
     </div>
     <div class="midi-block">
-      <p class="midi-status" id="midiStatus" role="status">MIDI controller: checking this browser…</p>
+      <p class="midi-status" id="midiStatus" role="status">MIDI controller: tap Connect when your keyboard is plugged in — the browser will ask permission.</p>
+      <p><button id="midiConnectBtn" class="btn btn-dark" type="button">Connect MIDI controller</button></p>
       <p class="midi-last" id="midiLast" aria-live="polite"></p>
       <p class="midi-help">Plug a MIDI keyboard or controller into this device and play the studio live — your <strong>Glarry GDP-105</strong> connects straight in, and its name shows above when it is connected. The low keys (below C3) are the drums and percussion, the middle keys play the adungu harp at the pitch you press, the high keys (C5 and up) play the kalimba, and the very top keys (C6 and up) play the lead synth. How hard you hit any key — drums included — sets how loud it sounds.</p>
     </div>
@@ -5995,6 +5996,8 @@ if(exportMidiBtn)exportMidiBtn.addEventListener('click',function(){
    pitch, high keys the kalimba — live through the studio's own synths. */
 var midiStatusEl=document.getElementById('midiStatus');
 var midiLastEl=document.getElementById('midiLast');
+var midiConnectBtn=document.getElementById('midiConnectBtn');
+var midiInitStarted=false;
 var MIDI_LIVE_DRUMS={35:'kick',36:'kick',38:'hand',40:'log',39:'snare',42:'hat',44:'hat',46:'shaker',70:'shaker',75:'clave',67:'agogo',68:'agogo',61:'talkdrum',45:'odi',47:'chant',34:'kengere',41:'ture',43:'pewere',29:'lobule',31:'oliko',33:'oluru'};
 var MIDI_LIVE_DRUM_SEQ=['kick','hand','log','snare','shaker','hat','clave','agogo','talkdrum'];
 var MIDI_TRACK_NAMES={}; TRACKS.forEach(function(t){ MIDI_TRACK_NAMES[t.id]=t.name; });
@@ -6032,12 +6035,16 @@ function onMidiMessage(e){
  if(cmd===0x90&&vel>0)playLiveMidiNote(note,vel);
 }
 function initMidi(){
- if(!midiStatusEl)return;
+ if(!midiStatusEl||midiInitStarted)return;
  if(!navigator.requestMIDIAccess){
   midiStatusEl.innerHTML='MIDI controller: <b>not supported in this browser</b> — Web MIDI works in Chrome and Edge. Your beats, exports and everything else still work as normal.';
+  if(midiConnectBtn)midiConnectBtn.disabled=true;
   return;
  }
+ midiInitStarted=true;
+ if(midiConnectBtn){midiConnectBtn.disabled=true;midiConnectBtn.textContent='Connecting MIDI…';}
  navigator.requestMIDIAccess({sysex:false}).then(function(access){
+  if(midiConnectBtn)midiConnectBtn.textContent='MIDI access granted';
   function refresh(){
    var names=[];
    access.inputs.forEach(function(inp){
@@ -6056,10 +6063,26 @@ function initMidi(){
   access.onstatechange=refresh;
   refresh();
  },function(){
+  midiInitStarted=false;
+  if(midiConnectBtn){midiConnectBtn.disabled=false;midiConnectBtn.textContent='Try MIDI again';}
   midiStatusEl.innerHTML='MIDI controller: <b>access was blocked</b> — MIDI needs a secure (https) page and browser permission. Everything else in the studio still works.';
  });
 }
-initMidi();
+/* Chrome now permission-gates all Web MIDI, even with sysex:false, and
+   logs a deprecation warning if access is requested on page load.
+   Only request it from the Connect button — or silently if this site
+   was already granted MIDI permission on an earlier visit. */
+if(midiConnectBtn)midiConnectBtn.addEventListener('click',initMidi);
+if(!navigator.requestMIDIAccess){
+ if(midiStatusEl)midiStatusEl.innerHTML='MIDI controller: <b>not supported in this browser</b> — Web MIDI works in Chrome and Edge. Your beats, exports and everything else still work as normal.';
+ if(midiConnectBtn)midiConnectBtn.disabled=true;
+}else if(navigator.permissions&&navigator.permissions.query){
+ try{
+  navigator.permissions.query({name:'midi',sysex:false}).then(function(p){
+   if(p.state==='granted')initMidi();
+  },function(){});
+ }catch(e){}
+}
 /* ---------- On-screen piano ----------
    A scale-locked keyboard: every key is a degree of the current key
    and scale from Harmony, so there are no wrong notes. Keys play the
