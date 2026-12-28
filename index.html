@@ -3444,6 +3444,7 @@ function loadPreset(p){
  if(typeof updateReleaseCard==='function')updateReleaseCard();
 }
 function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2600);}
+window.MadiStudio={presets:PRESETS,loadPreset:loadPreset,toast:toast,ensureCtx:(typeof ensureCtx==='function'?ensureCtx:null)};
 /* ---------- Build UI ---------- */
 /* ---------- Groove favorites & quick filters ----------
    Favorites live on this device only (localStorage), are shown
@@ -14963,14 +14964,15 @@ function fill(line,topic,place){return line.replace(/\{Topic\}/g,cap(topic)).rep
 function status(msg){var el=$('weaponsStatus');if(el)el.textContent=msg;}
 function recommend(g){
  var conf=GENRES[g],best=null,bestScore=-1;
- if(typeof PRESETS!=='undefined'&&PRESETS.length){
-  PRESETS.forEach(function(p){
+ var _P=(window.MadiStudio&&window.MadiStudio.presets)||[];
+ if(_P.length){
+  _P.forEach(function(p){
    var hay=((p.name||'')+' '+(p.desc||'')+' '+(p.origin||'')).toLowerCase(),score=0;
    conf.keys.forEach(function(k){if(hay.indexOf(k)>-1)score+= (p.name||'').toLowerCase().indexOf(k)>-1?3:1;});
    score+=Math.random()*0.9;
    if(score>bestScore){bestScore=score;best=p;}
   });
-  if(bestScore<1){var fb=PRESETS.filter(function(p){return p.name===conf.fallback;})[0];if(fb)best=fb;}
+  if(bestScore<1){var fb=_P.filter(function(p){return p.name===conf.fallback;})[0];if(fb)best=fb;}
  }
  return best;
 }
@@ -15053,8 +15055,9 @@ $('weaponsMicStop').addEventListener('click',function(){stopMic('🎙 Open mic s
 $('weaponsLoadGroove').addEventListener('click',function(){
  if(!current)return;
  var p=current.preset;
- if(!p&&typeof PRESETS!=='undefined')p=PRESETS.filter(function(x){return x.name===current.groove;})[0];
- if(p&&typeof loadPreset==='function'){loadPreset(p);if(typeof ensureCtx==='function')ensureCtx();if(typeof toast==='function')toast(p.name+' loaded — press Play');status(p.name+' loaded — press Play and sing your hook over it.');}
+ var _MS=window.MadiStudio||{};
+ if(!p&&_MS.presets)p=_MS.presets.filter(function(x){return x.name===current.groove;})[0];
+ if(p&&typeof _MS.loadPreset==='function'){_MS.loadPreset(p);if(typeof _MS.ensureCtx==='function')_MS.ensureCtx();if(typeof _MS.toast==='function')_MS.toast(p.name+' loaded — press Play');status(p.name+' loaded — press Play and sing your hook over it.');}
  else status('Could not load the groove — search for '+current.groove+' in Start from a groove.');
 });
 $('weaponsCopy').addEventListener('click',function(){
