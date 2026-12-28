@@ -260,6 +260,30 @@ canvas#viz{width:100%;height:54px;display:block;background:#1d150c;border-radius
 .piano-key.playing{background:color-mix(in srgb,var(--piano-accent) 32%, var(--surface2));border-color:var(--piano-accent)}
 .piano-status{color:var(--muted);font-size:.9rem;margin:12px 0 0}
 @media(max-width:560px){.piano-key{height:96px;min-height:96px}.piano-actions{width:100%}.piano-actions .btn{flex:1}}
+/* Madi Fusion Piano Patterns */
+.mfp{margin-top:20px;border-top:1px dashed var(--line);padding-top:16px}
+.mfp h3{font-size:1.25rem;margin:0 0 6px}
+.mfp-home{background:var(--surface2);border:1.5px solid var(--ochre);border-radius:14px;padding:12px 14px;font-weight:700;margin:10px 0}
+.mfp-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:12px 0}
+.mfp-controls .control{flex:1;min-width:200px}
+.mfp-controls label{font-weight:700;font-size:.9rem;display:flex;justify-content:space-between;margin-bottom:6px}
+.mfp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.mfp-card{border:1.5px solid var(--line);border-radius:16px;padding:14px;background:var(--surface2)}
+.mfp-card.active{border-color:var(--ochre)}
+.mfp-card h4{margin:0 0 4px;font-size:1.05rem}
+.mfp-meta{color:var(--muted);font-size:.88rem;margin:0 0 8px}
+.mfp-notes{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.mfp-chip{border:1px solid var(--line);border-radius:99px;padding:6px 10px;font-family:"DM Mono",monospace;font-size:.9rem;background:var(--surface)}
+.mfp-chip.now{background:var(--ochre);color:#1a1206;font-weight:700}
+.mfp-chip.done{opacity:.55}
+.mfp-chip.next{outline:2px solid var(--terra)}
+.mfp-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.mfp-actions .btn{min-height:44px;flex:1}
+.mfp-actions .btn[aria-pressed="true"]{background:var(--terra2);color:#fff}
+.mfp-practice{margin-top:14px;border:1.5px dashed var(--line);border-radius:16px;padding:14px}
+.mfp-pad{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.mfp-pad button{min-width:52px;min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);font-weight:700;font-size:1.05rem;cursor:pointer}
+
 /* Import audio */
 .import-controls{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
 .import-controls label{font-weight:700;font-size:.9rem;display:block;margin-bottom:6px}
@@ -1637,6 +1661,25 @@ section.card{content-visibility:auto;contain-intrinsic-size:auto 700px}
     </div>
     <div class="piano-keys" id="pianoKeys" role="group" aria-label="Piano keys"></div>
     <p class="piano-status" id="pianoStatus" role="status">The piano is set to the Adungu Harp. Tap a key to hear it.</p>
+    <div class="mfp" id="mfpSection">
+      <h3 id="mfpHeading">Madi Fusion Piano Patterns</h3>
+      <p class="sub">Play like adungu, not pop. Patterns play through the piano instrument you picked above, in the F home scale. Press Play to hear one, Loop to groove on it, Practice to learn it note by note.</p>
+      <p class="mfp-home">🏠 Home scale: F – G – A – C – D – F · No wrong notes</p>
+      <div class="mfp-controls">
+        <div class="control"><label for="mfpTempo">Pattern tempo <output id="mfpTempoOut">104 BPM</output></label><input id="mfpTempo" type="range" min="60" max="140" step="1" value="104" /></div>
+        <button id="mfpStop" class="btn" type="button">■ Stop</button>
+        <button id="mfpSetStudioTempo" class="btn" type="button">Set studio tempo</button>
+      </div>
+      <div class="mfp-grid" id="mfpGrid"></div>
+      <div class="mfp-practice" id="mfpPracticeBox" hidden>
+        <h4 id="mfpPracticeTitle">Practice</h4>
+        <p class="fx-status" id="mfpPracticeStatus" role="status">Pick a pattern and tap Practice.</p>
+        <div class="mfp-notes" id="mfpPracticeNotes" aria-label="Practice notes"></div>
+        <p class="sub" style="margin:8px 0 0">Tap the note buttons below, or the on-screen piano keys above. Practice follows the right-hand / chord notes.</p>
+        <div class="mfp-pad" id="mfpPad" role="group" aria-label="Practice note buttons"></div>
+      </div>
+      <p class="fx-status" id="mfpStatus" role="status" aria-live="polite" style="margin-top:12px">Pick a pattern — Adungu Bounce first, 10 minutes a day.</p>
+    </div>
   </section>
 
   <!-- VOCAL AD-LIBS & ULULATION -->
@@ -3549,7 +3592,7 @@ function loadPreset(p){
  if(typeof updateReleaseCard==='function')updateReleaseCard();
 }
 function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2600);}
-window.MadiStudio={presets:PRESETS,loadPreset:loadPreset,toast:toast,ensureCtx:(typeof ensureCtx==='function'?ensureCtx:null)};
+window.MadiStudio={presets:PRESETS,loadPreset:loadPreset,toast:toast,ensureCtx:(typeof ensureCtx==='function'?ensureCtx:null),playPianoMidi:(typeof playPianoMidi==='function'?playPianoMidi:null)};
 /* ---------- Build UI ---------- */
 /* ---------- Groove favorites & quick filters ----------
    Favorites live on this device only (localStorage), are shown
@@ -3649,7 +3692,11 @@ var TOOL_JUMPS={
  chain:{tab:'mix',label:'Vocal chain — one-tap presets'},
  sample:{tab:'make',label:'Sample Pack Builder — your real instruments'},
  builder:{tab:'make',label:'Sample Pack Builder — your real instruments'},
- adungu:{tab:'make',label:'Sample Pack Builder — your real instruments'}
+ adungu:{tab:'make',label:'Sample Pack Builder — your real instruments'},
+ patterns:{tab:'make',label:'Madi Fusion Piano Patterns'},
+ fusion:{tab:'make',label:'Madi Fusion Piano Patterns'},
+ bounce:{tab:'make',label:'Madi Fusion Piano Patterns'},
+ akogo:{tab:'make',label:'Madi Fusion Piano Patterns'}
 };
 function jumpToTool(word){
  var jump=TOOL_JUMPS[word]; if(!jump)return false;
@@ -6400,6 +6447,50 @@ function playPianoNote(deg){
  }
  if(pianoRec)recordPianoNote(deg);
 }
+
+/* Play the selected piano instrument at an absolute MIDI note
+   (Madi Fusion Piano Patterns are written in the F home scale,
+   independent of the current Harmony key). Same voices as
+   playPianoNote; never records into the sequencer. */
+function playPianoMidi(midi){
+ ensureCtx(); if(!audioCtx||!filterNode)return false;
+ var t=audioCtx.currentTime+0.01;
+ var f=midiFreq(midi);
+ var P=pk(pianoInst);
+ if(pianoInst==='piano'){
+  pianoPlay(audioCtx,filterNode,t,f,0.85,pianoGate(P),0.5*P.peakMul);
+ }else if(pianoInst==='bass808'){
+  bass808Play(audioCtx,filterNode,t,f,0.9,bass808Gate(P),0.85*P.peakMul);
+ }else if(pianoInst==='kalimba'){
+  tone(audioCtx,filterNode,t,'sine',f,null,0.28*P.decMul,0.4*P.peakMul);
+  tone(audioCtx,filterNode,t,'triangle',f*3,null,0.08,0.08*P.peakMul);
+ }else if(pianoInst==='lead'){
+  var lw=(state.pack==='roots')?'triangle':'sawtooth';
+  tone(audioCtx,filterNode,t,lw,f,null,0.38*P.decMul,0.3*P.peakMul);
+  tone(audioCtx,filterNode,t,'sawtooth',f*1.004,null,0.3*P.decMul,0.1*P.peakMul);
+ }else if(pianoInst==='subbass'){
+  tone(audioCtx,filterNode,t,'sine',f,null,0.62*P.decMul,0.8*P.peakMul);
+  tone(audioCtx,filterNode,t,'sine',f*2,null,0.4*P.decMul,0.1*P.peakMul);
+ }else if(pianoInst==='pad'){
+  [0,7,12].forEach(function(iv){ padTone(audioCtx,filterNode,t,midiFreq(midi+iv),0.105*P.peakMul,1.5*P.decMul); });
+ }else if(pianoInst==='odi'){
+  tone(audioCtx,filterNode,t,'triangle',f,f*0.93,0.15*P.decMul,0.5*P.peakMul);
+  tone(audioCtx,filterNode,t,'sine',f*0.5,null,0.1*P.decMul,0.18*P.peakMul);
+  noise(audioCtx,filterNode,t,0.03,'bandpass',1700*P.noiseMul,0.15*P.peakMul,0.03);
+ }else if(pianoInst==='kirikire'){
+  tone(audioCtx,filterNode,t,'sawtooth',f,f*1.012,0.5*P.decMul,0.15*P.peakMul);
+  tone(audioCtx,filterNode,t,'sawtooth',f*1.006,null,0.5*P.decMul,0.11*P.peakMul);
+  noise(audioCtx,filterNode,t,0.2,'bandpass',2500*P.noiseMul,0.05*P.peakMul,0.2*P.decMul);
+ }else if(pianoInst==='talkdrum'){
+  tone(audioCtx,filterNode,t,'sine',f,f*1.6,0.24*P.decMul,0.55*P.peakMul);
+  tone(audioCtx,filterNode,t,'triangle',f*2,f*3.2,0.14*P.decMul,0.14*P.peakMul);
+  noise(audioCtx,filterNode,t,0.05,'bandpass',800*P.noiseMul,0.12*P.peakMul,0.05);
+ }else{
+  tone(audioCtx,filterNode,t,'triangle',f,null,0.55*P.decMul,0.42*P.peakMul);
+  tone(audioCtx,filterNode,t,'sine',f*2,null,0.3*P.decMul,0.12*P.peakMul);
+ }
+ return true;
+}
 function recordPianoNote(deg){
  if(!state.playing)return;
  var step=lastAudibleStep;
@@ -6440,6 +6531,7 @@ function renderPiano(){
    b.type='button';
    b.className='piano-key'+(d%len===0?' root':'');
    b.setAttribute('aria-label',PIANO_NAMES[pianoInst]+' — note '+NOTE_NAMES[pc]+', scale degree '+(d+1));
+   b.dataset.note=NOTE_NAMES[pc]; b.dataset.degree=d;
    var nm=document.createElement('span'); nm.className='pk-note'; nm.textContent=NOTE_NAMES[pc];
    var dg=document.createElement('span'); dg.className='pk-deg'; dg.textContent=(state.scale==='odi')?((d<len)?('String '+(d+1)):'String 1 ↑'):('♪ '+(d+1));
    b.appendChild(nm); b.appendChild(dg);
@@ -15606,6 +15698,200 @@ function init(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 window.__sampleBuilder={cleanChannels:cleanChannels,nearestSlot:nearestSlot,exportData:exportData,validPack:validPack,importData:importData,slots:function(){return slots;}};
+})();
+</script>
+
+<script>
+/* ---------- Madi Fusion Piano Patterns ---------- */
+(function(){
+'use strict';
+function $(id){return document.getElementById(id);}
+var PC={'C':0,'C♯':1,'Db':1,'D':2,'E♭':3,'Eb':3,'E':4,'F':5,'F♯':6,'G':7,'A♭':8,'Ab':8,'A':9,'B♭':10,'Bb':10,'B':11};
+function midiOf(name,oct){return (oct+1)*12+PC[name];}
+function N(name,oct){return {n:name,oct:oct||4,midi:midiOf(name,oct||4)};}
+function ev(notes,beats,roll){return {notes:notes,beats:beats||0.5,roll:!!roll};}
+var PATTERNS=[
+ {id:'adungu-bounce',name:'1. Adungu Bounce',bpm:104,meta:'104 BPM · African Queen speed · bounce it, short notes',
+  display:'Right: F A C A | G A D C · Left: F, then C',
+  events:[ev([N('F',3),N('F')]),ev([N('A')]),ev([N('C',5)]),ev([N('A')]),ev([N('C',3),N('G')]),ev([N('A')]),ev([N('D',5)]),ev([N('C',5)])],
+  practice:['F','A','C','A','G','A','D','C']},
+ {id:'akogo-rain',name:'2. Akogo Rain',bpm:120,meta:'Fast, light · thumb-piano rain · play soft',
+  display:'A C D C A G A C repeating',
+  events:[ev([N('A')]),ev([N('C',5)]),ev([N('D',5)]),ev([N('C',5)]),ev([N('A')]),ev([N('G')]),ev([N('A')]),ev([N('C',5)])],
+  practice:['A','C','D','C','A','G','A','C']},
+ {id:'call-response',name:'3. Call and Response',bpm:96,meta:'Madi conversation · sing over the pauses',
+  display:'Call: F G A (pause) · Response: C A G F',
+  events:[ev([N('F')],1),ev([N('G')],1),ev([N('A')],1),ev([],1),ev([N('C',5)],1),ev([N('A')],1),ev([N('G')],1),ev([N('F')],1),ev([],1)],
+  practice:['F','G','A','C','A','G','F']},
+ {id:'nile-flow',name:'4. Nile Flow',bpm:84,meta:'84 BPM · romantic · roll like river water · E is a chord tone',
+  display:'Chords: F → Am → C → G · F A C F | E A C E',
+  events:[ev([N('F',3),N('A',3),N('C'),N('F')],2,true),ev([N('E',3),N('A',3),N('C'),N('E')],2,true),ev([N('C',3),N('E',3),N('G',3),N('C')],2,true),ev([N('G',2),N('B',2),N('D',3),N('G',3)],2,true)],
+  practice:['F','A','C','F','E','A','C','E','C','E','G','C','G','B','D','G']},
+ {id:'wedding-dance',name:"5. Wedding Dance",bpm:112,meta:"112 BPM · O'di style · dancers answer",
+  display:'Right: D F A F | D F G A · Left: D D, D D',
+  events:[ev([N('D',3),N('D')]),ev([N('F')]),ev([N('D',3),N('A')]),ev([N('F')]),ev([N('D',3),N('D')]),ev([N('F')]),ev([N('D',3),N('G')]),ev([N('A')])],
+  practice:['D','F','A','F','D','F','G','A']},
+ {id:'gospel-madi',name:'6. Gospel Madi',bpm:92,meta:'Worship lane · warm church feel',
+  display:'Chords: F → B♭ → F → C · F A C | B♭ D F | A C F',
+  events:[ev([N('F',3),N('A',3),N('C')],2,true),ev([N('B♭',3),N('D'),N('F')],2,true),ev([N('F',3),N('A',3),N('C')],2,true),ev([N('C'),N('E'),N('G')],2,true)],
+  practice:['F','A','C','B♭','D','F','F','A','C','C','E','G']}
+];
+var playToken=0,loopingId=null,activeId=null;
+var practice={pattern:null,index:0,score:0,tries:0};
+function status(m){var e=$('mfpStatus');if(e)e.textContent=m;}
+function tempo(){var t=$('mfpTempo');return t?parseInt(t.value,10)||104:104;}
+function setTempo(bpm){var t=$('mfpTempo');if(t){t.value=Math.max(60,Math.min(140,bpm));$('mfpTempoOut').textContent=t.value+' BPM';}}
+function playNote(note){
+ var ms=window.MadiStudio;
+ if(ms&&typeof ms.playPianoMidi==='function')return ms.playPianoMidi(note.midi);
+ status('Piano voice not ready yet — tap any piano key once, then try again.');
+ return false;
+}
+function highlightKey(name){
+ document.querySelectorAll('#pianoKeys .piano-key').forEach(function(k){
+  if(k.dataset.note===name){k.classList.add('playing');setTimeout(function(){k.classList.remove('playing');},220);}
+ });
+}
+function chipsFor(p){
+ var box=document.querySelector('[data-mfp-notes="'+p.id+'"]');
+ return box?Array.prototype.slice.call(box.children):[];
+}
+function clearHighlights(){document.querySelectorAll('.mfp-chip.now').forEach(function(c){c.classList.remove('now');});}
+function stopPlayback(msg){
+ playToken++;loopingId=null;clearHighlights();
+ document.querySelectorAll('[data-mfp-loop]').forEach(function(b){b.setAttribute('aria-pressed','false');b.textContent='↻ Loop';});
+ if(msg)status(msg);
+}
+function playPattern(p,loop){
+ stopPlayback();
+ activeId=p.id;setTempo(p.bpm);
+ document.querySelectorAll('.mfp-card').forEach(function(c){c.classList.toggle('active',c.dataset.mfpCard===p.id);});
+ if(loop){loopingId=p.id;var lb=document.querySelector('[data-mfp-loop="'+p.id+'"]');if(lb){lb.setAttribute('aria-pressed','true');lb.textContent='↻ Looping…';}}
+ var token=++playToken;
+ var chips=chipsFor(p);
+ status((loop?'Looping ':'Playing ')+p.name+' at '+tempo()+' BPM through your piano instrument. Tap Stop to end.');
+ function runEvent(i){
+  if(token!==playToken)return;
+  if(i>=p.events.length){
+   clearHighlights();
+   if(loopingId===p.id&&token===playToken){runEvent(0);return;}
+   status(p.name+' finished. Loop it, practice it, or pick the next pattern.');
+   return;
+  }
+  var e=p.events[i];
+  clearHighlights();
+  if(chips[i])chips[i].classList.add('now');
+  e.notes.forEach(function(note,j){
+   var delay=e.roll?j*90:0;
+   setTimeout(function(){if(token===playToken){playNote(note);highlightKey(note.n);}},delay);
+  });
+  var ms=e.beats*(60000/tempo());
+  setTimeout(function(){runEvent(i+1);},ms);
+ }
+ runEvent(0);
+}
+/* Practice */
+function renderPractice(){
+ var p=practice.pattern;if(!p)return;
+ $('mfpPracticeBox').hidden=false;
+ $('mfpPracticeTitle').textContent='Practice — '+p.name;
+ var box=$('mfpPracticeNotes');box.innerHTML='';
+ p.practice.forEach(function(n,i){
+  var c=document.createElement('span');c.className='mfp-chip'+(i<practice.index?' done':(i===practice.index?' next':''));
+  c.textContent=n;box.appendChild(c);
+ });
+ var pad=$('mfpPad');pad.innerHTML='';
+ var seen={};
+ p.practice.forEach(function(n){
+  if(seen[n])return;seen[n]=1;
+  var b=document.createElement('button');b.type='button';b.textContent=n;
+  b.setAttribute('aria-label','Practice note '+n);
+  b.addEventListener('click',function(){practiceTap(n,true);});
+  pad.appendChild(b);
+ });
+}
+function startPractice(p){
+ stopPlayback();activeId=p.id;setTempo(p.bpm);
+ practice={pattern:p,index:0,score:0,tries:0};
+ renderPractice();
+ $('mfpPracticeStatus').textContent='Your turn: tap '+p.practice[0]+' — note 1 of '+p.practice.length+'.';
+ status('Practicing '+p.name+'. Follow the highlighted note.');
+ var box=$('mfpPracticeBox');if(box&&box.scrollIntoView)box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function practiceTap(name,playSound){
+ var p=practice.pattern;if(!p||practice.index>=p.practice.length)return;
+ var expected=p.practice[practice.index];
+ practice.tries++;
+ if(playSound){playNote(N(name,name==='C'||name==='D'?5:4));highlightKey(name);}
+ if(name===expected){
+  practice.index++;practice.score++;
+  if(practice.index>=p.practice.length){
+   renderPractice();
+   $('mfpPracticeStatus').textContent='🎉 '+p.name+' complete! Score '+practice.score+'/'+practice.tries+' taps. Play it with Loop, or practice again.';
+   status(p.name+' practice complete — score '+practice.score+'/'+practice.tries+'.');
+  }else{
+   renderPractice();
+   $('mfpPracticeStatus').textContent='✅ Correct — now tap '+p.practice[practice.index]+' ('+(practice.index+1)+' of '+p.practice.length+'). Score '+practice.score+'/'+practice.tries+'.';
+  }
+ }else{
+  $('mfpPracticeStatus').textContent='Not yet — expected '+expected+', you tapped '+name+'. Tap '+expected+' to continue. Score '+practice.score+'/'+practice.tries+'.';
+ }
+}
+function init(){
+ var grid=$('mfpGrid');if(!grid)return;
+ PATTERNS.forEach(function(p){
+  var card=document.createElement('article');card.className='mfp-card';card.dataset.mfpCard=p.id;
+  var h=document.createElement('h4');h.textContent=p.name;card.appendChild(h);
+  var meta=document.createElement('p');meta.className='mfp-meta';meta.textContent=p.meta;card.appendChild(meta);
+  var disp=document.createElement('p');disp.className='mfp-meta';disp.textContent=p.display;card.appendChild(disp);
+  var notes=document.createElement('div');notes.className='mfp-notes';notes.dataset.mfpNotes=p.id;
+  p.events.forEach(function(e){
+   var c=document.createElement('span');c.className='mfp-chip';
+   c.textContent=e.notes.length?e.notes.map(function(n){return n.n;}).join('+'):'(pause)';
+   notes.appendChild(c);
+  });
+  card.appendChild(notes);
+  var actions=document.createElement('div');actions.className='mfp-actions';
+  var play=document.createElement('button');play.type='button';play.className='btn btn-primary';play.textContent='▶ Play pattern';
+  play.setAttribute('aria-label','Play '+p.name);
+  play.addEventListener('click',function(){playPattern(p,false);});
+  var loop=document.createElement('button');loop.type='button';loop.className='btn';loop.textContent='↻ Loop';
+  loop.dataset.mfpLoop=p.id;loop.setAttribute('aria-pressed','false');
+  loop.setAttribute('aria-label','Loop '+p.name);
+  loop.addEventListener('click',function(){
+   if(loopingId===p.id)stopPlayback(p.name+' loop stopped.');
+   else playPattern(p,true);
+  });
+  var prac=document.createElement('button');prac.type='button';prac.className='btn';prac.textContent='🎯 Practice';
+  prac.setAttribute('aria-label','Practice '+p.name);
+  prac.addEventListener('click',function(){startPractice(p);});
+  actions.appendChild(play);actions.appendChild(loop);actions.appendChild(prac);
+  card.appendChild(actions);
+  grid.appendChild(card);
+ });
+ var t=$('mfpTempo');
+ if(t)t.addEventListener('input',function(){$('mfpTempoOut').textContent=t.value+' BPM';});
+ var stop=$('mfpStop');if(stop)stop.addEventListener('click',function(){stopPlayback('Pattern stopped.');});
+ var setStudio=$('mfpSetStudioTempo');
+ if(setStudio)setStudio.addEventListener('click',function(){
+  var bpmEl=$('bpm');
+  if(!bpmEl){status('Studio tempo control not found.');return;}
+  var v=Math.max(70,Math.min(140,tempo()));
+  bpmEl.value=v;
+  bpmEl.dispatchEvent(new Event('input',{bubbles:true}));
+  bpmEl.dispatchEvent(new Event('change',{bubbles:true}));
+  status('Studio tempo set to '+v+' BPM'+(v!==tempo()?' (studio range is 70–140)':'')+'.');
+ });
+ var keys=$('pianoKeys');
+ if(keys)keys.addEventListener('click',function(ev){
+  var k=ev.target.closest?ev.target.closest('.piano-key'):null;
+  if(k&&k.dataset.note&&practice.pattern&&practice.index<practice.pattern.practice.length){
+   practiceTap(k.dataset.note,false);
+  }
+ });
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+window.__mfp={patterns:PATTERNS,midiOf:midiOf,practice:function(){return practice;},practiceTap:practiceTap,startPractice:startPractice};
 })();
 </script>
 </body>
