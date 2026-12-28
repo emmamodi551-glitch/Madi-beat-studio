@@ -1811,6 +1811,60 @@ section.card{content-visibility:auto;contain-intrinsic-size:auto 700px}
     <div id="userList" class="saved-list" aria-live="polite"></div>
   </section>
 
+
+  <!-- SAMPLE PACK BUILDER -->
+  <section class="card" id="spbCard" aria-labelledby="spbHeading">
+    <style>
+    .spb-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+    .spb-chip{min-height:44px;padding:10px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);font-weight:700;cursor:pointer}
+    .spb-chip[aria-pressed="true"]{background:var(--ochre,#d99a2b);color:#1a1206;border-color:var(--ochre,#d99a2b)}
+    .spb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:14px}
+    .spb-slot{border:1.5px solid var(--line);border-radius:16px;padding:12px;background:var(--surface2)}
+    .spb-slot.filled{border-color:var(--ochre,#d99a2b)}
+    .spb-slot h3{margin:0 0 8px;font-size:1.05rem}
+    .spb-layer{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+    .spb-layer b{min-width:38px}
+    .spb-layer button,.spb-layer label{min-height:44px;display:inline-flex;align-items:center;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;cursor:pointer;font-size:.88rem}
+    .spb-layer input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+    .spb-slot-status{font-size:.85rem;color:var(--muted);margin:6px 0 0;min-height:1.1em}
+    .spb-keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+    .spb-key{min-height:56px;min-width:52px;flex:1;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-weight:800;cursor:pointer}
+    .spb-key.black{background:#241a10;color:#f5e8d0}
+    .spb-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+    .spb-actions button{min-height:44px}
+    </style>
+    <h2 id="spbHeading">Sample Pack Builder — your real instruments</h2>
+    <p class="sub">Record the real adungu, endingidi, akogo, ndara or agwara — one clean note at a time — and turn it into a playable instrument nobody can buy. Each note is <strong>auto-cleaned</strong> (silence trimmed, level set to −1 dB), mapped to its root note, and played back pitch-shifted from the nearest sample. Soft + hard layers make it feel alive.</p>
+    <p class="sub"><strong>Recording guide:</strong> quiet room, phone about 30 cm from the instrument, play <strong>one note</strong> and let it ring out fully. Record every note below soft, then again hard. A pack with even 4–6 notes already plays; all 12 × 2 layers is Olympic.</p>
+    <div>
+      <label for="spbName" style="font-weight:700;display:block;margin-bottom:6px">Instrument name</label>
+      <input id="spbName" type="text" maxlength="48" value="Adungu" placeholder="e.g. Adungu" style="width:100%;min-height:44px" />
+    </div>
+    <div class="spb-chips" role="group" aria-label="Instrument presets" id="spbChips"></div>
+    <div class="spb-grid" id="spbGrid" aria-label="Note sample slots"></div>
+    <h3 style="margin:20px 0 4px">Test keyboard — play your instrument</h3>
+    <p class="sub" style="margin:0">Nearest sample pitch-shifts to each key. Velocity under 80 plays the Soft layer, 80 and over plays Hard.</p>
+    <div>
+      <label for="spbVel" style="font-weight:700;display:block;margin:10px 0 6px">Velocity <output id="spbVelOut">90</output></label>
+      <input id="spbVel" type="range" min="1" max="127" value="90" style="width:100%;min-height:44px" />
+    </div>
+    <div class="spb-keys" id="spbKeys" role="group" aria-label="Sample test keyboard"></div>
+    <div class="spb-actions">
+      <button type="button" class="btn btn-primary" id="spbExportBtn">⬇ Export pack (.madi-sample.json)</button>
+      <button type="button" class="btn" id="spbSaveBtn">Save pack on this device</button>
+    </div>
+    <div style="margin-top:14px">
+      <label for="spbImportFile" style="font-weight:700;display:block;margin-bottom:6px">Import a sample pack</label>
+      <input id="spbImportFile" type="file" accept=".json,.madi-sample.json,application/json" style="width:100%;min-height:44px" />
+    </div>
+    <div class="spb-actions">
+      <button type="button" class="btn" id="spbImportBtn">Import pack</button>
+    </div>
+    <h3 style="margin:20px 0 4px">Saved packs on this device</h3>
+    <ul id="spbSavedList" style="list-style:none;padding:0;margin:8px 0"></ul>
+    <p class="fx-status" id="spbStatus" role="status" aria-live="polite" style="margin-top:12px">Pick an instrument, then upload or record your first note — C3 is a good start.</p>
+  </section>
+
   <section class="card" aria-label="Saved beats">
     <h2>My saved beats</h2>
     <p class="sub">Save a beat on this device and come back to it later instead of starting over. Each save keeps the groove, tempo, key, scale, chord progression, swing, volume, blend, your sound pack, all sequencer steps, your velocity accents, your effect and mastering settings, your producer tag settings, your song arrangement and your song lyrics.</p>
@@ -3592,7 +3646,10 @@ var TOOL_JUMPS={
  vault:{tab:'library',label:'Studio Vault — backup everything'},
  backup:{tab:'library',label:'Studio Vault — backup everything'},
  vocal:{tab:'mix',label:'Vocal chain — one-tap presets'},
- chain:{tab:'mix',label:'Vocal chain — one-tap presets'}
+ chain:{tab:'mix',label:'Vocal chain — one-tap presets'},
+ sample:{tab:'make',label:'Sample Pack Builder — your real instruments'},
+ builder:{tab:'make',label:'Sample Pack Builder — your real instruments'},
+ adungu:{tab:'make',label:'Sample Pack Builder — your real instruments'}
 };
 function jumpToTool(word){
  var jump=TOOL_JUMPS[word]; if(!jump)return false;
@@ -13558,7 +13615,7 @@ function dawCardKey(el){
  var h=el.querySelector('h2'); return h?('h2:'+h.textContent.trim()):'';
 }
 var DAW_TAB_ORDER={
- make:['h2:Start from a groove','h2:Fusion blend','Sound packs','Step sequencer','Piano roll and step velocity lane','Polyrhythm lane lengths and per-step probability','Key, scale and chord progression','Groove feel — pocket, variations and bass movement','Sections A, B and Drop, with a one-bar fill','Playback controls','Effects — reverb, delay and filter','Automation lanes — recorded and drawn parameter curves','Synth engine — FM and subtractive synthesis on an AudioWorklet','String voices — Karplus-Strong plucked string synthesis','Spatial stage — 3D placement in the Mure dance circle','Regional soundscape and foley layer','On-screen piano','h2:Tap the instruments','Live pads — MPC-style sampler and vocal chop triggers','Vocal ad-libs and ululation pad','XY gesture pad and spectrum visualizer','Loop slicer and chopper — non-destructive slices on pads','Custom sample slots — your own sounds in the sequencer','Co-producer — groove variations and chord mood remixer','Glarry GDP-105 practice and chord coach','Live notation strip — note names, scale degrees and fingerings'],
+ make:['h2:Start from a groove','h2:Fusion blend','Sound packs','Step sequencer','Piano roll and step velocity lane','Polyrhythm lane lengths and per-step probability','Key, scale and chord progression','Groove feel — pocket, variations and bass movement','Sections A, B and Drop, with a one-bar fill','Playback controls','Effects — reverb, delay and filter','Automation lanes — recorded and drawn parameter curves','Synth engine — FM and subtractive synthesis on an AudioWorklet','String voices — Karplus-Strong plucked string synthesis','Spatial stage — 3D placement in the Mure dance circle','Regional soundscape and foley layer','On-screen piano','h2:Tap the instruments','Live pads — MPC-style sampler and vocal chop triggers','Vocal ad-libs and ululation pad','XY gesture pad and spectrum visualizer','Loop slicer and chopper — non-destructive slices on pads','Custom sample slots — your own sounds in the sequencer','Sample Pack Builder — your real instruments','Co-producer — groove variations and chord mood remixer','Glarry GDP-105 practice and chord coach','Live notation strip — note names, scale degrees and fingerings'],
  mix:['Mastering — EQ, compressor, limiter, loudness and stereo width','Pro audio — reference track, tuning calibration and spoken word bed'],
  arrange:['Song arrangement','Song lyrics','Proverb and song-theme generator'],
  record:['Vocal recording','Producer tag','Import audio','Audio converter — convert audio files to WAV','Hum to melody and beatbox to drum pattern capture'],
@@ -15288,6 +15345,267 @@ function renderHookLab(){
 var hBtn=$('hookLabBtn');if(hBtn)hBtn.addEventListener('click',renderHookLab);
 /* test hooks (harmless, used by verification) */
 window.__limitBatch={vaultKeys:vaultKeys,vaultExport:vaultExport,vaultImportData:vaultImportData,applyVocalPreset:applyVocalPreset,hookLines:hookLines,renderHookLab:renderHookLab};
+})();
+</script>
+<script>
+(function(){
+'use strict';
+var NOTES=[['C3',48],['D3',50],['E3',52],['F3',53],['G3',55],['A3',57],['B3',59],['C4',60],['D4',62],['E4',64],['G4',67],['C5',72]];
+var PRESETS=['Adungu','Endingidi','Akogo','Ndara','Agwara','Log Drum','Ankle Bells','Kudi Harp','Custom'];
+var KEYS=[['C4',60,0],['C#4',61,1],['D4',62,0],['D#4',63,1],['E4',64,0],['F4',65,0],['F#4',66,1],['G4',67,0],['G#4',68,1],['A4',69,0],['A#4',70,1],['B4',71,0],['C5',72,0]];
+var slots={}; /* key note|vel -> {note,midi,vel,dur,origDur,buffer,wavB64} */
+var actx=null, recorder=null, recStream=null, recChunks=[], recTarget=null, recTimer=null;
+function $(id){return document.getElementById(id);}
+function status(m){var el=$('spbStatus');if(el)el.textContent=m;}
+function ctx(){if(!actx){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;actx=new AC();}if(actx.state==='suspended')actx.resume();return actx;}
+/* ---- pure math (testable) ---- */
+function cleanChannels(channels){
+ var len=channels[0].length,peak=0,i,c;
+ for(c=0;c<channels.length;c++)for(i=0;i<len;i++){var a=Math.abs(channels[c][i]);if(a>peak)peak=a;}
+ if(!peak)return{channels:channels,start:0,end:len,peak:0,gain:1};
+ var thr=Math.max(0.004,peak*0.02),start=len,end=0;
+ for(c=0;c<channels.length;c++)for(i=0;i<len;i++){if(Math.abs(channels[c][i])>thr){if(i<start)start=i;if(i>end)end=i;}}
+ if(end<start){start=0;end=len-1;}
+ var gain=0.891/peak,out=[];
+ for(c=0;c<channels.length;c++){var seg=channels[c].slice(start,end+1),o=new Float32Array(seg.length);for(i=0;i<seg.length;i++)o[i]=Math.max(-1,Math.min(1,seg[i]*gain));out.push(o);}
+ return{channels:out,start:start,end:end+1,peak:peak,gain:gain};
+}
+function nearestSlot(slotList,targetMidi,velocity){
+ var want=velocity>=80?'hard':'soft',best=null,bestD=1e9,i,s,d;
+ for(i=0;i<slotList.length;i++){s=slotList[i];if(s.vel!==want)continue;d=Math.abs(s.midi-targetMidi);if(d<bestD){bestD=d;best=s;}}
+ if(!best)for(i=0;i<slotList.length;i++){s=slotList[i];d=Math.abs(s.midi-targetMidi);if(d<bestD){bestD=d;best=s;}}
+ return best;
+}
+function slotList(){return Object.keys(slots).map(function(k){return slots[k];});}
+function exportData(){
+ return{kind:'madi-sample-pack',version:1,instrument:($('spbName')?$('spbName').value.trim():'')||'Custom Instrument',
+  createdAt:new Date().toISOString(),
+  slots:slotList().map(function(s){return{note:s.note,midi:s.midi,vel:s.vel,dur:s.dur,wavB64:s.wavB64};})};
+}
+function validPack(d){return !!(d&&d.kind==='madi-sample-pack'&&Array.isArray(d.slots)&&d.slots.every(function(s){return s&&typeof s.note==='string'&&typeof s.midi==='number'&&(s.vel==='soft'||s.vel==='hard')&&typeof s.wavB64==='string'&&s.wavB64.length>40;}));}
+/* ---- WAV encode/decode helpers ---- */
+function encodeWavB64(channels,sampleRate){
+ var nCh=channels.length,len=channels[0].length,bytes=44+len*nCh*2,buf=new ArrayBuffer(bytes),v=new DataView(buf);
+ function wstr(o,s){for(var i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));}
+ wstr(0,'RIFF');v.setUint32(4,bytes-8,true);wstr(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);
+ v.setUint16(22,nCh,true);v.setUint32(24,sampleRate,true);v.setUint32(28,sampleRate*nCh*2,true);v.setUint16(32,nCh*2,true);v.setUint16(34,16,true);
+ wstr(36,'data');v.setUint32(40,len*nCh*2,true);
+ var off=44;for(var i=0;i<len;i++)for(var c=0;c<nCh;c++){var s=Math.max(-1,Math.min(1,channels[c][i]));v.setInt16(off,s<0?s*32768:s*32767,true);off+=2;}
+ var u8=new Uint8Array(buf),bin='';for(var j=0;j<u8.length;j+=8192)bin+=String.fromCharCode.apply(null,u8.subarray(j,j+8192));
+ return btoa(bin);
+}
+function b64ToArrayBuffer(b64){var bin=atob(b64),u8=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return u8.buffer;}
+/* ---- storage: IndexedDB, localStorage fallback ---- */
+var DB='madi-sample-builder-v1',LSKEY='madi-sample-packs-v1';
+function idb(fn){
+ return new Promise(function(resolve,reject){
+  if(!window.indexedDB){reject(new Error('no idb'));return;}
+  var req=indexedDB.open(DB,1);
+  req.onupgradeneeded=function(){req.result.createObjectStore('packs',{keyPath:'instrument'});};
+  req.onerror=function(){reject(req.error);};
+  req.onsuccess=function(){try{fn(req.result,resolve,reject);}catch(e){reject(e);}};
+ });
+}
+function storeSave(pack){
+ return idb(function(db,res,rej){var tx=db.transaction('packs','readwrite');tx.objectStore('packs').put(pack);tx.oncomplete=function(){res('IndexedDB');};tx.onerror=function(){rej(tx.error);};})
+ .catch(function(){
+  var arr=[];try{arr=JSON.parse(localStorage.getItem(LSKEY)||'[]');}catch(e){}
+  arr=arr.filter(function(p){return p.instrument!==pack.instrument;});arr.push(pack);
+  localStorage.setItem(LSKEY,JSON.stringify(arr));return 'localStorage (small packs only — export the file to be safe)';
+ });
+}
+function storeList(){
+ return idb(function(db,res,rej){var rq=db.transaction('packs').objectStore('packs').getAll();rq.onsuccess=function(){res(rq.result||[]);};rq.onerror=function(){rej(rq.error);};})
+ .catch(function(){try{return JSON.parse(localStorage.getItem(LSKEY)||'[]');}catch(e){return[];}});
+}
+function storeDelete(name){
+ return idb(function(db,res,rej){var tx=db.transaction('packs','readwrite');tx.objectStore('packs').delete(name);tx.oncomplete=function(){res();};tx.onerror=function(){rej(tx.error);};})
+ .catch(function(){var arr=[];try{arr=JSON.parse(localStorage.getItem(LSKEY)||'[]');}catch(e){}localStorage.setItem(LSKEY,JSON.stringify(arr.filter(function(p){return p.instrument!==name;})));});
+}
+/* ---- audio load / clean / play ---- */
+function loadArrayBuffer(ab,note,midi,vel){
+ var ac=ctx();if(!ac){status('WebAudio is not available in this browser — samples cannot be cleaned or played here.');return Promise.resolve();}
+ return ac.decodeAudioData(ab.slice(0)).then(function(buf){
+  var chans=[],c;for(c=0;c<buf.numberOfChannels;c++)chans.push(buf.getChannelData(c));
+  var clean=cleanChannels(chans);
+  var out=ac.createBuffer(clean.channels.length,clean.channels[0].length,buf.sampleRate);
+  for(c=0;c<clean.channels.length;c++)out.copyToChannel(clean.channels[c],c);
+  slots[note+'|'+vel]={note:note,midi:midi,vel:vel,dur:out.duration,origDur:buf.duration,buffer:out,wavB64:encodeWavB64(clean.channels,buf.sampleRate)};
+  renderGrid();
+  status(note+' '+vel+' cleaned: '+buf.duration.toFixed(2)+'s → '+out.duration.toFixed(2)+'s, level set to −1 dB. Play it on the test keyboard.');
+ }).catch(function(){status('That file could not be decoded as audio. Try a WAV or MP3 recording.');});
+}
+function playBuffer(buffer,rate,gainVal){
+ var ac=ctx();if(!ac||!buffer)return;
+ var src=ac.createBufferSource();src.buffer=buffer;src.playbackRate.value=rate||1;
+ var g=ac.createGain();g.gain.value=gainVal==null?0.9:gainVal;
+ src.connect(g);g.connect(ac.destination);src.start();
+}
+function playKey(targetMidi){
+ var list=slotList();
+ if(!list.length){status('Add a sample first — upload or record one note above, then the keyboard plays it.');return;}
+ var velocity=Number(($('spbVel')||{}).value||90);
+ var s=nearestSlot(list,targetMidi,velocity);
+ if(!s||!s.buffer){status('That sample is still loading — try again in a moment.');return;}
+ playBuffer(s.buffer,Math.pow(2,(targetMidi-s.midi)/12),0.25+0.75*(velocity/127));
+ status('Playing '+s.note+' ('+s.vel+') pitch-shifted to MIDI '+targetMidi+', velocity '+velocity+'.');
+}
+/* ---- recording ---- */
+function stopRecTracks(){if(recStream){recStream.getTracks().forEach(function(t){t.stop();});recStream=null;}}
+function recordSlot(note,midi,vel,btn){
+ if(recorder&&recorder.state==='recording'){recorder.stop();return;}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){
+  status('Microphone recording is not available in this browser — upload a recording file instead.');return;}
+ navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+  recStream=stream;recChunks=[];recTarget={note:note,midi:midi,vel:vel};
+  try{recorder=new MediaRecorder(stream);}catch(e){stopRecTracks();status('Recorder could not start on this device — upload a file instead.');return;}
+  recorder.ondataavailable=function(ev){if(ev.data&&ev.data.size)recChunks.push(ev.data);};
+  recorder.onstop=function(){
+   clearTimeout(recTimer);var t=recTarget;recorder=null;stopRecTracks();renderGrid();
+   var blob=new Blob(recChunks,{type:recChunks[0]?recChunks[0].type:'audio/webm'});
+   blob.arrayBuffer().then(function(ab){loadArrayBuffer(ab,t.note,t.midi,t.vel);});
+  };
+  recorder.start(250);
+  btn.textContent='⏹ Stop';
+  status('Recording '+note+' '+vel+' — play one note, let it ring. Auto-stops at 6 seconds.');
+  recTimer=setTimeout(function(){if(recorder&&recorder.state==='recording')recorder.stop();},6000);
+ }).catch(function(){status('Microphone permission was denied or no mic was found. Allow mic access, or upload a recording file instead.');});
+}
+/* ---- UI build ---- */
+function renderChips(){
+ var wrap=$('spbChips');if(!wrap)return;wrap.innerHTML='';
+ PRESETS.forEach(function(name){
+  var b=document.createElement('button');b.type='button';b.className='spb-chip';b.textContent=name;
+  b.setAttribute('aria-pressed',($('spbName').value===name)?'true':'false');
+  b.addEventListener('click',function(){
+   if(name!=='Custom')$('spbName').value=name;else{$('spbName').value='';$('spbName').focus();}
+   renderChips();status(name==='Custom'?'Name your instrument above, then record its notes.':name+' selected — record each note soft, then hard.');
+  });
+  wrap.appendChild(b);
+ });
+}
+function renderGrid(){
+ var grid=$('spbGrid');if(!grid)return;grid.innerHTML='';
+ NOTES.forEach(function(n){
+  var note=n[0],midi=n[1],card=document.createElement('div');
+  var filled=slots[note+'|soft']||slots[note+'|hard'];
+  card.className='spb-slot'+(filled?' filled':'');
+  var h=document.createElement('h3');h.textContent=note+' · MIDI '+midi;card.appendChild(h);
+  ['soft','hard'].forEach(function(vel){
+   var row=document.createElement('div');row.className='spb-layer';
+   var lab=document.createElement('b');lab.textContent=vel==='soft'?'Soft':'Hard';row.appendChild(lab);
+   var fileId='spbFile-'+note+'-'+vel;
+   var fl=document.createElement('label');fl.htmlFor=fileId;fl.textContent='⬆ Upload';
+   fl.setAttribute('aria-label','Upload '+vel+' sample for '+note);
+   var fi=document.createElement('input');fi.type='file';fi.id=fileId;fi.accept='audio/*';
+   fi.addEventListener('change',function(){
+    var f=fi.files&&fi.files[0];if(!f)return;
+    f.arrayBuffer().then(function(ab){loadArrayBuffer(ab,note,midi,vel);});
+   });
+   var rec=document.createElement('button');rec.type='button';rec.textContent='🎙 Record';
+   rec.setAttribute('aria-label','Record '+vel+' sample for '+note);
+   rec.addEventListener('click',function(){recordSlot(note,midi,vel,rec);});
+   row.appendChild(fl);row.appendChild(fi);row.appendChild(rec);
+   var s=slots[note+'|'+vel];
+   if(s){
+    var play=document.createElement('button');play.type='button';play.textContent='▶ Play';
+    play.setAttribute('aria-label','Play '+vel+' sample for '+note);
+    play.addEventListener('click',function(){playBuffer(s.buffer,1,0.9);});
+    var del=document.createElement('button');del.type='button';del.textContent='Delete';
+    del.setAttribute('aria-label','Delete '+vel+' sample for '+note);
+    del.addEventListener('click',function(){delete slots[note+'|'+vel];renderGrid();status(note+' '+vel+' sample deleted.');});
+    row.appendChild(play);row.appendChild(del);
+   }
+   card.appendChild(row);
+   var st=document.createElement('p');st.className='spb-slot-status';
+   st.textContent=s?('✓ '+vel+' · '+s.dur.toFixed(2)+'s cleaned (was '+s.origDur.toFixed(2)+'s)'):(vel+' empty');
+   card.appendChild(st);
+  });
+  grid.appendChild(card);
+ });
+}
+function renderKeys(){
+ var wrap=$('spbKeys');if(!wrap)return;wrap.innerHTML='';
+ KEYS.forEach(function(k){
+  var b=document.createElement('button');b.type='button';b.className='spb-key'+(k[2]?' black':'');b.textContent=k[0];
+  b.setAttribute('aria-label','Play sampled instrument at '+k[0]);
+  b.addEventListener('click',function(){playKey(k[1]);});
+  wrap.appendChild(b);
+ });
+}
+function renderSaved(){
+ var list=$('spbSavedList');if(!list)return;
+ storeList().then(function(packs){
+  list.innerHTML='';
+  if(!packs.length){var li=document.createElement('li');li.textContent='No saved packs yet — record notes, then Save pack on this device.';list.appendChild(li);return;}
+  packs.forEach(function(p){
+   var li=document.createElement('li');
+   li.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0';
+   var span=document.createElement('span');span.textContent=p.instrument+' · '+(p.slots?p.slots.length:0)+' samples';
+   var load=document.createElement('button');load.type='button';load.className='btn';load.textContent='Load';
+   load.style.minHeight='44px';load.setAttribute('aria-label','Load saved pack '+p.instrument);
+   load.addEventListener('click',function(){importData(p);});
+   var del=document.createElement('button');del.type='button';del.className='btn';del.textContent='Delete';
+   del.style.minHeight='44px';del.setAttribute('aria-label','Delete saved pack '+p.instrument);
+   del.addEventListener('click',function(){
+    if(!window.confirm('Delete saved pack "'+p.instrument+'" from this device?'))return;
+    storeDelete(p.instrument).then(function(){renderSaved();status('Saved pack deleted: '+p.instrument);});
+   });
+   li.appendChild(span);li.appendChild(load);li.appendChild(del);list.appendChild(li);
+  });
+ });
+}
+function importData(data){
+ if(!validPack(data)){status('That is not a valid .madi-sample.json pack.');return Promise.resolve(false);}
+ slots={};if($('spbName'))$('spbName').value=data.instrument||'Custom Instrument';
+ renderChips();
+ var chain=Promise.resolve();
+ data.slots.forEach(function(s){
+  chain=chain.then(function(){
+   var ac=ctx();if(!ac)return;
+   return ac.decodeAudioData(b64ToArrayBuffer(s.wavB64)).then(function(buf){
+    slots[s.note+'|'+s.vel]={note:s.note,midi:s.midi,vel:s.vel,dur:buf.duration,origDur:buf.duration,buffer:buf,wavB64:s.wavB64};
+   }).catch(function(){});
+  });
+ });
+ return chain.then(function(){
+  renderGrid();
+  status('Pack loaded: '+data.instrument+' · '+slotList().length+' samples. Play the test keyboard.');
+  return true;
+ });
+}
+/* ---- wire actions ---- */
+function init(){
+ if(!$('spbCard'))return;
+ renderChips();renderGrid();renderKeys();renderSaved();
+ var vel=$('spbVel');if(vel)vel.addEventListener('input',function(){$('spbVelOut').textContent=vel.value;});
+ $('spbExportBtn').addEventListener('click',function(){
+  var data=exportData();
+  if(!data.slots.length){status('Add at least one sample before exporting the pack.');return;}
+  var blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=data.instrument.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.madi-sample.json';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+  status('Pack exported: '+data.instrument+' · '+data.slots.length+' samples. Import it here on any device to play it.');
+ });
+ $('spbSaveBtn').addEventListener('click',function(){
+  var data=exportData();
+  if(!data.slots.length){status('Add at least one sample before saving the pack.');return;}
+  storeSave(data).then(function(where){renderSaved();status('Pack saved on this device ('+where+'): '+data.instrument+' · '+data.slots.length+' samples.');})
+  .catch(function(){status('Save failed — storage is full. Export the pack file instead.');});
+ });
+ $('spbImportBtn').addEventListener('click',function(){
+  var f=$('spbImportFile').files&&$('spbImportFile').files[0];
+  if(!f){status('Choose a .madi-sample.json file first.');return;}
+  f.text().then(function(t){
+   var data;try{data=JSON.parse(t);}catch(e){status('That file is not readable JSON.');return;}
+   importData(data);
+  });
+ });
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+window.__sampleBuilder={cleanChannels:cleanChannels,nearestSlot:nearestSlot,exportData:exportData,validPack:validPack,importData:importData,slots:function(){return slots;}};
 })();
 </script>
 </body>
