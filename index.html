@@ -3261,8 +3261,8 @@ state.vel={};
 function resetVel(){ state.vel={}; TRACKS.forEach(function(t){ var row=[]; for(var i=0;i<16;i++)row.push(1); state.vel[t.id]=row; }); }
 resetVel();
 function velOf(track,step){ var row=state.vel?state.vel[track]:null; var v=row?row[((step%16)+16)%16]:1; return (typeof v==='number'&&isFinite(v)&&v>0)?v:1; }
-function snapshotVel(){ var out={}; TRACKS.forEach(function(t){ var row=(state.vel&&state.vel[t.id])||[]; if(row.some(function(v){return v!==1;}))out[t.id]=row.slice(0,16); }); return out; }
-function applyVelSnapshot(vel){ resetVel(); if(!vel||typeof vel!=='object')return; TRACKS.forEach(function(t){ var row=vel[t.id]; if(Array.isArray(row)){ for(var i=0;i<16;i++){ var v=Number(row[i]); if(isFinite(v))state.vel[t.id][i]=Math.max(0.3,Math.min(1.6,v)); } } }); }
+function snapshotVel(){ var out={}; TRACKS.forEach(function(t){ var row=(state.vel&&state.vel[t.id])||[]; if(row.some(function(v){return v!==1;}))out[t.id]=row.slice(0,16); }); ['samplepack','user1','user2','user3'].forEach(function(id){ var row=(state.vel&&state.vel[id])||[]; if(row.some(function(v){return v!==1;}))out[id]=row.slice(0,16); }); return out; }
+function applyVelSnapshot(vel){ resetVel(); if(!vel||typeof vel!=='object')return; TRACKS.forEach(function(t){ var row=vel[t.id]; if(Array.isArray(row)){ for(var i=0;i<16;i++){ var v=Number(row[i]); if(isFinite(v))state.vel[t.id][i]=Math.max(0.3,Math.min(1.6,v)); } } }); ['samplepack','user1','user2','user3'].forEach(function(id){ var row=vel[id]; if(Array.isArray(row)){ if(!state.vel[id])state.vel[id]=new Array(16).fill(1); for(var i=0;i<16;i++){ var v=Number(row[i]); if(isFinite(v))state.vel[id][i]=Math.max(0.3,Math.min(1.6,v)); } } }); }
 /* ---------- Sound packs ----------
    A pack re-voices the whole kit at once. pk() hands every voice in
    playTrack and in the backup renderer a set of multipliers — pitch,
@@ -3579,10 +3579,50 @@ function applyJsMaster(mix,sr,noReverb){
  }
 }
 TRACKS.forEach(function(t){state.muted[t.id]=false;});
+/* User rows (Sample Pack + Custom 1-3) are the producer's own
+   instruments: a groove load must never wipe their steps. Snapshot
+   them before any pattern reset and put them back after; if the
+   Sample Pack row is empty but a pack is active (or was last used,
+   so it is restoring), seed it from the new groove's Adungu row so
+   the pack plays immediately. */
+var USER_ROW_IDS=['samplepack','user1','user2','user3'];
+function userRowSnapshot(){
+ var rows={},vel={};
+ USER_ROW_IDS.forEach(function(id){
+  var row=state.pattern?state.pattern[id]:null;
+  if(Array.isArray(row)&&row.some(function(v){return !!v;}))rows[id]=row.slice(0,16);
+  var vrow=state.vel?state.vel[id]:null;
+  if(Array.isArray(vrow)&&vrow.some(function(v){return v!==1;}))vel[id]=vrow.slice(0,16);
+ });
+ return {rows:rows,vel:vel};
+}
+function samplePackWantedName(){
+ if(typeof samplePackActive!=='undefined'&&samplePackActive&&samplePackActive.name)return samplePackActive.name;
+ try{var cfg=JSON.parse(localStorage.getItem('madi-samplepack-bridge-v1')||'{}');return cfg.name||null;}catch(e){return null;}
+}
+function seedSamplePackRow(){
+ var name=samplePackWantedName();
+ if(!name)return;
+ if(typeof ensureSamplePackTrack==='function'){ensureSamplePackTrack(name);return;}
+ if(!state.pattern.samplepack)state.pattern.samplepack=new Array(16).fill(0);
+ if(state.pattern.samplepack.every(function(v){return !v;})&&state.pattern.adungu)state.pattern.samplepack=state.pattern.adungu.slice();
+}
+function userRowRestore(snap,onlyIfEmpty,seed){
+ if(!snap)return;
+ USER_ROW_IDS.forEach(function(id){
+  var cur=state.pattern[id];
+  var curEmpty=!Array.isArray(cur)||cur.every(function(v){return !v;});
+  if(snap.rows[id]&&(!onlyIfEmpty||curEmpty))state.pattern[id]=snap.rows[id].slice(0,16);
+  if(snap.vel[id]&&state.vel)state.vel[id]=snap.vel[id].slice(0,16);
+ });
+ if(seed)seedSamplePackRow();
+}
 function loadPreset(p){
+ var keepUser=userRowSnapshot();
  state.preset=p; state.pattern={};
  TRACKS.forEach(function(t){state.pattern[t.id]=p.pat[t.id]?p.pat[t.id].slice():new Array(16).fill(0);});
  resetVel();
+ userRowRestore(keepUser,false,true);
  if(typeof clearAllRoll==='function')clearAllRoll();
  state.mel=p.mel.slice(); state.bassN=p.bassN.slice(); state.bpm=p.bpm;
  document.getElementById('bpm').value=p.bpm; document.getElementById('bpmOut').textContent=p.bpm+' BPM';
@@ -5606,6 +5646,7 @@ document.getElementById('generateBtn').addEventListener('click',function(){
  state.bassN=Array.from({length:16},function(_,i){return progSemis()[Math.floor(i/4)]+[0,0,0,7,12][Math.floor(Math.random()*5)];});
  state.bassAuthored=state.bassN.slice(); if(state.bassCounter)state.bassN=counterBassFrom(state.bassAuthored);
  if(typeof clearAllRoll==='function')clearAllRoll();
+ seedSamplePackRow();
  renderSeq(); toast('New beat generated — press Play and tweak it');
 });
 /* Export WAV */
@@ -7317,7 +7358,9 @@ function setSavedBeats(arr){
  try{localStorage.setItem(SAVED_KEY,JSON.stringify(arr)); return true;}catch(e){return false;}
 }
 function clonePattern(pat){
- var out={}; TRACKS.forEach(function(t){ out[t.id]=(pat&&pat[t.id]?pat[t.id].slice():new Array(16).fill(0)); }); return out;
+ var out={}; TRACKS.forEach(function(t){ out[t.id]=(pat&&pat[t.id]?pat[t.id].slice():new Array(16).fill(0)); });
+ if(pat)Object.keys(pat).forEach(function(id){ if(!out[id]&&Array.isArray(pat[id]))out[id]=pat[id].slice(0,16); });
+ return out;
 }
 function keyLabel(val){
  var sel=document.getElementById('keySel');
@@ -7374,7 +7417,9 @@ function applyBeatData(beat){
  var preset=null;
  for(var j=0;j<PRESETS.length;j++){ if(PRESETS[j].id===beat.presetId){preset=PRESETS[j];break;} }
  if(preset){ state.preset=preset; }
+ var keepUser=userRowSnapshot();
  state.pattern=clonePattern(beat.pattern);
+ userRowRestore(keepUser,true,false);
  state.mel=Array.isArray(beat.mel)?beat.mel.slice():(preset?preset.mel.slice():state.mel);
  state.bassN=Array.isArray(beat.bassN)?beat.bassN.slice():(preset?preset.bassN.slice():state.bassN);
  if(beat.muted&&typeof beat.muted==='object'){ TRACKS.forEach(function(t){ state.muted[t.id]=!!beat.muted[t.id]; }); }
@@ -7416,6 +7461,7 @@ function applyBeatData(beat){
  if(typeof beat.bassCounter==='boolean'){ state.bassCounter=beat.bassCounter; if(state.bassCounter)state.bassN=counterBassFrom(state.bassAuthored); }
  updateFeelUI();
  applyVelSnapshot(beat.vel);
+ userRowRestore(keepUser,true,false); /* keep user-row accents the beat does not carry */
  if(typeof applyRollSnapshot==='function')applyRollSnapshot(beat.roll);
  if(typeof applyScapeSnapshot==='function')applyScapeSnapshot(beat.scape);
  if(typeof applyMpcAssign==='function')applyMpcAssign(beat.mpc);
@@ -8473,7 +8519,7 @@ function sanitizeVary(v){
 function snapshotVary(){ var v=state.vary||varyDefault();
  return {on:!!v.on,amount:v.amount,seed:v.seed,evolve:v.evolve!==false,hook:v.hook!==false,hookVoice:v.hookVoice,intro:v.intro,patB:v.patB||null,patC:v.patC||null}; }
 function applyVarySnapshot(v){ state.vary=sanitizeVary(v); if(typeof updateVaryUI==='function')updateVaryUI(); }
-function varyClonePat(pat){ var out={}; TRACKS.forEach(function(t){ out[t.id]=(pat&&pat[t.id]?pat[t.id].slice():new Array(16).fill(0)); }); return out; }
+function varyClonePat(pat){ var out={}; TRACKS.forEach(function(t){ out[t.id]=(pat&&pat[t.id]?pat[t.id].slice():new Array(16).fill(0)); }); if(pat)Object.keys(pat).forEach(function(id){ if(!out[id]&&Array.isArray(pat[id]))out[id]=pat[id].slice(0,16); }); return out; }
 function varyRowHas(pat,id){ return !!(pat[id]&&pat[id].some(function(x){return !!x;})); }
 function varySet(pat,id,steps,on){ if(!pat[id])pat[id]=new Array(16).fill(0); steps.forEach(function(s){ pat[id][s]=on?1:0; }); }
 function varyGenerated(variant){
@@ -15657,6 +15703,7 @@ var NOTES=[['C3',48],['D3',50],['E3',52],['F3',53],['G3',55],['A3',57],['B3',59]
 var PRESETS=['Adungu','Endingidi','Akogo','Ndara','Agwara','Log Drum','Ankle Bells','Kudi Harp','Custom'];
 var KEYS=[['C4',60,0],['C#4',61,1],['D4',62,0],['D#4',63,1],['E4',64,0],['F4',65,0],['F#4',66,1],['G4',67,0],['G#4',68,1],['A4',69,0],['A#4',70,1],['B4',71,0],['C5',72,0]];
 var slots={}; /* key note|vel -> {note,midi,vel,dur,origDur,buffer,wavB64} */
+var builderTouched=false;
 var actx=null, recorder=null, recStream=null, recChunks=[], recTarget=null, recTimer=null;
 function $(id){return document.getElementById(id);}
 function status(m){var el=$('spbStatus');if(el)el.textContent=m;}
@@ -15727,6 +15774,7 @@ function storeDelete(name){
 }
 /* ---- audio load / clean / play ---- */
 function loadArrayBuffer(ab,note,midi,vel){
+ builderTouched=true;
  var ac=ctx();if(!ac){status('WebAudio is not available in this browser — samples cannot be cleaned or played here.');return Promise.resolve();}
  return ac.decodeAudioData(ab.slice(0)).then(function(buf){
   var chans=[],c;for(c=0;c<buf.numberOfChannels;c++)chans.push(buf.getChannelData(c));
@@ -15857,6 +15905,7 @@ function renderSaved(){
    var use=document.createElement('button');use.type='button';use.className='btn btn-primary';use.textContent='🎻 Use in my beat';
    use.style.minHeight='44px';use.setAttribute('aria-label','Use saved pack '+p.instrument+' in my beat');
    use.addEventListener('click',function(){
+    importData(p,true);
     var ms=window.MadiStudio&&window.MadiStudio.samplePack;
     if(ms&&ms.use(p))status(p.instrument+' is in your beat — Sample Pack row in the sequencer, press Play. Piano and patterns play it too.');
     else status('Could not put '+p.instrument+' in the beat — load it and check its samples.');
@@ -15865,7 +15914,7 @@ function renderSaved(){
   });
  });
 }
-function importData(data){
+function importData(data,quiet){
  if(!validPack(data)){status('That is not a valid .madi-sample.json pack.');return Promise.resolve(false);}
  slots={};if($('spbName'))$('spbName').value=data.instrument||'Custom Instrument';
  renderChips();
@@ -15880,14 +15929,31 @@ function importData(data){
  });
  return chain.then(function(){
   renderGrid();
-  status('Pack loaded: '+data.instrument+' · '+slotList().length+' samples. Play the test keyboard.');
+  if(!quiet)status('Pack loaded: '+data.instrument+' · '+slotList().length+' samples. Play the test keyboard.');
   return true;
  });
+}
+/* On reload the bridge restores the active pack into the beat;
+   load that same pack back into the builder slots too, so the
+   filled soft/hard states are visible (unless the user has
+   already started recording/uploading something new). */
+function restoreActivePackIntoBuilder(){
+ var name=null;
+ try{var cfg=JSON.parse(localStorage.getItem('madi-samplepack-bridge-v1')||'{}');name=cfg.name||null;}catch(e){}
+ if(!name)return;
+ storeList().then(function(packs){
+  if(builderTouched||slotList().length)return;
+  var pack=null;(packs||[]).forEach(function(p){if(p.instrument===name)pack=p;});
+  if(!pack)return;
+  importData(pack,true).then(function(ok){
+   if(ok)status('Restored your active pack: '+name+' · '+slotList().length+' samples in the builder and in your beat.');
+  });
+ }).catch(function(){});
 }
 /* ---- wire actions ---- */
 function init(){
  if(!$('spbCard'))return;
- renderChips();renderGrid();renderKeys();renderSaved();
+ renderChips();renderGrid();renderKeys();renderSaved();restoreActivePackIntoBuilder();
  var vel=$('spbVel');if(vel)vel.addEventListener('input',function(){$('spbVelOut').textContent=vel.value;});
  $('spbExportBtn').addEventListener('click',function(){
   var data=exportData();
@@ -16012,7 +16078,9 @@ function playPattern(p,loop){
  if(loop){loopingId=p.id;var lb=document.querySelector('[data-mfp-loop="'+p.id+'"]');if(lb){lb.setAttribute('aria-pressed','true');lb.textContent='↻ Looping…';}}
  var token=++playToken;
  var chips=chipsFor(p);
- status((loop?'Looping ':'Playing ')+p.name+' at '+tempo()+' BPM through your piano instrument. Tap Stop to end.');
+ var sp=window.MadiStudio&&window.MadiStudio.samplePack;
+ var spActive=(sp&&sp.pianoOn()&&sp.active())?sp.active():null;
+ status((loop?'Looping ':'Playing ')+p.name+' at '+tempo()+' BPM through '+(spActive?('your sample pack ('+spActive.name+')'):'your piano instrument')+'. Tap Stop to end.');
  function runEvent(i){
   if(token!==playToken)return;
   if(i>=p.events.length){
