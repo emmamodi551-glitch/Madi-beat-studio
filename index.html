@@ -1903,6 +1903,14 @@ section.card{content-visibility:auto;contain-intrinsic-size:auto 700px}
     <div class="spb-actions">
       <button type="button" class="btn" id="spbImportBtn">Import pack</button>
     </div>
+    <h3 style="margin:20px 0 4px">In my beat — use this pack as an instrument</h3>
+    <p class="sub" style="margin:0">Tap <strong>Use in my beat</strong> and your pack gets its own <strong>Sample Pack</strong> row in the sequencer. It plays the groove melody in your key and scale — nearest recorded note pitch-shifted, soft steps play the Soft layer, normal and hard steps play Hard. Mute it, change its steps and accents like any instrument. WAV/MP3 exports and its stem include the row. The on-screen piano and Madi Fusion Piano Patterns can play through the pack too.</p>
+    <p class="fx-status" id="spbActivePack" role="status" aria-live="polite" style="margin-top:10px">No sample pack in your beat yet.</p>
+    <div class="spb-actions">
+      <button type="button" class="btn btn-primary" id="spbUseBtn">🎻 Use current pack in my beat</button>
+      <button type="button" class="btn" id="spbRemoveBtn">Remove from beat</button>
+    </div>
+    <label style="display:flex;gap:10px;align-items:center;min-height:44px;font-weight:700;margin-top:8px"><input type="checkbox" id="spbPianoToggle" checked style="width:24px;height:24px" /> Piano plays sample pack (on-screen piano + piano patterns)</label>
     <h3 style="margin:20px 0 4px">Saved packs on this device</h3>
     <ul id="spbSavedList" style="list-style:none;padding:0;margin:8px 0"></ul>
     <p class="fx-status" id="spbStatus" role="status" aria-live="polite" style="margin-top:12px">Pick an instrument, then upload or record your first note — C3 is a good start.</p>
@@ -3696,7 +3704,9 @@ var TOOL_JUMPS={
  patterns:{tab:'make',label:'Madi Fusion Piano Patterns'},
  fusion:{tab:'make',label:'Madi Fusion Piano Patterns'},
  bounce:{tab:'make',label:'Madi Fusion Piano Patterns'},
- akogo:{tab:'make',label:'Madi Fusion Piano Patterns'}
+ akogo:{tab:'make',label:'Madi Fusion Piano Patterns'},
+ bridge:{tab:'make',label:'Sample Pack Builder — your real instruments'},
+ pack:{tab:'make',label:'Sample Pack Builder — your real instruments'}
 };
 function jumpToTool(word){
  var jump=TOOL_JUMPS[word]; if(!jump)return false;
@@ -4792,6 +4802,9 @@ function playTrack(ctx,dest,t,track,step,vel){
  if(track==='brass'){var brg=Math.floor((step%16)/4);var brbase=rootMidi()+12+progSemis()[brg];[0,4,7].forEach(function(iv){var brf=midiFreq(brbase+iv)*P.fMul;tone(ctx,out,t,'sawtooth',brf,null,0.38*P.decMul,0.13*P.peakMul);});}
  if(track==='organ'){var og3=Math.floor((step%16)/4);var obase=rootMidi()+progSemis()[og3];[0,4,7].forEach(function(iv){var orf=midiFreq(obase+iv)*P.fMul;tone(ctx,out,t,'sine',orf,null,0.9*P.decMul,0.15*P.peakMul);tone(ctx,out,t,'sine',orf*2,null,0.9*P.decMul,0.06*P.peakMul);});}
  if(track==='amapiano'){var amf=midiFreq(rootMidi()-12+(state.bassN[step%16]||0))*P.fMul;tone(ctx,out,t,'sine',amf*1.5,amf,0.4*P.decMul,0.6*P.peakMul);tone(ctx,out,t,'triangle',amf*2,null,0.15*P.decMul,0.12*P.peakMul);}
+ if(track==='samplepack' && typeof playSamplePackTrack==='function'){
+   playSamplePackTrack(ctx,out,t,step,vel);
+ }
  if(track.indexOf('user')===0 && typeof playUserSampleAt==='function'){
    /* User Custom slots: the producer's own recorded one-shot,
       retriggered on every lit step at the step's velocity. */
@@ -5847,6 +5860,7 @@ function jsRenderPlan(segments,noTag,vocalMix){
   if(track==='brass'){var brb=rootMidi()+12+progSemis()[Math.floor((step%16)/4)];[0,4,7].forEach(function(iv){addTone(t,'sawtooth',midiFreq(brb+iv)*P.fMul,null,0.38*P.decMul,0.13*P.peakMul);});}
   if(track==='organ'){var ob2=rootMidi()+progSemis()[Math.floor((step%16)/4)];[0,4,7].forEach(function(iv){addTone(t,'sine',midiFreq(ob2+iv)*P.fMul,null,0.9*P.decMul,0.15*P.peakMul);});}
   if(track==='amapiano'){var amf2=midiFreq(rootMidi()-12+(sg.bassN[step%16]||0))*P.fMul;addTone(t,'sine',amf2*1.5,amf2,0.4*P.decMul,0.6*P.peakMul);}
+  if(track==='samplepack' && typeof mixSamplePackJs==='function'){ mixSamplePackJs(mix,sr,t,step,sg,(vel!=null&&isFinite(vel)&&vel>0)?vel:1); }
   if(track.indexOf('user')===0){ mixUserSampleJs(mix,sr,t,track,(vel!=null&&isFinite(vel)&&vel>0)?vel:1); }
  }
  /* Producer tag at the very start, before the beat drops */
@@ -6398,6 +6412,7 @@ function playPianoNote(deg){
  var t=audioCtx.currentTime+0.01;
  var f=pianoFreq(deg);
  var P=pk(pianoInst);
+ if(typeof samplePackPianoPlay==='function' && samplePackPianoPlay(rootMidi()+pianoOctave()+scaleSemi(deg),1)){ if(pianoRec)recordPianoNote(deg); return; }
  if(pianoInst==='piano'){
   /* The on-screen piano, sounding like one at last. */
   pianoPlay(audioCtx,filterNode,t,f,0.85,pianoGate(P),0.5*P.peakMul);
@@ -6457,6 +6472,7 @@ function playPianoMidi(midi){
  var t=audioCtx.currentTime+0.01;
  var f=midiFreq(midi);
  var P=pk(pianoInst);
+ if(typeof samplePackPianoPlay==='function' && samplePackPianoPlay(midi,1))return true;
  if(pianoInst==='piano'){
   pianoPlay(audioCtx,filterNode,t,f,0.85,pianoGate(P),0.5*P.peakMul);
  }else if(pianoInst==='bass808'){
@@ -7412,6 +7428,7 @@ function applyBeatData(beat){
  if(typeof applyVarySnapshot==='function')applyVarySnapshot(beat.vary);
  if(Array.isArray(beat.arrangement)&&beat.arrangement.length){ arrangement=sanitizeArrangement(beat.arrangement); renderArrangement(); }
  if(typeof beat.lyrics==='string'){ var lpEl=document.getElementById('lyricsPad'); if(lpEl){ lpEl.value=beat.lyrics; if(typeof updateLyricsCount==='function')updateLyricsCount(); var lsEl=document.getElementById('lyricsStatus'); if(lsEl)lsEl.textContent='Lyrics loaded with this beat — edit them here, then Save Beat to keep your changes with it.'; } }
+ if(typeof applySamplePackSnapshot==='function')applySamplePackSnapshot(beat);
  updateTheoryUI();
  var beatNameEl=document.getElementById('beatName'); if(beatNameEl)beatNameEl.value=beat.name||'';
  var saveNameEl=document.getElementById('saveBeatName'); if(saveNameEl)saveNameEl.value=beat.name||'';
@@ -7481,6 +7498,7 @@ function snapshotBeat(name){
   auto:(typeof snapshotAuto==='function')?snapshotAuto():null,
   spoken:(typeof spokenState!=='undefined')?{on:!!spokenState.on,amt:spokenState.amount}:null,
   vary:(typeof snapshotVary==='function')?snapshotVary():null,
+  samplePack:(typeof samplePackSnapshot==='function')?samplePackSnapshot():null,
   arrangement:serializeArrangement(),
   lyrics:(function(){ var el=document.getElementById('lyricsPad'); return el?el.value:''; })()
  };
@@ -11242,6 +11260,199 @@ if(userLoadBtn)userLoadBtn.addEventListener('click',function(){
  }).catch(function(){ toast('Could not save — storage unavailable in this browser'); });
 });
 loadUserSamples();
+
+/* ---------- Sample Pack bridge: builder packs inside the beat ----------
+   A saved/current Sample Pack Builder pack becomes a real melodic
+   sequencer row ("Sample Pack"): live playTrack, the offline
+   WebAudio export (same playTrack), the JS backup renderer
+   (mixSamplePackJs, PCM pitch-shift by resampling), stems
+   (onlyTrack renders the same row) and the on-screen piano /
+   piano patterns all read the one active pack. Pack audio stays
+   on this device in the builder's IndexedDB; only the pack name
+   + piano toggle persist here and travel in saved beats. */
+var SAMPLEPACK_BRIDGE_KEY='madi-samplepack-bridge-v1';
+var samplePackActive=null; /* {name,slots:[{note,midi,vel,channels,sr}]} */
+var samplePackPiano=true;
+try{var _spbRaw=localStorage.getItem(SAMPLEPACK_BRIDGE_KEY);if(_spbRaw){var _spbCfg=JSON.parse(_spbRaw);if(typeof _spbCfg.piano==='boolean')samplePackPiano=_spbCfg.piano;}}catch(e){}
+function samplePackPersist(name){
+ try{
+  if(name)localStorage.setItem(SAMPLEPACK_BRIDGE_KEY,JSON.stringify({name:name,piano:samplePackPiano}));
+  else localStorage.setItem(SAMPLEPACK_BRIDGE_KEY,JSON.stringify({piano:samplePackPiano}));
+ }catch(e){}
+}
+function samplePackParseWavB64(b64){
+ try{
+  var bin=atob(b64),u8=new Uint8Array(bin.length),i;
+  for(i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+  var v=new DataView(u8.buffer);
+  function tag(o){return String.fromCharCode(u8[o],u8[o+1],u8[o+2],u8[o+3]);}
+  if(tag(0)!=='RIFF'||tag(8)!=='WAVE')return null;
+  var off=12,nCh=1,sr=44100,bits=16,dataOff=-1,dataLen=0;
+  while(off+8<=u8.length){
+   var id=tag(off),sz=v.getUint32(off+4,true);
+   if(id==='fmt '){nCh=v.getUint16(off+10,true);sr=v.getUint32(off+12,true);bits=v.getUint16(off+22,true);}
+   if(id==='data'){dataOff=off+8;dataLen=Math.min(sz,u8.length-dataOff);break;}
+   off+=8+sz+(sz%2);
+  }
+  if(dataOff<0||bits!==16||nCh<1)return null;
+  var frames=Math.floor(dataLen/(2*nCh)),channels=[],c;
+  for(c=0;c<nCh;c++)channels.push(new Float32Array(frames));
+  for(i=0;i<frames;i++)for(c=0;c<nCh;c++){var x=v.getInt16(dataOff+(i*nCh+c)*2,true);channels[c][i]=x<0?x/32768:x/32767;}
+  return{channels:channels,sr:sr};
+ }catch(e){return null;}
+}
+function samplePackNearest(slots,targetMidi,velScale){
+ var midiVel=velScale<=0.8?64:(velScale>1.2?127:100);
+ var want=midiVel>=80?'hard':'soft',best=null,bestD=1e9,i,s,d;
+ for(i=0;i<slots.length;i++){s=slots[i];if(s.vel!==want)continue;d=Math.abs(s.midi-targetMidi);if(d<bestD){bestD=d;best=s;}}
+ if(!best)for(i=0;i<slots.length;i++){s=slots[i];d=Math.abs(s.midi-targetMidi);if(d<bestD){bestD=d;best=s;}}
+ return best;
+}
+function ensureSamplePackTrack(name){
+ var found=null;TRACKS.forEach(function(t){if(t.id==='samplepack')found=t;});
+ if(!found){
+  found={id:'samplepack',name:'Sample Pack',short:'Samples',color:'#d99a2b',hex:'#d99a2b',desc:'Your sampled real instrument',melodic:true,samplePack:true};
+  TRACKS.push(found);
+ }
+ found.name=name?('Sample Pack — '+name):'Sample Pack';
+ if(!state.pattern.samplepack)state.pattern.samplepack=new Array(16).fill(0);
+ if(state.pattern.samplepack.every(function(v){return !v;})&&state.pattern.adungu)state.pattern.samplepack=state.pattern.adungu.slice();
+ if(state.muted.samplepack==null)state.muted.samplepack=false;
+ if(!state.vel.samplepack){state.vel.samplepack=[];for(var i=0;i<16;i++)state.vel.samplepack.push(1);}
+ return found;
+}
+function samplePackStatus(msg){
+ var el=document.getElementById('spbActivePack');
+ if(el)el.textContent=msg||(samplePackActive?('In your beat now: '+samplePackActive.name+' · '+samplePackActive.slots.length+' samples · Sample Pack row in the sequencer.'):'No sample pack in your beat yet.');
+ var tg=document.getElementById('spbPianoToggle');if(tg)tg.checked=!!samplePackPiano;
+}
+function useSamplePack(pack,quiet){
+ if(!pack||pack.kind!=='madi-sample-pack'||!Array.isArray(pack.slots)||!pack.slots.length)return false;
+ var slots=[];
+ pack.slots.forEach(function(s){
+  var pcm=samplePackParseWavB64(s.wavB64);
+  if(pcm)slots.push({note:s.note,midi:s.midi,vel:s.vel,channels:pcm.channels,sr:pcm.sr,buffers:(typeof WeakMap!=='undefined')?new WeakMap():null});
+ });
+ if(!slots.length){samplePackStatus('That pack could not be read as WAV samples — re-export it from the builder.');return false;}
+ samplePackActive={name:pack.instrument||'Custom Instrument',slots:slots};
+ ensureSamplePackTrack(samplePackActive.name);
+ samplePackPersist(samplePackActive.name);
+ samplePackStatus();
+ if(typeof renderSeq==='function')renderSeq();
+ if(typeof renderMpcPads==='function')renderMpcPads();
+ if(!quiet)toast(samplePackActive.name+' is in your beat — Sample Pack row, press Play');
+ return true;
+}
+function removeSamplePack(quiet){
+ samplePackActive=null;
+ samplePackPersist(null);
+ samplePackStatus('Sample pack removed from your beat. The Sample Pack row and its steps stay, silent, until you use a pack again. Piano is back to its normal voice.');
+ if(!quiet)toast('Sample pack removed from beat');
+}
+function samplePackBufferFor(ctx,slot){
+ if(slot.buffers&&slot.buffers.has(ctx))return slot.buffers.get(ctx);
+ var buf=ctx.createBuffer(slot.channels.length,slot.channels[0].length,slot.sr);
+ for(var c=0;c<slot.channels.length;c++)buf.copyToChannel(slot.channels[c],c);
+ if(slot.buffers)slot.buffers.set(ctx,buf);
+ return buf;
+}
+function playSamplePackMidi(ctx,dest,t,targetMidi,velScale){
+ if(!samplePackActive||!ctx)return false;
+ var v=(velScale!=null&&isFinite(velScale)&&velScale>0)?velScale:1;
+ var slot=samplePackNearest(samplePackActive.slots,targetMidi,v);
+ if(!slot)return false;
+ var src=ctx.createBufferSource();src.buffer=samplePackBufferFor(ctx,slot);
+ src.playbackRate.value=Math.pow(2,(targetMidi-slot.midi)/12);
+ var g=ctx.createGain();g.gain.value=0.85*Math.max(0.1,Math.min(1.4,v));
+ src.connect(g);g.connect(dest);src.start(t);
+ return true;
+}
+function playSamplePackTrack(ctx,dest,t,step,vel){
+ if(!samplePackActive)return;
+ var deg=rollDegFor('samplepack',step,state.mel[step%16]||0);
+ playSamplePackMidi(ctx,dest,t,rootMidi()+12+scaleSemi(deg),(vel!=null&&isFinite(vel)&&vel>0)?vel:1);
+}
+function samplePackPianoPlay(midi,velScale){
+ if(!samplePackActive||!samplePackPiano)return false;
+ ensureCtx();if(!audioCtx||!filterNode)return false;
+ return playSamplePackMidi(audioCtx,filterNode,audioCtx.currentTime+0.01,midi,velScale||1);
+}
+function mixSamplePackPcm(mix,sr,t,slot,targetMidi,gain){
+ var rate=Math.pow(2,(targetMidi-slot.midi)/12);
+ var step=rate*(slot.sr/sr),len=slot.channels[0].length;
+ var outLen=Math.floor(len/step),start=Math.floor(t*sr),nCh=slot.channels.length;
+ for(var i=0;i<outLen;i++){
+  var idx=start+i;if(idx<0||idx>=mix.length)continue;
+  var pos=i*step,i0=Math.floor(pos),frac=pos-i0,i1=Math.min(len-1,i0+1),sum=0;
+  for(var c=0;c<nCh;c++)sum+=slot.channels[c][i0]*(1-frac)+slot.channels[c][i1]*frac;
+  mix[idx]+=(sum/nCh)*gain;
+ }
+ return outLen;
+}
+function mixSamplePackJs(mix,sr,t,step,sg,vel){
+ if(!samplePackActive)return;
+ var deg=rollDegFor('samplepack',step,(sg&&sg.mel?sg.mel[step%16]:state.mel[step%16])||0,sg);
+ var target=rootMidi()+12+scaleSemi(deg);
+ var v=(vel!=null&&isFinite(vel)&&vel>0)?vel:1;
+ var slot=samplePackNearest(samplePackActive.slots,target,v);
+ if(slot)mixSamplePackPcm(mix,sr,t,slot,target,0.85*Math.max(0.1,Math.min(1.4,v)));
+}
+function samplePackSnapshot(){
+ return samplePackActive?{name:samplePackActive.name,piano:!!samplePackPiano}:null;
+}
+function restoreSamplePackByName(name,warnMissing){
+ if(!name)return Promise.resolve(false);
+ function fromList(packs){
+  var pack=null;(packs||[]).forEach(function(p){if(p.instrument===name)pack=p;});
+  if(pack)return useSamplePack(pack,true);
+  if(warnMissing){
+   samplePackStatus('This beat uses the "'+name+'" sample pack, but that pack is not saved on this device. The beat still plays — import or save the pack, then tap Use in my beat.');
+   toast('Sample pack "'+name+'" not on this device — beat still plays');
+  }
+  return false;
+ }
+ if(window.indexedDB){
+  return new Promise(function(resolve){
+   var req=indexedDB.open('madi-sample-builder-v1',1);
+   req.onupgradeneeded=function(){if(!req.result.objectStoreNames.contains('packs'))req.result.createObjectStore('packs',{keyPath:'instrument'});};
+   req.onerror=function(){resolve(fromList([]));};
+   req.onsuccess=function(){
+    try{
+     var rq=req.result.transaction('packs').objectStore('packs').getAll();
+     rq.onsuccess=function(){resolve(fromList(rq.result||[]));};
+     rq.onerror=function(){resolve(fromList([]));};
+    }catch(e){resolve(fromList([]));}
+   };
+  });
+ }
+ try{return Promise.resolve(fromList(JSON.parse(localStorage.getItem('madi-sample-packs-v1')||'[]')));}catch(e){return Promise.resolve(fromList([]));}
+}
+function applySamplePackSnapshot(beat){
+ if(!beat||beat.samplePack===undefined)return;
+ if(beat.pattern&&beat.pattern.samplepack)ensureSamplePackTrack(beat.samplePack?beat.samplePack.name:null);
+ if(beat.samplePack&&beat.samplePack.name){
+  if(typeof beat.samplePack.piano==='boolean')samplePackPiano=beat.samplePack.piano;
+  if(samplePackActive&&samplePackActive.name===beat.samplePack.name){samplePackStatus();return;}
+  restoreSamplePackByName(beat.samplePack.name,true);
+ }else if(beat.samplePack===null&&samplePackActive){
+  removeSamplePack(true);
+ }
+}
+if(window.MadiStudio)window.MadiStudio.samplePack={
+ use:function(pack){return useSamplePack(pack,false);},
+ remove:function(){removeSamplePack(false);},
+ active:function(){return samplePackActive?{name:samplePackActive.name,count:samplePackActive.slots.length}:null;},
+ setPiano:function(on){samplePackPiano=!!on;samplePackPersist(samplePackActive?samplePackActive.name:null);samplePackStatus();},
+ pianoOn:function(){return !!samplePackPiano;}
+};
+window.__sampleBridge={nearest:samplePackNearest,parseWav:samplePackParseWavB64,mixPcm:mixSamplePackPcm,use:useSamplePack,remove:removeSamplePack,active:function(){return samplePackActive;},snapshot:samplePackSnapshot};
+/* restore last used pack on load */
+(function(){
+ var name=null;
+ try{var cfg=JSON.parse(localStorage.getItem(SAMPLEPACK_BRIDGE_KEY)||'{}');name=cfg.name||null;}catch(e){}
+ samplePackStatus();
+ if(name)restoreSamplePackByName(name,true);
+})();
 /* ---------- Encyclopedia bridge & Glarry 88-key chord voicing ---------- */
 var ENCY_VOLUMES=[
  {t:'Volume 1 · Scales & Melody',b:function(){ return 'Your active groove — '+(state.preset?state.preset.name:'')+' — sings in the '+(SCALES[state.scale]?SCALES[state.scale].name:state.scale)+' scale ('+((SCALES[state.scale]||{}).intervals||[]).join(' · ')+') in the key of '+NOTE_NAMES[((rootMidi()%12)+12)%12]+'. Melodies in this studio are scale degrees, so every adungu, o’di and kalimba line you write is already a lesson in this volume: change the scale in Harmony and the same steps become a new melody.'; }},
@@ -15641,9 +15852,16 @@ function renderSaved(){
    del.style.minHeight='44px';del.setAttribute('aria-label','Delete saved pack '+p.instrument);
    del.addEventListener('click',function(){
     if(!window.confirm('Delete saved pack "'+p.instrument+'" from this device?'))return;
-    storeDelete(p.instrument).then(function(){renderSaved();status('Saved pack deleted: '+p.instrument);});
+    storeDelete(p.instrument).then(function(){var ms=window.MadiStudio&&window.MadiStudio.samplePack;if(ms&&ms.active()&&ms.active().name===p.instrument)ms.remove();renderSaved();status('Saved pack deleted: '+p.instrument);});
    });
-   li.appendChild(span);li.appendChild(load);li.appendChild(del);list.appendChild(li);
+   var use=document.createElement('button');use.type='button';use.className='btn btn-primary';use.textContent='🎻 Use in my beat';
+   use.style.minHeight='44px';use.setAttribute('aria-label','Use saved pack '+p.instrument+' in my beat');
+   use.addEventListener('click',function(){
+    var ms=window.MadiStudio&&window.MadiStudio.samplePack;
+    if(ms&&ms.use(p))status(p.instrument+' is in your beat — Sample Pack row in the sequencer, press Play. Piano and patterns play it too.');
+    else status('Could not put '+p.instrument+' in the beat — load it and check its samples.');
+   });
+   li.appendChild(span);li.appendChild(load);li.appendChild(use);li.appendChild(del);list.appendChild(li);
   });
  });
 }
@@ -15687,6 +15905,31 @@ function init(){
   storeSave(data).then(function(where){renderSaved();status('Pack saved on this device ('+where+'): '+data.instrument+' · '+data.slots.length+' samples.');})
   .catch(function(){status('Save failed — storage is full. Export the pack file instead.');});
  });
+ var useBtn=$('spbUseBtn');
+ if(useBtn)useBtn.addEventListener('click',function(){
+  var data=exportData();
+  if(!data.slots.length){status('Add at least one sample first, then Use in my beat.');return;}
+  var ms=window.MadiStudio&&window.MadiStudio.samplePack;
+  if(!ms){status('Beat bridge is still loading — try again in a moment.');return;}
+  storeSave(data).then(function(){renderSaved();});
+  if(ms.use(data))status(data.instrument+' is in your beat — Sample Pack row in the sequencer (steps copied from Adungu if it was empty), press Play. Exports and its stem include it.');
+ });
+ var rmBtn=$('spbRemoveBtn');
+ if(rmBtn)rmBtn.addEventListener('click',function(){
+  var ms=window.MadiStudio&&window.MadiStudio.samplePack;
+  if(ms)ms.remove();
+  status('Sample pack removed from your beat. Piano is back to its normal voice.');
+ });
+ var pTg=$('spbPianoToggle');
+ if(pTg){
+  var ms0=window.MadiStudio&&window.MadiStudio.samplePack;
+  if(ms0)pTg.checked=ms0.pianoOn();
+  pTg.addEventListener('change',function(){
+   var ms=window.MadiStudio&&window.MadiStudio.samplePack;
+   if(ms)ms.setPiano(pTg.checked);
+   status(pTg.checked?'Piano and piano patterns now play your sample pack when one is in the beat.':'Piano is back to its normal voice; the Sample Pack row still plays in the beat.');
+  });
+ }
  $('spbImportBtn').addEventListener('click',function(){
   var f=$('spbImportFile').files&&$('spbImportFile').files[0];
   if(!f){status('Choose a .madi-sample.json file first.');return;}
