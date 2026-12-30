@@ -12486,14 +12486,15 @@ function autoCorr(buf,sr){
  for(i=0;i<SIZE;i++)rms+=buf[i]*buf[i];
  rms=Math.sqrt(rms/SIZE);
  if(rms<0.006)return -1;
- var minLag=Math.floor(sr/1200), maxLag=Math.floor(sr/58), best=-1, bestCorr=0;
+ var minLag=Math.floor(sr/1200), maxLag=Math.floor(sr/58), best=-1, bestCorr=0, corrs=[];
  for(var lag=minLag;lag<maxLag;lag++){
   var corr=0;
   for(var j=0;j<SIZE-lag;j+=2)corr+=buf[j]*buf[j+lag];
-  corr=corr/((SIZE-lag)/2);
+  corr=corr/((SIZE-lag)/2); corrs[lag]=corr;
   if(corr>bestCorr){ bestCorr=corr; best=lag; }
  }
- if(best<=0||bestCorr<0.30)return -1;
+ for(var l2=minLag+1;l2<best;l2++){ if(corrs[l2]>bestCorr*0.95&&corrs[l2]>=corrs[l2-1]&&corrs[l2]>=corrs[l2+1]){ best=l2; break; } }
+ if(best<=0||bestCorr<0.30*rms*rms)return -1;
  return sr/best;
 }
 function micCleanup(){
@@ -12571,7 +12572,7 @@ function boxLoop(){
  for(j=0;j<lowN;j++)low+=fd[j]; low/=lowN;
  for(j=hiA;j<hiB;j++)hi+=fd[j]; hi/=(hiB-hiA);
  var ct=audioCtx.currentTime;
- if(rms>0.14&&ct-micCtx.lastHitT>0.09){
+ if(rms>0.045&&ct-micCtx.lastHitT>0.09){
   micCtx.lastHitT=ct;
   var step=Math.floor((ct-micCtx.t0)/(60/state.bpm/4))%16;
   var read=document.getElementById('boxRead');
