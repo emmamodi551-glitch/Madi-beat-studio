@@ -2139,11 +2139,12 @@ create policy "owner adds own sync log" on public.madi_sync_log
     <p class="sub">Write the words for the beat on the sequencer right now — Afro-style Madi-English, your story, your voice. Use the label buttons to drop in a Verse, Chorus or Bridge heading where your cursor is, then write under it. Your lyrics save with the beat in <strong>My saved beats</strong>, travel inside <strong>share links</strong>, and you can download them as a text file or copy them in one tap to paste anywhere.</p>
     <div class="lyrics-gen">
       <h3>Lyrics generator</h3>
-      <p>Choose a theme, then tap <strong>Generate lyrics</strong> and the studio writes a full competitive-length Afrobeat song for the beat on the sequencer right now — Intro, Verse 1, Pre-Chorus, Chorus, Verse 2, Verse 3, Pre-Chorus 2, Chorus, Verse 4, Bridge, Dance Break, Final Chorus, Outro, about 94 lines — built from this groove's homeland and place names, its tempo feel and the current key, with call-and-response and a repeating hook you can sing straight off the teleprompter. <strong>Classic</strong> keeps the original story-and-celebration mix; <strong>Inspirational</strong> turns toward God, prayer, blessing and hope; <strong>Romantic</strong> sings of love and the heart; <strong>Party</strong> is all dance and celebration. Every tap writes a different set. Writing by hand stays the default: if the pad holds lyrics you wrote yourself, you will be asked before anything is replaced.</p>
+      <p>Choose a theme, then tap <strong>Generate lyrics</strong> and the studio writes a full competitive-length Afrobeat song for the beat on the sequencer right now — Intro, Verse 1, Pre-Chorus, Chorus, Verse 2, Verse 3, Pre-Chorus 2, Chorus, Verse 4, Bridge, Dance Break, Final Chorus, Outro, about 94 lines — built from this groove's homeland and place names, its tempo feel and the current key, with call-and-response and a repeating hook you can sing straight off the teleprompter. <strong>🔐 Secret Recipe</strong> is Emmanuel's code: every 4 lines carry 25% English, 25% Afro, 25% Arabic (Juba) and 25% Madi — never translated in the song, only he can crack it. <strong>Classic</strong> keeps the original story-and-celebration mix; <strong>Inspirational</strong> turns toward God, prayer, blessing and hope; <strong>Romantic</strong> sings of love and the heart; <strong>Party</strong> is all dance and celebration. Every tap writes a different set. Writing by hand stays the default: if the pad holds lyrics you wrote yourself, you will be asked before anything is replaced.</p>
       <div class="lyrics-gen-theme">
         <label for="lyricsThemeSel">Theme</label>
         <select id="lyricsThemeSel">
-          <option value="classic" selected>Classic</option>
+          <option value="secret" selected>🔐 Secret Recipe — 25% English · 25% Afro · 25% Arabic · 25% Madi</option>
+          <option value="classic">Classic</option>
           <option value="inspirational">Inspirational</option>
           <option value="romantic">Romantic</option>
           <option value="party">Party</option>
@@ -3751,7 +3752,11 @@ var TOOL_JUMPS={
  bounce:{tab:'make',label:'Madi Fusion Piano Patterns'},
  akogo:{tab:'make',label:'Madi Fusion Piano Patterns'},
  bridge:{tab:'make',label:'Sample Pack Builder — your real instruments'},
- pack:{tab:'make',label:'Sample Pack Builder — your real instruments'}
+ pack:{tab:'make',label:'Sample Pack Builder — your real instruments'},
+ secret:{tab:'arrange',label:'Song lyrics'},
+ recipe:{tab:'arrange',label:'Song lyrics'},
+ code:{tab:'arrange',label:'Song lyrics'},
+ organizer:{tab:'arrange',label:'🎤 Lyrics Organizer'}
 };
 function jumpToTool(word){
  var jump=TOOL_JUMPS[word]; if(!jump)return false;
@@ -9953,6 +9958,111 @@ function lyricsPickFresh(rng,arr,n,ctx){
  }
  return out;
 }
+
+/* 🔐 Secret Recipe — Emmanuel's code. Every block of 4 lines is
+   1 English + 1 Afro (Pidgin) + 1 Arabic (Juba) + 1 Madi = 25/25/25/25.
+   Order rotates block to block so the code never sits still.
+   Nothing is translated inside the song. */
+var SECRET_POOLS={
+ english:[
+  'I carry {P} in my heart wherever I go','Morning light is calling, I will not stay low',
+  'Your smile is the river that carries me home','I was made for this road, I was never alone',
+  'Tell the mountains I am coming with a song','Every scar on my journey only made me strong',
+  'Hold my hand, my queen, let the whole world see','Love like ours was written in destiny',
+  'From the village dust to the city lights','I keep my promise burning through the night',
+  'Mama prayed for me when the road was long','Now her prayer is dancing inside my song',
+  'We rise together, nobody left behind','One heart, one people, one powerful mind',
+  'The Nile keeps flowing, my blessing keeps growing','I plant my faith and the harvest is showing',
+  'Dance with me tonight under the silver moon','Our story is rising, it will blossom soon',
+  'I sing for my land, I sing for my name','Emmanuel Modi, I will never be the same',
+  'When the drums start talking, my spirit awakes','This is my season, whatever it takes',
+  'You are my sunrise after the rain','You heal my heart, you carry my pain',
+  'Step by step we climb, we will reach the top','Once this rhythm starts, we will never stop',
+  'Home is calling me from across the sea','{P} forever, that is where I will be'],
+ afro:[
+  'Make una hear am, na my time don come oh','Small small we dey rise, we no go fall oh',
+  'Body dey shake when the beat don drop','Party don start, we no fit stop',
+  'Na you be my queen, na you I dey see','Dance with me baby, make we dey free',
+  'Money no be love, love na to last','Hold me tight baby, make e no pass',
+  'From village to city, my story dey grow','Blessing dey follow me everywhere I go',
+  'Mama pray for me, I no go suffer','God don open door, I go go further',
+  'Hands for the air, feet for the floor','Give dem the rhythm, make dem ask for more',
+  'No retreat, no surrender for here','We dey shine bright, make the whole world hear',
+  'She smile for me, my heart dey beat fast','Tonight na tonight, make the moment last',
+  'Carry go, carry go, make we rise above','One family together, na so we dey love',
+  'Waka waka no tire, I dey press go front','My dream big pass, I no go run',
+  'Turn am round baby, shake am for me','Na our season be this, make dem see',
+  'River dey flow, blessing dey come','Till morning light, we go dance till dawn',
+  'Na we get the night, na we get the sound','Emmanuel Modi, king for this ground',
+  'Make we jolly together, no wahala','Love dey sweet us, e dey sweet like sugar'],
+ arabic:[
+  'Ana min {P}, ana wadi Madi','Galbi wahid, ana jai bi galbi',
+  'Inti malika tai, inti noor tai','Ana ahib inti, min galbi kullu',
+  'Min {P} le {P2}, ana waka bi story tai','Karama don start, lela jamila',
+  'Ana ma bikhaf, Rubanga maai','Zaman kan saabu, hassa zaman jamil',
+  'Inti jamila, gamar dey shine','Karibu karibu, come close tai',
+  'Ana taaban min safar, lakin galbi gowi','Nil dey flow, anzo dey flow',
+  'Sahbi dey call me, ana jai bi sorua','Binit {P}, inti malika tai',
+  'Ana fakir fik, kullu youm kullu lela','Min Juba le Moyo, shaab wahid',
+  'Galbi wahid, shaab wahid, na so e be','Ana ghanii le baladi, le nas tai',
+  'Lela jamila, gamar for sky','Ana ma inda guruush, lakin inda galbi',
+  'Inti noor tai, inti galbi tai','Beat dey rise, jisim tai dey shake',
+  'Ana shufu inti, galbi dag dag','Mama duaa tai, Rubanga guide tai',
+  'Ana jai tani, we go dance again','Galbi wahid now and forever',
+  'Karama karama, party don start','Ana ahib inti, more and more'],
+ madi:[
+  'Asi alu, asi alu, one heart forever','Anzo dey flow, anzo dey flow oh',
+  'Tuka tuka, left side right side','Ongo ongo, sing am sing am',
+  'Egbwe for {P}, egbwe for the land','Rubanga guide me, Rubanga stand',
+  'Lovuru go break, we go dance again','Imba dey watch, itu go rise',
+  'Ozi ozi, thank you for the dance','Aci dey blaze, joy dey fire',
+  'Asi alu forever, Madi to the world','Anzo no go finish, tuka no go stop',
+  'Odi dey play, make the longo drop','Karama dey sweet, asi alu stand',
+  'Madi blood for my vein, hear the sound','Egbwe for my people, far and wide',
+  'Tuka am tuka am, move your body','Asi alu, asi alu, one family',
+  'Anzo dey fall like sweet sweet rain','Ongo am loud, sing am together',
+  'Till lovuru come, make we hold am tight','Asi alu one heart, na so we stay',
+  'Madi Beat Studio, we dey stand strong','Emmanuel Modi, asi alu forever',
+  'Tuka one more time before we go','Anzo dey shine for everybody eyes',
+  'Asi alu, asi alu, one love one song','Madi forever, forever we belong']
+};
+function secretBlock(rng,used,ctx,rotate){
+ var langs=['english','afro','arabic','madi'];
+ var order=langs.slice(rotate%4).concat(langs.slice(0,rotate%4));
+ return order.map(function(lang){
+  var pool=SECRET_POOLS[lang].filter(function(l){return !used[lang+l];});
+  if(!pool.length)pool=SECRET_POOLS[lang].slice();
+  var line=pool[Math.floor(rng()*pool.length)];
+  used[lang+line]=1;
+  return lyricsFill(line,ctx);
+ });
+}
+function buildSecretLyrics(ctx,preset,keyName,slow,fast){
+ lyricsGenCount++;
+ var rng=lyricsRng((Date.now()%2147483646)+Math.floor(Math.random()*2147483646)+lyricsGenCount*7919);
+ var used={},rot=0;
+ function blocks(n){ var out=[]; for(var i=0;i<n;i++)out=out.concat(secretBlock(rng,used,ctx,rot++)); return out; }
+ var chorus=blocks(2);
+ var sections=[
+  ['[Intro — spoken over the beat · 🔐 25/25/25/25]',blocks(1)],
+  ['[Verse 1 — sing]',blocks(2)],
+  ['[Pre-Chorus — build up]',blocks(1)],
+  ['[Chorus / Hook — repeat x2]',chorus.concat(chorus)],
+  ['[Verse 2 — new words, sing]',blocks(2)],
+  ['[Pre-Chorus 2 — build up]',blocks(1)],
+  ['[Chorus / Hook — repeat x2]',chorus.concat(chorus)],
+  ['[Bridge — call and response]',blocks(2)],
+  ['[Dance Break — chant]',blocks(2)],
+  ['[Final Chorus / Hook — repeat x2, bigger]',chorus.concat(chorus)],
+  ['[Outro — spoken, fade out]',blocks(2)]
+ ];
+ var out=[],lineCount=0;
+ sections.forEach(function(sec,idx){ if(idx)out.push(''); out.push(sec[0]); out=out.concat(sec[1]); lineCount+=sec[1].length; });
+ var vlines=sections[1][1].concat(sections[4][1]); var maxSim=0;
+ for(var i=0;i<vlines.length;i++)for(var j=i+1;j<vlines.length;j++){var sm=lyricsSimilarity(vlines[i],vlines[j]); if(sm>maxSim)maxSim=sm;}
+ lyricsSaveHistory(vlines);
+ return {similarity:Math.round(maxSim*100),text:out.join('\n'),groove:preset.name,origin:preset.origin,bpm:state.bpm,key:keyName,theme:'🔐 Secret Recipe 25% English · 25% Afro · 25% Arabic · 25% Madi',lines:lineCount,feel:slow?'slow and story-deep':(fast?'fast and party-ready':'steady and grooving')};
+}
 function buildGeneratedLyrics(){
  var preset=state.preset||PRESETS[0];
  var pl=LYRICS_PLACES[preset.id]||{p:'Moyo',p2:'the Nile'};
@@ -9960,11 +10070,12 @@ function buildGeneratedLyrics(){
  try{ keyName=keyLabel(document.getElementById('keySel').value); }catch(e){}
  var ctx={p:pl.p,p2:pl.p2,groove:preset.name,key:keyName};
  var themeKey=lyricsThemeSelEl?lyricsThemeSelEl.value:'classic';
- var theme=LYRICS_THEMES[themeKey]||LYRICS_THEMES.classic;
+ var theme=LYRICS_THEMES[themeKey]||{label:'🔐 Secret Recipe'};
  var themeLabel=theme.label;
  lyricsGenCount++;
  var rng=lyricsRng((Date.now()%2147483646)+Math.floor(Math.random()*2147483646)+lyricsGenCount*104729+Math.floor(performance.now()*1000)); var _places=['Pageri','Opari','Nimule','Moyo','Adjumani','Metu','Laropi','Dufile','Juba','Kajo-Keji']; ctx.p=_places[Math.floor(rng()*_places.length)]; ctx.p2=_places[Math.floor(rng()*_places.length)];
  var slow=state.bpm<=95, fast=state.bpm>=113;
+ if(themeKey==='secret')return buildSecretLyrics(ctx,preset,keyName,slow,fast);
  var introIdx;
  if(themeKey==='classic'&&slow) introIdx=[0,3][Math.floor(rng()*2)];
  else if(themeKey==='classic'&&fast) introIdx=[2,4][Math.floor(rng()*2)];
@@ -15202,7 +15313,29 @@ if(form){
 <section id="release-checklist" style="max-width:900px;margin:24px auto;padding:20px;font-family:system-ui"><h2>✅ Release Checklist</h2><p>Before distribute:</p><label><input type="checkbox"> Producer tag: 5s Madi Beat Studio, beginning only (audit middle/end)</label><br><label><input type="checkbox"> Beat is fresh — no repeated loop from another song (no Gayi Bounce on every beat)</label><br><label><input type="checkbox"> Stems saved (drums / bass / melody separate)</label><br><label><input type="checkbox"> Vocal chain: normalizer +3dB, limiter -1dB, reverb + delay checked</label><br><label><input type="checkbox"> Whisper lyrics check done, sections match lyric sheet</label><br><label><input type="checkbox"> Cover 3000x3000, no text</label><br><label><input type="checkbox"> Title/metadata match ISRC if reusing a released track</label><br><label><input type="checkbox"> DistroKid declarations confirmed, $0 add-ons</label><br><label><input type="checkbox"> YouTube Official Audio public on @madi-beat-studio</label><br><label><input type="checkbox"> 30s + 60s teasers ready</label><br><label><input type="checkbox"> WAV master + stems backup saved</label><br></section><script>
 // Competitive lyrics upgrade: anti-repeat history + varied structure
 (function(){try{let h=JSON.parse(localStorage.getItem('lyricHistory')||'[]');window.__lyricSeen=new Set(h);window.__lyricRemember=function(t){let k=t.slice(0,120);if(!window.__lyricSeen.has(k)){window.__lyricSeen.add(k);h.push(k);localStorage.setItem('lyricHistory',JSON.stringify(h.slice(-50)))}};window.__shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}}catch(e){}})();
-</script><section id="lyrics-organizer" style="max-width:900px;margin:24px auto;padding:20px;font-family:system-ui"><h2>🎤 Lyrics Organizer</h2><p>Paste lyrics from Rap Fame — breaks into arrangement.</p><label for="orgIn">Lyrics to organize</label><textarea id="orgIn" rows="10" style="width:100%"></textarea><br><button onclick="organizeLyrics()" style="display:block;margin:16px 0 120px;padding:16px 28px;font-size:18px;background:#c2491d;color:#fff;border-radius:12px">Organize Lyrics</button><button onclick="saveLyrics()" style="padding:14px 22px;margin:8px;border-radius:12px">Save Lyrics</button><button onclick="printLyrics()" style="padding:14px 22px;margin:8px;border-radius:12px">Print Lyrics</button><button onclick="downloadLyrics()" style="padding:14px 22px;margin:8px;border-radius:12px">Download Lyrics (.txt)</button><div id="savedLyrics"></div><script>function saveLyrics(){var t=document.getElementById("orgOut").textContent||document.getElementById("orgIn").value;var a=JSON.parse(localStorage.getItem("savedLyrics")||"[]");a.push({d:new Date().toLocaleString(),t:t});localStorage.setItem("savedLyrics",JSON.stringify(a));showSaved()}function showSaved(){var a=JSON.parse(localStorage.getItem("savedLyrics")||"[]");document.getElementById("savedLyrics").innerHTML=a.map(function(x,i){return "<div><b>"+x.d+"</b> <button onclick=deleteLyrics("+i+") style=background:#b00020;color:#fff;padding:10px;border-radius:10px>🗑 Delete Saved Lyrics</button><pre style=white-space:pre-wrap>"+x.t.replace(/</g,"&lt;")+"</pre></div>"}).join("")}function printLyrics(){var t=document.getElementById("orgOut").textContent||document.getElementById("orgIn").value;var w=window.open("","_blank","noopener");if(w){var pre=w.document.createElement("pre");pre.style.cssText="white-space:pre-wrap;font-family:monospace";pre.textContent=t;w.document.body.appendChild(pre);w.print()}}function downloadLyrics(){var t=document.getElementById("orgOut").textContent||document.getElementById("orgIn").value;var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/plain"}));a.download="lyrics.txt";a.click()}function deleteLyrics(i){if(!confirm("Delete saved lyrics?"))return;var a=JSON.parse(localStorage.getItem("savedLyrics")||"[]");a.splice(i,1);localStorage.setItem("savedLyrics",JSON.stringify(a));showSaved()}showSaved()</script><pre id="orgOut" style="white-space:pre-wrap;padding-bottom:180px"></pre></section><script>function organizeLyrics(){var usedFresh={};var FRESH={intro:['Madi Beat Studio, we don come again','From the Nile to the world, hear my story','Oh na na, na na, make we start am','Emmanuel Modi, asi alu forever'],verse:['I dey waka for road, carry my dream for head','Mama pray for me, I no go fall for ground','From village to city, my story dey grow','Anzo dey flow, my heart dey glow','I remember the days wey hunger dey bite','Now we dey shine, we dey dance for light','My people dey wait, I no fit disappoint','Rubanga guide me, make my future bright','She smile for me, my heart dey beat fast','Love no be money, love na to last','I dey sing for my land, I dey sing for my home','Madi blood for my vein, I no dey alone','Small small we dey rise, step by step','No retreat, no surrender, we dey press','River Nile dey flow, my blessing dey come','Till the morning light, we go dance till dawn'],chorus:['Asi alu, asi alu — one heart, one love','Carry go, carry go — make we rise above','Oh my African queen, na you I dey see','Dance with me, dance with me, make we dey free','Anzo dey flow, anzo dey flow oh','Madi to the world, make dem know oh','Hands for the air, feet for the floor','Love dey sweet us, more and more'],'pre-chorus':['My heart dey call you, no go far','You be my moon, you be my star','Hold my hand, make we no fall','Na you be my love, na you be my all','The beat dey rise, my body dey shake','Tonight na tonight, no time to waste','Close to me, make we dey shine','Your love dey sweet like palm wine'],bridge:['Call: Asi alu! Response: One heart!','Call: Make we dance! Response: Dance, dance!','Call: Who get love? Response: Na we get am!','Call: Madi forever! Response: Forever, forever!'],dance:['Tuka, tuka — left side, right side','Ongo, ongo — sing am, sing am','Turn am round, turn am round again','Jump am high, jump am higher'],outro:['Asi alu forever, one heart, one song','Madi Beat Studio, we dey stand strong','Till we meet again, make love dey flow','Emmanuel Modi, make the whole world know']};function freshLine(label){var pool=FRESH[label]||FRESH.verse;var unused=pool.filter(function(l){return !usedFresh[l]});if(!unused.length)unused=pool;var line=unused[Math.floor(Math.random()*unused.length)];usedFresh[line]=1;return line}var v=document.getElementById('orgIn').value;var lines=v.split(String.fromCharCode(10)).map(function(x){return x.trim()}).filter(function(x){return x&&x[0]!='['});if(!lines.length){alert('Paste lyrics first');return}var i=0,chorus=[];function take(n,label){var r=[];for(var k=0;k<n;k++){if(i<lines.length)r.push(lines[i++]);else r.push(freshLine(label))}return r}var plan=[['[Intro]',take(4,'intro')],['[Verse 1]',take(8,'verse')],['[Pre-Chorus]',take(4,'pre-chorus')]];chorus=take(8,'chorus');plan.push(['[Chorus]',chorus]);plan.push(['[Verse 2]',take(8,'verse')]);plan.push(['[Pre-Chorus 2]',take(4,'pre-chorus')]);plan.push(['[Chorus]',chorus]);plan.push(['[Verse 3]',take(8,'verse')]);plan.push(['[Bridge]',take(4,'bridge')]);plan.push(['[Dance Break]',take(4,'dance')]);plan.push(['[Final Chorus]',chorus]);plan.push(['[Outro]',take(4,'outro')]);var out=[];plan.forEach(function(p){out.push(p[0]);p[1].forEach(function(l){out.push(l)});out.push('')});if(i<lines.length){out.push('[Extra lines]');while(i<lines.length)out.push(lines[i++])}document.getElementById('orgOut').textContent=out.join(String.fromCharCode(10));document.getElementById('orgOut').scrollIntoView()}</script><section id="vocal-editor" style="max-width:900px;margin:24px auto;padding:20px;font-family:system-ui">
+</script><section id="lyrics-organizer" style="max-width:900px;margin:24px auto;padding:20px;font-family:system-ui"><h2>🎤 Lyrics Organizer</h2><p>Paste lyrics from Rap Fame — breaks into arrangement.</p><label for="orgIn">Lyrics to organize</label><textarea id="orgIn" rows="10" style="width:100%"></textarea><br><button onclick="organizeLyrics()" style="display:block;margin:16px 0 120px;padding:16px 28px;font-size:18px;background:#c2491d;color:#fff;border-radius:12px">Organize Lyrics</button><button onclick="secretRecipeLyrics()" style="display:block;margin:0 0 16px;padding:16px 28px;font-size:18px;background:#147a6e;color:#fff;border-radius:12px">🔐 Secret Recipe — 25% English · 25% Afro · 25% Arabic · 25% Madi</button><p>Secret Recipe: every 4 lines = 1 English, 1 Afro, 1 Arabic, 1 Madi. Your pasted lines stay as the English quarter; the code fills the rest. Never translated — only Emmanuel can crack it.</p><button onclick="saveLyrics()" style="padding:14px 22px;margin:8px;border-radius:12px">Save Lyrics</button><button onclick="printLyrics()" style="padding:14px 22px;margin:8px;border-radius:12px">Print Lyrics</button><button onclick="downloadLyrics()" style="padding:14px 22px;margin:8px;border-radius:12px">Download Lyrics (.txt)</button><div id="savedLyrics"></div><script>function saveLyrics(){var t=document.getElementById("orgOut").textContent||document.getElementById("orgIn").value;var a=JSON.parse(localStorage.getItem("savedLyrics")||"[]");a.push({d:new Date().toLocaleString(),t:t});localStorage.setItem("savedLyrics",JSON.stringify(a));showSaved()}function showSaved(){var a=JSON.parse(localStorage.getItem("savedLyrics")||"[]");document.getElementById("savedLyrics").innerHTML=a.map(function(x,i){return "<div><b>"+x.d+"</b> <button onclick=deleteLyrics("+i+") style=background:#b00020;color:#fff;padding:10px;border-radius:10px>🗑 Delete Saved Lyrics</button><pre style=white-space:pre-wrap>"+x.t.replace(/</g,"&lt;")+"</pre></div>"}).join("")}function printLyrics(){var t=document.getElementById("orgOut").textContent||document.getElementById("orgIn").value;var w=window.open("","_blank","noopener");if(w){var pre=w.document.createElement("pre");pre.style.cssText="white-space:pre-wrap;font-family:monospace";pre.textContent=t;w.document.body.appendChild(pre);w.print()}}function downloadLyrics(){var t=document.getElementById("orgOut").textContent||document.getElementById("orgIn").value;var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/plain"}));a.download="lyrics.txt";a.click()}function deleteLyrics(i){if(!confirm("Delete saved lyrics?"))return;var a=JSON.parse(localStorage.getItem("savedLyrics")||"[]");a.splice(i,1);localStorage.setItem("savedLyrics",JSON.stringify(a));showSaved()}showSaved()</script><script>
+function secretRecipeLyrics(){
+ var AFRO=['Make una hear am, na my time don come oh','Small small we dey rise, we no go fall oh','Body dey shake when the beat don drop','Na you be my queen, na you I dey see','From village to city, my story dey grow','Hands for the air, feet for the floor','No retreat, no surrender for here','Carry go, carry go, make we rise above','Turn am round baby, shake am for me','River dey flow, blessing dey come','Na we get the night, na we get the sound','Make we jolly together, no wahala','Party don start, we no fit stop','Dance with me baby, make we dey free','Blessing dey follow me everywhere I go','Give dem the rhythm, make dem ask for more'];
+ var ARABIC=['Ana min Madi, ana wadi Madi','Galbi wahid, ana jai bi galbi','Inti malika tai, inti noor tai','Ana ahib inti, min galbi kullu','Karama don start, lela jamila','Ana ma bikhaf, Rubanga maai','Zaman kan saabu, hassa zaman jamil','Karibu karibu, come close tai','Ana taaban min safar, lakin galbi gowi','Min Juba le Moyo, shaab wahid','Galbi wahid, shaab wahid, na so e be','Ana ghanii le baladi, le nas tai','Lela jamila, gamar for sky','Inti noor tai, inti galbi tai','Ana shufu inti, galbi dag dag','Galbi wahid now and forever'];
+ var MADI=['Asi alu, asi alu, one heart forever','Anzo dey flow, anzo dey flow oh','Tuka tuka, left side right side','Ongo ongo, sing am sing am','Egbwe for my people, far and wide','Rubanga guide me, Rubanga stand','Lovuru go break, we go dance again','Imba dey watch, itu go rise','Ozi ozi, thank you for the dance','Aci dey blaze, joy dey fire','Asi alu forever, Madi to the world','Anzo no go finish, tuka no go stop','Madi blood for my vein, hear the sound','Tuka am tuka am, move your body','Asi alu, asi alu, one family','Madi forever, forever we belong'];
+ var ENG=['I carry my home in my heart wherever I go','Morning light is calling, I will not stay low','Your smile is the river that carries me home','We rise together, nobody left behind','The Nile keeps flowing, my blessing keeps growing','Dance with me tonight under the silver moon','I sing for my land, I sing for my name','Step by step we climb, we will reach the top','Home is calling me from across the sea','Every scar on my journey only made me strong','Mama prayed for me when the road was long','One heart, one people, one powerful mind','You are my sunrise after the rain','This is my season, whatever it takes','From the village dust to the city lights','Emmanuel Modi, I will never be the same'];
+ var mine=document.getElementById('orgIn').value.split(String.fromCharCode(10)).map(function(x){return x.trim()}).filter(function(x){return x&&x[0]!='['});
+ var used={},rot=0,mi=0;
+ function pick(pool){var left=pool.filter(function(l){return !used[l]});if(!left.length)left=pool;var l=left[Math.floor(Math.random()*left.length)];used[l]=1;return l}
+ function block(){
+  var eng=mi<mine.length?mine[mi++]:pick(ENG);
+  var parts=[eng,pick(AFRO),pick(ARABIC),pick(MADI)];
+  var r=rot++%4; return parts.slice(r).concat(parts.slice(0,r));
+ }
+ function blocks(n){var o=[];for(var i=0;i<n;i++)o=o.concat(block());return o}
+ var chorus=blocks(2);
+ var plan=[['[Intro — 🔐 Secret Recipe 25/25/25/25]',blocks(1)],['[Verse 1]',blocks(2)],['[Pre-Chorus]',blocks(1)],['[Chorus]',chorus],['[Verse 2]',blocks(2)],['[Pre-Chorus 2]',blocks(1)],['[Chorus]',chorus],['[Bridge]',blocks(1)],['[Dance Break]',blocks(1)],['[Final Chorus]',chorus],['[Outro]',blocks(1)]];
+ var out=[];plan.forEach(function(p){out.push(p[0]);p[1].forEach(function(l){out.push(l)});out.push('')});
+ if(mi<mine.length){out.push('[Your extra lines]');while(mi<mine.length)out.push(mine[mi++])}
+ document.getElementById('orgOut').textContent=out.join(String.fromCharCode(10));
+ document.getElementById('orgOut').scrollIntoView();
+}
+</script><pre id="orgOut" style="white-space:pre-wrap;padding-bottom:180px"></pre></section><script>function organizeLyrics(){var usedFresh={};var FRESH={intro:['Madi Beat Studio, we don come again','From the Nile to the world, hear my story','Oh na na, na na, make we start am','Emmanuel Modi, asi alu forever'],verse:['I dey waka for road, carry my dream for head','Mama pray for me, I no go fall for ground','From village to city, my story dey grow','Anzo dey flow, my heart dey glow','I remember the days wey hunger dey bite','Now we dey shine, we dey dance for light','My people dey wait, I no fit disappoint','Rubanga guide me, make my future bright','She smile for me, my heart dey beat fast','Love no be money, love na to last','I dey sing for my land, I dey sing for my home','Madi blood for my vein, I no dey alone','Small small we dey rise, step by step','No retreat, no surrender, we dey press','River Nile dey flow, my blessing dey come','Till the morning light, we go dance till dawn'],chorus:['Asi alu, asi alu — one heart, one love','Carry go, carry go — make we rise above','Oh my African queen, na you I dey see','Dance with me, dance with me, make we dey free','Anzo dey flow, anzo dey flow oh','Madi to the world, make dem know oh','Hands for the air, feet for the floor','Love dey sweet us, more and more'],'pre-chorus':['My heart dey call you, no go far','You be my moon, you be my star','Hold my hand, make we no fall','Na you be my love, na you be my all','The beat dey rise, my body dey shake','Tonight na tonight, no time to waste','Close to me, make we dey shine','Your love dey sweet like palm wine'],bridge:['Call: Asi alu! Response: One heart!','Call: Make we dance! Response: Dance, dance!','Call: Who get love? Response: Na we get am!','Call: Madi forever! Response: Forever, forever!'],dance:['Tuka, tuka — left side, right side','Ongo, ongo — sing am, sing am','Turn am round, turn am round again','Jump am high, jump am higher'],outro:['Asi alu forever, one heart, one song','Madi Beat Studio, we dey stand strong','Till we meet again, make love dey flow','Emmanuel Modi, make the whole world know']};function freshLine(label){var pool=FRESH[label]||FRESH.verse;var unused=pool.filter(function(l){return !usedFresh[l]});if(!unused.length)unused=pool;var line=unused[Math.floor(Math.random()*unused.length)];usedFresh[line]=1;return line}var v=document.getElementById('orgIn').value;var lines=v.split(String.fromCharCode(10)).map(function(x){return x.trim()}).filter(function(x){return x&&x[0]!='['});if(!lines.length){alert('Paste lyrics first');return}var i=0,chorus=[];function take(n,label){var r=[];for(var k=0;k<n;k++){if(i<lines.length)r.push(lines[i++]);else r.push(freshLine(label))}return r}var plan=[['[Intro]',take(4,'intro')],['[Verse 1]',take(8,'verse')],['[Pre-Chorus]',take(4,'pre-chorus')]];chorus=take(8,'chorus');plan.push(['[Chorus]',chorus]);plan.push(['[Verse 2]',take(8,'verse')]);plan.push(['[Pre-Chorus 2]',take(4,'pre-chorus')]);plan.push(['[Chorus]',chorus]);plan.push(['[Verse 3]',take(8,'verse')]);plan.push(['[Bridge]',take(4,'bridge')]);plan.push(['[Dance Break]',take(4,'dance')]);plan.push(['[Final Chorus]',chorus]);plan.push(['[Outro]',take(4,'outro')]);var out=[];plan.forEach(function(p){out.push(p[0]);p[1].forEach(function(l){out.push(l)});out.push('')});if(i<lines.length){out.push('[Extra lines]');while(i<lines.length)out.push(lines[i++])}document.getElementById('orgOut').textContent=out.join(String.fromCharCode(10));document.getElementById('orgOut').scrollIntoView()}</script><section id="vocal-editor" style="max-width:900px;margin:24px auto;padding:20px;font-family:system-ui">
 <h2>🎚️ Vocal Track Editor</h2>
 <p>Trim, fade and level a recorded take, then save it as a new take. Original stays safe.</p>
 <label>Take <select id="veTake" style="min-height:44px"></select></label>
