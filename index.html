@@ -15330,7 +15330,7 @@ function secretRecipeLyrics(){
  }
  function blocks(n){var o=[];for(var i=0;i<n;i++)o=o.concat(block());return o}
  var chorus=blocks(2);
- var plan=[['[Intro — 🔐 Secret Recipe 25/25/25/25]',blocks(1)],['[Verse 1 — pull back, intimate]',blocks(2)],['[Pre-Chorus — push harder]',blocks(1)],['[Chorus — FULL voice, crowd in]',chorus],['[Verse 2 — more energy]',blocks(2)],['[Pre-Chorus 2]',blocks(1)],['[Chorus]',chorus],['[Bridge — you lead, crowd answers]',blocks(1)],['[Dance Break — chant, jump]',blocks(1)],['[Final Chorus — BIGGEST, off the charts]',chorus],['[Outro]',blocks(1)]];
+ var plan=[['[Intro — 🔐 Secret Recipe 25/25/25/25]',blocks(1)],['[Verse 1 — pull back, intimate]',blocks(2)],['[Pre-Chorus — push harder]',blocks(1)],['[Chorus — FULL voice, crowd in]',chorus],['[Verse 2 — more energy]',blocks(2)],['[Pre-Chorus 2 — push harder]',blocks(1)],['[Chorus — FULL voice, crowd in]',chorus],['[Bridge — you lead, crowd answers]',blocks(1)],['[Dance Break — chant, jump]',blocks(1)],['[Final Chorus — BIGGEST, off the charts]',chorus],['[Outro — spoken soft, fade out]',blocks(1)]];
  var out=[];plan.forEach(function(p){out.push(p[0]);p[1].forEach(function(l){out.push(l)});out.push('')});
  if(mi<mine.length){out.push('[Your extra lines]');while(mi<mine.length)out.push(mine[mi++])}
  document.getElementById('orgOut').textContent=out.join(String.fromCharCode(10));
