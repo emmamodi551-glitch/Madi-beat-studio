@@ -3645,7 +3645,7 @@ function loadPreset(p){
  if(typeof updateReleaseCard==='function')updateReleaseCard();
 }
 function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2600);}
-window.MadiStudio={presets:PRESETS,loadPreset:loadPreset,toast:toast,ensureCtx:(typeof ensureCtx==='function'?ensureCtx:null),playPianoMidi:(typeof playPianoMidi==='function'?playPianoMidi:null)};
+window.MadiStudio={presets:PRESETS,loadPreset:loadPreset,toast:toast,ensureCtx:(typeof ensureCtx==='function'?ensureCtx:null),playPianoMidi:(typeof playPianoMidi==='function'?playPianoMidi:null),liveTap:function(){ensureCtx();return {ctx:audioCtx,node:analyser};}};
 /* ---------- Build UI ---------- */
 /* ---------- Groove favorites & quick filters ----------
    Favorites live on this device only (localStorage), are shown
@@ -3725,7 +3725,7 @@ var grooveSearchClearEl=document.getElementById('grooveSearchClear');
    aria-label "Step sequencer"). */
 var TOOL_JUMPS={
  stems:{tab:'library',label:'Finish & export'},
- export:{tab:'library',label:'Finish & export'},
+ export:{tab:'library',label:'Finish & export'},live:{tab:'library',label:'Finish & export'},capture:{tab:'library',label:'Finish & export'},replay:{tab:'library',label:'Finish & export'},
  lyrics:{tab:'arrange',label:'Song lyrics'},
  piano:{tab:'make',label:'On-screen piano'},
  sequencer:{tab:'make',label:'The sequencer'},
@@ -16343,6 +16343,53 @@ function init(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 window.__mfp={patterns:PATTERNS,midiOf:midiOf,practice:function(){return practice;},practiceTap:practiceTap,startPractice:startPractice};
+})();
+</script>
+
+<script>
+/* Live Capture WAV — record exactly what you hear live */
+(function(){
+ function init(){
+  var exportBtn=document.getElementById('exportBtn'); if(!exportBtn||document.getElementById('liveCaptureBtn'))return;
+  var wrap=document.createElement('div');
+  wrap.style.cssText='border-top:1px solid var(--line);margin-top:16px;padding-top:14px';
+  wrap.innerHTML='<p style="font-weight:700;font-size:.98rem;margin:0 0 4px">🏟️ Live Capture WAV</p>'+
+  '<p style="color:var(--muted);font-size:.86rem;margin:0 0 10px">Download the live match as the replay. Press Start, press Play, perform — voice pack, soundscape, effects, everything you hear is captured exactly. Press Stop and the WAV downloads.</p>'+
+  '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button id="liveCaptureBtn" class="btn btn-primary" type="button">● Start Live Capture</button><span id="liveCaptureStatus" style="font-size:.9rem">Not recording</span></div>';
+  var card=exportBtn.closest('section'); card.appendChild(wrap);
+  var btn=document.getElementById('liveCaptureBtn'), st=document.getElementById('liveCaptureStatus');
+  var rec=null,chunksL=[],chunksR=[],sr=44100,t0=0,timer=null,proc=null,srcNode=null;
+  function encodeWAV(L,R,sampleRate){
+   var len=L.length, buf=new ArrayBuffer(44+len*4), v=new DataView(buf);
+   function ws(o,str){for(var i=0;i<str.length;i++)v.setUint8(o+i,str.charCodeAt(i));}
+   ws(0,'RIFF');v.setUint32(4,36+len*4,true);ws(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);
+   v.setUint32(24,sampleRate,true);v.setUint32(28,sampleRate*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);ws(36,'data');v.setUint32(40,len*4,true);
+   var off=44; for(var i=0;i<len;i++){var a=Math.max(-1,Math.min(1,L[i])),b=Math.max(-1,Math.min(1,R[i]));v.setInt16(off,a<0?a*32768:a*32767,true);v.setInt16(off+2,b<0?b*32768:b*32767,true);off+=4;}
+   return new Blob([buf],{type:'audio/wav'});
+  }
+  function merge(chunks){var len=0;chunks.forEach(function(c){len+=c.length;});var out=new Float32Array(len),o=0;chunks.forEach(function(c){out.set(c,o);o+=c.length;});return out;}
+  btn.addEventListener('click',function(){
+   if(rec){ // stop
+    rec=false; clearInterval(timer);
+    try{srcNode.disconnect(proc);proc.disconnect();}catch(e){}
+    var L=merge(chunksL),R=merge(chunksR), blob=encodeWAV(L,R,sr);
+    var name=((document.getElementById('beatName')||{}).value||'My Madi Beat').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').toLowerCase()||'madi-beat';
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name+'-live-capture.wav';document.body.appendChild(a);a.click();a.remove();
+    btn.textContent='● Start Live Capture'; st.textContent='Downloaded live capture — '+(L.length/sr).toFixed(1)+' seconds, exactly as heard.';
+    return;
+   }
+   var tap=window.MadiStudio&&window.MadiStudio.liveTap&&window.MadiStudio.liveTap();
+   if(!tap){st.textContent='Press Play first, then Start Live Capture.';return;}
+   sr=tap.ctx.sampleRate; chunksL=[];chunksR=[]; rec=true; t0=Date.now();
+   proc=tap.ctx.createScriptProcessor(4096,2,2); srcNode=tap.node;
+   proc.onaudioprocess=function(e){if(!rec)return;chunksL.push(new Float32Array(e.inputBuffer.getChannelData(0)));chunksR.push(new Float32Array(e.inputBuffer.getChannelData(1)));};
+   srcNode.connect(proc); proc.connect(tap.ctx.destination);
+   btn.textContent='■ Stop & Download WAV';
+   timer=setInterval(function(){var s2=((Date.now()-t0)/1000);st.textContent='● Recording live… '+s2.toFixed(0)+'s — press Play / perform, then Stop.';if(s2>600)btn.click();},250);
+   st.textContent='● Recording live… press Play now.';
+  });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
 </body>
