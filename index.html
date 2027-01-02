@@ -3645,7 +3645,7 @@ function loadPreset(p){
  if(typeof updateReleaseCard==='function')updateReleaseCard();
 }
 function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2600);}
-window.MadiStudio={presets:PRESETS,loadPreset:loadPreset,toast:toast,ensureCtx:(typeof ensureCtx==='function'?ensureCtx:null),playPianoMidi:(typeof playPianoMidi==='function'?playPianoMidi:null),liveTap:function(){ensureCtx();return {ctx:audioCtx,node:analyser};}};
+window.MadiStudio={presets:PRESETS,loadPreset:loadPreset,toast:toast,ensureCtx:(typeof ensureCtx==='function'?ensureCtx:null),playPianoMidi:(typeof playPianoMidi==='function'?playPianoMidi:null),liveTap:function(){ensureCtx();return {ctx:audioCtx,node:analyser};},savedBeats:getSavedBeats,loadSavedBeat:loadSavedBeat};
 /* ---------- Build UI ---------- */
 /* ---------- Groove favorites & quick filters ----------
    Favorites live on this device only (localStorage), are shown
@@ -16387,6 +16387,58 @@ window.__mfp={patterns:PATTERNS,midiOf:midiOf,practice:function(){return practic
    btn.textContent='■ Stop & Download WAV';
    timer=setInterval(function(){var s2=((Date.now()-t0)/1000);st.textContent='● Recording live… '+s2.toFixed(0)+'s — press Play / perform, then Stop.';if(s2>600)btn.click();},250);
    st.textContent='● Recording live… press Play now.';
+  });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+
+<script>
+/* Batch WAV download — saved beats bottom-up */
+(function(){
+ function init(){
+  var list=document.getElementById('savedBeatsList'); if(!list||document.getElementById('batchWavBtn'))return;
+  var wrap=document.createElement('div');
+  wrap.style.cssText='border-top:1px solid var(--line);margin-top:16px;padding-top:14px';
+  wrap.innerHTML='<p style="font-weight:700;margin:0 0 4px">⬇ Batch WAV — bottom up</p>'+
+  '<p style="color:var(--muted);font-size:.86rem;margin:0 0 10px">Downloads full-song WAV only, starting from the bottom of My saved beats going up. Allow multiple downloads if the browser asks.</p>'+
+  '<label style="font-size:.9rem">Start at # from bottom <input id="batchStart" type="number" value="5" min="1" style="width:70px"></label> '+
+  '<label style="font-size:.9rem">How many <input id="batchCount" type="number" value="10" min="1" max="114" style="width:70px"></label> '+
+  '<button id="batchWavBtn" class="btn btn-primary" type="button">Start batch WAV</button> '+
+  '<button id="batchStopBtn" class="btn" type="button">Stop batch</button>'+
+  '<p id="batchStatus" style="font-size:.9rem;margin:10px 0 0">Ready</p>';
+  list.parentNode.insertBefore(wrap,list);
+  var stop=false;
+  document.getElementById('batchStopBtn').addEventListener('click',function(){stop=true;document.getElementById('batchStatus').textContent='Stopping after current download…';});
+  document.getElementById('batchWavBtn').addEventListener('click',async function(){
+   stop=false;
+   var beats=(window.MadiStudio.savedBeats()||[]).slice().reverse();
+   var start=Math.max(1,parseInt(document.getElementById('batchStart').value,10)||5);
+   var count=Math.max(1,parseInt(document.getElementById('batchCount').value,10)||10);
+   var slice=beats.slice(start-1,start-1+count);
+   var st=document.getElementById('batchStatus');
+   for(var i=0;i<slice.length;i++){
+    if(stop){st.textContent='Batch stopped at '+(start+i)+' from bottom.';return;}
+    var beat=slice[i];
+    st.textContent='Batch '+(i+1)+'/'+slice.length+' — #'+(start+i)+' from bottom: '+beat.name+' — loading…';
+    window.MadiStudio.loadSavedBeat(beat.id);
+    await new Promise(function(r){setTimeout(r,1200);});
+    var btn=document.getElementById('arrExportWavBtn');
+    var status=document.getElementById('arrExportStatus');
+    if(!btn){st.textContent='Export button not found — open Arrange tab once, then retry.';return;}
+    status.textContent='';
+    btn.click();
+    st.textContent='Batch '+(i+1)+'/'+slice.length+' — #'+(start+i)+' from bottom: '+beat.name+' — rendering WAV…';
+    var waited=0;
+    while(waited<300000){
+     await new Promise(function(r){setTimeout(r,1000);}); waited+=1000;
+     if(status.textContent.indexOf('Downloaded')===0 && !btn.disabled)break;
+     if(/failed/i.test(status.textContent)){st.textContent='Failed: '+beat.name+' — '+status.textContent;return;}
+    }
+    st.textContent='Done '+(i+1)+'/'+slice.length+': '+beat.name;
+    await new Promise(function(r){setTimeout(r,1500);});
+   }
+   st.textContent='Batch complete — '+slice.length+' WAVs downloaded, #'+start+' to #'+(start+slice.length-1)+' from bottom. Last: '+(slice.length?slice[slice.length-1].name:'none');
   });
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
