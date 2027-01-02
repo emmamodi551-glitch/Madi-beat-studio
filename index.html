@@ -16444,5 +16444,64 @@ window.__mfp={patterns:PATTERNS,midiOf:midiOf,practice:function(){return practic
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+
+<script>
+/* Batch Live Capture — play each saved beat live, capture exactly as heard */
+(function(){
+ function init(){
+  var list=document.getElementById('savedBeatsList'); if(!list||document.getElementById('batchLiveBtn'))return;
+  var wrap=document.createElement('div');
+  wrap.style.cssText='border-top:1px solid var(--line);margin-top:16px;padding-top:14px';
+  wrap.innerHTML='<p style="font-weight:700;margin:0 0 4px">🏟️ Batch Live Capture — bottom up</p>'+
+  '<p style="color:var(--muted);font-size:.86rem;margin:0 0 10px">Plays each saved beat live through Play arrangement and downloads the live capture WAV, exactly as heard. Real time — one song at a time. Allow multiple downloads if the browser asks.</p>'+
+  '<label style="font-size:.9rem">Start at # from bottom <input id="batchLiveStart" type="number" value="105" min="1" style="width:70px"></label> '+
+  '<label style="font-size:.9rem">How many <input id="batchLiveCount" type="number" value="10" min="1" max="114" style="width:70px"></label> '+
+  '<button id="batchLiveBtn" class="btn btn-primary" type="button">Start batch Live Capture</button> '+
+  '<button id="batchLiveStopBtn" class="btn" type="button">Stop live batch</button>'+
+  '<p id="batchLiveStatus" style="font-size:.9rem;margin:10px 0 0">Ready</p>';
+  list.parentNode.insertBefore(wrap,list);
+  var stop=false;
+  document.getElementById('batchLiveStopBtn').addEventListener('click',function(){stop=true;document.getElementById('batchLiveStatus').textContent='Stopping after current song…';});
+  function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
+  document.getElementById('batchLiveBtn').addEventListener('click',async function(){
+   stop=false;
+   var beats=(window.MadiStudio.savedBeats()||[]).slice().reverse();
+   var start=Math.max(1,parseInt(document.getElementById('batchLiveStart').value,10)||105);
+   var count=Math.max(1,parseInt(document.getElementById('batchLiveCount').value,10)||10);
+   var slice=beats.slice(start-1,start-1+count);
+   var st=document.getElementById('batchLiveStatus');
+   for(var i=0;i<slice.length;i++){
+    if(stop){st.textContent='Live batch stopped at #'+(start+i)+' from bottom.';return;}
+    var beat=slice[i];
+    st.textContent='Live '+(i+1)+'/'+slice.length+' — #'+(start+i)+' from bottom: '+beat.name+' — loading…';
+    window.MadiStudio.loadSavedBeat(beat.id);
+    await sleep(1500);
+    var capBtn=document.getElementById('liveCaptureBtn');
+    var playBtn=document.getElementById('arrPlayBtn');
+    if(!capBtn||!playBtn){st.textContent='Live Capture / Play arrangement not found — open Library and Arrange once, then retry.';return;}
+    if(capBtn.textContent.indexOf('Stop')>-1)capBtn.click();
+    await sleep(300);
+    capBtn.click(); /* start capture */
+    await sleep(300);
+    playBtn.click(); /* play arrangement live */
+    st.textContent='Live '+(i+1)+'/'+slice.length+' — #'+(start+i)+': '+beat.name+' — playing live, capturing…';
+    var waited=0, started=false;
+    while(waited<600000){
+     await sleep(1000); waited+=1000;
+     if(playBtn.textContent.indexOf('Stop arrangement')>-1)started=true;
+     if(started && playBtn.textContent.indexOf('Play arrangement')>-1)break;
+     if(stop)break;
+    }
+    await sleep(2500); /* reverb tail */
+    if(capBtn.textContent.indexOf('Stop')>-1)capBtn.click(); /* stop & download */
+    st.textContent='Done live '+(i+1)+'/'+slice.length+': '+beat.name;
+    await sleep(2000);
+   }
+   st.textContent='Live batch complete — '+slice.length+' live capture WAVs, #'+start+' to #'+(start+slice.length-1)+' from bottom. Last: '+(slice.length?slice[slice.length-1].name:'none');
+  });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
 </body>
 </html>
